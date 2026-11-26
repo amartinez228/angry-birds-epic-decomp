@@ -464,6 +464,26 @@
         "40966.asm"
       ],
       "fact": "Init stores heal at m_Percent+0x8c and registers callback in ActionsOnDamageDealt+0x70. Callback uses incoming per-hit normalized damage*m_Percent/100 and invokes source.HealDamage(amount,source) then HealCurrentTurn(ignoreZero=true, other flags false/source null). No health/participation/positive-damage/RNG predicate. Rust removes pig-only end-of-attack healing and routes both factions through the existing per-hit helper and native rounding/reduction queue. Seven new regressions cover original Royal Guard200%, Ninja three-hit50%, Wizpig area50%, overkill, shielding, healing reduction, retained bird knockout, capping/queue drain and RNG preservation. Old HP-removed-only Raging Storm fixture superseded. Full fractional HP, native pig death/participation bookkeeping, reactive sequencing and life-steal visuals remain unfinished."
+    },
+    {
+      "method": "HealAndHotSkill::Init / DoAction.MoveNext / BattleService effect4:8",
+      "addresses": [
+        "0x14ba304",
+        "0x14bab8a",
+        "0x529c03"
+      ],
+      "sources": [
+        "heal-and-hot-evidence.json",
+        "38491.asm",
+        "38492.asm",
+        "38497.asm",
+        "38503.asm",
+        "41136.asm",
+        "fields-38492-38497-34757.json",
+        "40972.asm",
+        "40966.asm"
+      ],
+      "fact": "Bard and two pig support skills now share immediate healing and percentage-based ongoing healing. Native immediate heal uses source ModifiedHealth for reachable m_InvokersHealth0/1. One inclusive chance draw per target, even0/100. Successful effect stores hot percentage and selector on trigger OnDealDamagePerTurn4 / DoHeal8. Handler reads source current ModifiedHealth when values[1]==1, otherwise target current ModifiedHealth, queues raw percentage without integer snapshot. Runtime applies queued rounding/reduction and existing effect ownership. Seven new regressions cover original bird/pig skills, chance draws, midpoint math, dynamic source/target HP basis, knocked-out source, raw-fraction stacking and cleanse/purge/refresh/expiry. Full faction/initiative timing, final pig tick, source lifetime/target eligibility, support trigger35, fractional HP, Unity RNG and visuals remain unfinished."
     }
   ],
   "enemy_ai_observations": [

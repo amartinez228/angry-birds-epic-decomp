@@ -12,6 +12,7 @@ pub mod effects;
 pub mod equipment;
 pub mod inventory;
 pub mod metadata;
+mod support_healing;
 use effects::{EffectKind, Effects, Side, Source};
 #[cfg(test)]
 mod class_attack_tests;
@@ -472,6 +473,7 @@ impl Fighter {
         let amount = amount * ((100. - self.effects.protection()) / 100.);
         combat_math::normalize(amount).max(0)
     }
+    #[cfg(test)]
     fn heal(&mut self, amount: i32) {
         self.queue_healing(amount as f32);
         self.resolve_healing();
@@ -926,7 +928,10 @@ impl Battle {
                                     self.heroes[i].effects.cleanse();
                                 }
                             }
-                            "HealAndCleanseSkill" | "HealAndHotSkill" => {
+                            "HealAndHotSkill" => {
+                                self.heal_and_hot_target(source, Source::bird(i), support);
+                            }
+                            "HealAndCleanseSkill" => {
                                 let base = if support.has_parameter("invoker") {
                                     caster_health
                                 } else if support.has_parameter("first_target") {
@@ -945,19 +950,6 @@ impl Battle {
                                     && self.roll_percent(support.parameter("cleanse_chance", 0.))
                                 {
                                     self.heroes[i].effects.cleanse();
-                                }
-                                if support.template == "HealAndHotSkill"
-                                    && self.roll_percent(support.parameter("hot_chance", 0.))
-                                {
-                                    self.heroes[i].effects.apply(
-                                        support.id,
-                                        source,
-                                        support.duration,
-                                        EffectKind::Regeneration(percent(
-                                            base,
-                                            support.parameter("hot_in_percent", 0.),
-                                        )),
-                                    );
                                 }
                             }
                             _ => unreachable!(),
@@ -1118,8 +1110,7 @@ impl Battle {
                 self.enemies[i].hp =
                     (self.enemies[i].hp - self.enemies[i].effects.poison_damage()).max(0);
                 if self.enemies[i].alive() {
-                    let heal = self.enemies[i].effects.regeneration();
-                    self.enemies[i].heal(heal);
+                    self.heal_over_time_turn(Source::pig(i));
                 }
                 if !self.enemies[i].alive() || self.enemies[i].effects.is_stunned() {
                     continue;
@@ -1131,10 +1122,14 @@ impl Battle {
             self.collect_defeat_loot();
             self.scoring.wave_turn = self.scoring.wave_turn.wrapping_add(1);
             self.round += 1;
-            for hero in self.heroes.iter_mut().filter(|h| h.alive()) {
-                hero.hp = (hero.hp - hero.effects.poison_damage()).max(0);
-                if hero.alive() {
-                    hero.heal(hero.effects.regeneration());
+            for i in 0..self.heroes.len() {
+                if !self.heroes[i].alive() {
+                    continue;
+                }
+                self.heroes[i].hp =
+                    (self.heroes[i].hp - self.heroes[i].effects.poison_damage()).max(0);
+                if self.heroes[i].alive() {
+                    self.heal_over_time_turn(Source::bird(i));
                 }
             }
             self.advance_effect_clock(Side::Birds);

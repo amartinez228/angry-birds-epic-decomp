@@ -34,6 +34,30 @@ and backs up replaced files. Do not commit that package or its previous-builds.
 
 ## Where work stopped
 
+- Latest continuation: Bard plus `pig_support_sonic_eggpawn_giant` and
+  `pig_support_caster_referee` now use shared HealAndHotSkill support handling.
+  Immediate healing queues source health times its configured percentage; one
+  inclusive chance draw runs per recipient even at0/100. New HealingOverTime
+  effects retain percentage/source selector and read current maximum HP when
+  ticking, so stat changes and fractional contributions are preserved through
+  the heal queue and reduction pass. Legacy fixed Regeneration remains for
+  fixtures. Native constructor/default selector0 and invoker-presence selector1
+  both take source-health for immediate healing; only1 selects source for ticks.
+  Seven added Rust tests cover midpoint/RNG behavior, original pig skills,
+  dynamic health basis, knocked-out source, fractional stacking and lifecycle.
+  Evidence: `analysis/native/heal-and-hot-evidence.json`, fields and disassembly.
+  Recovery tests bind enums OnDealDamagePerTurn4/DoHeal8, original constants and
+  the registered native handler. Full turn ordering is unresolved: birds tick
+  before faction expiry and pigs after it; final pig tick parity is not yet
+  established. Preserve this as next native scheduling work; do not invent an
+  extra duration to hide it. Native recipient/knockout eligibility, self mode,
+  source lifetime, support trigger35, fractional HP, Unity RNG and visuals are
+  also incomplete. No save/economy change. Rust241/Python47, Clippy and Windows
+  release build pass. Both native UI suites pass:1,292 captures across24 launches.
+  Evidence: `analysis/smoke-client-1795665190467587100` and
+  `analysis/smoke-hud-1795665190458444200` (ignored by Git).
+
+
 - Latest continuation: native `AttackWithLeech` now runs per hit/area target in
   the shared bird/pig healing callback. Removed the pig-only end-of-attack heal
   and source-alive gate. Native damage includes ordinary overkill, then original

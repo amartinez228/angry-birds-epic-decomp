@@ -38,6 +38,7 @@ pub enum EffectKind {
     HealingReduction(f32),
     Poison(i32),
     Regeneration(i32),
+    HealingOverTime { percent: f32, source_health: bool },
     Stun,
     Taunt(usize),
     Retaliation(Retaliation),

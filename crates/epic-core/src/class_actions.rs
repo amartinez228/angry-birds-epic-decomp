@@ -6,7 +6,7 @@ use crate::{
 };
 
 /// Native Random.value comparison is inclusive and runs even at 0/100 percent.
-fn stun_succeeds(chance: f32, sample: f32) -> bool {
+pub(crate) fn inclusive_chance_succeeds(chance: f32, sample: f32) -> bool {
     sample <= chance / 100.
 }
 
@@ -35,7 +35,7 @@ impl Battle {
         // Once the shared after-damage gate permits it, native
         // ShareableActionPart (0xed9154) draws even at 0/100% chance.
         let sample = self.random_index(1_000_000) as f32 / 999_999.;
-        if stun_succeeds(skill.parameter("chance", 0.), sample) {
+        if inclusive_chance_succeeds(skill.parameter("chance", 0.), sample) {
             let unit = match target.side {
                 Side::Birds => &mut self.heroes[target.index],
                 Side::Pigs => &mut self.enemies[target.index],
@@ -132,7 +132,7 @@ impl Battle {
         // Temporary seeded engine, not Unity's original RNG. Include both
         // endpoints and consume one draw even when success is certain/impossible.
         let sample = self.random_index(1_000_000) as f32 / 999_999.;
-        if stun_succeeds(skill.parameter("chance", 0.), sample) {
+        if inclusive_chance_succeeds(skill.parameter("chance", 0.), sample) {
             let unit = match target.side {
                 Side::Birds => &mut self.heroes[target.index],
                 Side::Pigs => &mut self.enemies[target.index],
@@ -211,11 +211,11 @@ mod tests {
     }
     #[test]
     fn stun_comparison_includes_both_endpoints() {
-        assert!(stun_succeeds(0., 0.));
-        assert!(!stun_succeeds(0., f32::EPSILON));
-        assert!(stun_succeeds(100., 1.));
-        assert!(stun_succeeds(15., 0.15));
-        assert!(!stun_succeeds(15., 0.15001));
+        assert!(inclusive_chance_succeeds(0., 0.));
+        assert!(!inclusive_chance_succeeds(0., f32::EPSILON));
+        assert!(inclusive_chance_succeeds(100., 1.));
+        assert!(inclusive_chance_succeeds(15., 0.15));
+        assert!(!inclusive_chance_succeeds(15., 0.15001));
     }
     #[test]
     fn ordinary_stun_consumes_one_roll_even_for_zero_and_certain_chance() {

@@ -594,6 +594,7 @@ impl Battle {
                 | "IncreaseDamageWithEffectsSkill"
                 | "IncreaseDamageAndCleanse"
                 | "HealAndCleanseSkill"
+                | "HealAndHotSkill"
         );
         if !supported {
             self.say(format!(
@@ -624,6 +625,9 @@ impl Battle {
                     .effects
                     .apply(skill.id, source, skill.duration, kind);
             }
+            if skill.template == "HealAndHotSkill" {
+                self.heal_and_hot_target(source, Source::pig(i), skill);
+            }
             if skill.template == "HealAndCleanseSkill" {
                 let health = if skill.has_parameter("invoker") {
                     source_health
@@ -653,6 +657,28 @@ impl Battle {
 #[cfg(test)]
 mod healing_curse_tests {
     use super::*;
+
+    #[test]
+    fn original_pig_heal_and_hot_skills_heal_their_faction_and_retain_percentages() {
+        for id in [
+            "pig_support_sonic_eggpawn_giant",
+            "pig_support_caster_referee",
+        ] {
+            let mut battle = leech_battle();
+            let mut ally = battle.enemies[0].clone();
+            ally.max_hp = 2000;
+            battle.enemies.push(ally);
+            let other = battle.enemies.len() - 1;
+            let skill = *SKILLS.iter().find(|s| s.id == id).unwrap();
+            battle.execute_enemy_skill(0, 0, skill);
+            assert_eq!(battle.enemies[0].hp, 101);
+            assert_eq!(battle.enemies[other].hp, 101);
+            assert!(battle.heroes.iter().all(|h| h.hp == 1000));
+            battle.enemies[0].max_hp = 1200;
+            battle.heal_over_time_turn(Source::pig(other));
+            assert_eq!(battle.enemies[other].hp, 161);
+        }
+    }
 
     fn leech_battle() -> Battle {
         let profile = crate::Profile {

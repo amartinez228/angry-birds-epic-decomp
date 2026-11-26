@@ -1031,3 +1031,17 @@ the gold and hat-purchase overrides are unchanged.
 
 Life-steal milestone verified on Windows:234 Rust tests,46 Python tests,
 Clippy, release and both native UI suites (1,292 captures/24 launches) pass.
+
+
+Bard and the two bundled pig HealAndHotSkill supports now share native-derived
+healing math and per-target inclusive chance draws. Ongoing healing retains
+percentages and source/target selection, reads current maximum health and
+preserves fractional contributions through the existing healing queue. Seven
+new Rust regressions and a native evidence check cover the change. Evidence:
+`analysis/native/heal-and-hot-evidence.json`. Full initiative/expiry timing,
+especially the final pig tick, remains unresolved, along with native recipient
+eligibility, support/perk triggers, fractional HP, Unity RNG and visuals.
+Save format remains v9; gold and hat-purchase overrides are unchanged.
+
+Healing-over-time milestone verified on Windows:241 Rust tests,47 Python
+tests, Clippy, release and both native UI suites (1,292 captures/24 launches) pass.
