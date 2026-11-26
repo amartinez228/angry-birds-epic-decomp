@@ -1045,3 +1045,17 @@ Save format remains v9; gold and hat-purchase overrides are unchanged.
 
 Healing-over-time milestone verified on Windows:241 Rust tests,47 Python
 tests, Clippy, release and both native UI suites (1,292 captures/24 launches) pass.
+
+
+Periodic healing now resolves before poison damage, following both recovered
+BattleMgr scheduler branches. Healing reductions and HP caps apply first, so
+healing can prevent otherwise-lethal poison and capped overheal is not netted
+against damage. Four new Rust regressions and an original-ELF call-order check
+cover this change. Evidence: `analysis/native/periodic-resolution-evidence.json`.
+The external scheduling helper was reviewed separately; its expiry claims were
+unsupported and were not integrated. Full faction/expiry/initiative order,
+poison/damage precision and native knockout/perk behavior remain incomplete.
+Save format and the gold/hat overrides are unchanged.
+
+Periodic-order milestone verified on Windows:245 Rust tests,48 Python tests,
+Clippy, release and both native UI suites (1,292 captures/24 launches) pass.

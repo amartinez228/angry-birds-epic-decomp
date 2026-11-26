@@ -6,6 +6,25 @@ use crate::{
 };
 
 impl Battle {
+    /// BattleMgr.DoNextStep resolves queued healing before periodic damage
+    /// at 0xfa2f10..0xfa2ff4 and 0xfa3f70..0xfa4055. Keep the existing
+    /// participation/poison magnitude model; faction expiry order is separate.
+    pub(crate) fn periodic_effects_turn(&mut self, target: Source) {
+        let unit = match target.side {
+            Side::Birds => &self.heroes[target.index],
+            Side::Pigs => &self.enemies[target.index],
+        };
+        if !unit.alive() {
+            return;
+        }
+        self.heal_over_time_turn(target);
+        let unit = match target.side {
+            Side::Birds => &mut self.heroes[target.index],
+            Side::Pigs => &mut self.enemies[target.index],
+        };
+        unit.hp = (unit.hp - unit.effects.poison_damage()).max(0);
+    }
+
     pub(crate) fn heal_and_hot_target(
         &mut self,
         source: Source,
@@ -108,6 +127,89 @@ mod tests {
             .iter()
             .find(|s| s.id == "bird_support_white_bard")
             .unwrap()
+    }
+
+    fn periodic_fixture(battle: &mut Battle, target: Source, hp: i32, heal: f32, poison: i32) {
+        let unit = match target.side {
+            Side::Birds => &mut battle.heroes[target.index],
+            Side::Pigs => &mut battle.enemies[target.index],
+        };
+        unit.max_hp = 100;
+        unit.hp = hp;
+        unit.effects.apply(
+            "hot",
+            target,
+            -1,
+            EffectKind::HealingOverTime {
+                percent: heal,
+                source_health: false,
+            },
+        );
+        unit.effects
+            .apply("poison", Source::pig(0), -1, EffectKind::Poison(poison));
+    }
+
+    #[test]
+    fn healing_resolves_before_otherwise_lethal_poison_for_both_factions() {
+        for target in [Source::bird(0), Source::pig(0)] {
+            let mut battle = battle();
+            periodic_fixture(&mut battle, target, 5, 20., 10);
+            battle.periodic_effects_turn(target);
+            let unit = match target.side {
+                Side::Birds => &battle.heroes[target.index],
+                Side::Pigs => &battle.enemies[target.index],
+            };
+            assert_eq!(unit.hp, 15);
+            assert!(unit.alive());
+        }
+    }
+
+    #[test]
+    fn periodic_healing_caps_before_poison_instead_of_netting_the_amounts() {
+        for target in [Source::bird(0), Source::pig(0)] {
+            let mut battle = battle();
+            periodic_fixture(&mut battle, target, 90, 50., 30);
+            battle.periodic_effects_turn(target);
+            let hp = match target.side {
+                Side::Birds => battle.heroes[target.index].hp,
+                Side::Pigs => battle.enemies[target.index].hp,
+            };
+            assert_eq!(hp, 70); // 90+50 capped100, then30 damage.
+        }
+    }
+
+    #[test]
+    fn healing_reductions_run_before_periodic_damage_and_dead_targets_stay_excluded() {
+        for (reduction, hp) in [(50., 5), (100., 0)] {
+            let mut battle = battle();
+            periodic_fixture(&mut battle, Source::bird(0), 5, 20., 10);
+            battle.heroes[0].effects.apply(
+                "curse",
+                Source::pig(0),
+                -1,
+                EffectKind::HealingReduction(reduction),
+            );
+            battle.periodic_effects_turn(Source::bird(0));
+            assert_eq!(battle.heroes[0].hp, hp);
+            battle.heroes[0].hp = 0;
+            battle.heroes[0].effects.cleanse();
+            battle.periodic_effects_turn(Source::bird(0));
+            assert_eq!(battle.heroes[0].hp, 0);
+        }
+    }
+
+    #[test]
+    fn live_round_routes_bird_and_pig_periodic_effects_through_healing_first() {
+        let mut battle = battle();
+        for enemy in &mut battle.enemies {
+            enemy.attack = 0;
+        }
+        periodic_fixture(&mut battle, Source::bird(0), 5, 20., 10);
+        periodic_fixture(&mut battle, Source::pig(0), 5, 20., 10);
+        battle.enemy_turn();
+        assert_eq!(battle.heroes[0].hp, 15);
+        assert_eq!(battle.enemies[0].hp, 15);
+        assert!(battle.heroes[0].alive() && battle.enemies[0].alive());
     }
 
     #[test]

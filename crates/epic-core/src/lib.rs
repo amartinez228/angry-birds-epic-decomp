@@ -1107,11 +1107,7 @@ impl Battle {
                 if !self.enemies[i].alive() {
                     continue;
                 }
-                self.enemies[i].hp =
-                    (self.enemies[i].hp - self.enemies[i].effects.poison_damage()).max(0);
-                if self.enemies[i].alive() {
-                    self.heal_over_time_turn(Source::pig(i));
-                }
+                self.periodic_effects_turn(Source::pig(i));
                 if !self.enemies[i].alive() || self.enemies[i].effects.is_stunned() {
                     continue;
                 }
@@ -1126,11 +1122,7 @@ impl Battle {
                 if !self.heroes[i].alive() {
                     continue;
                 }
-                self.heroes[i].hp =
-                    (self.heroes[i].hp - self.heroes[i].effects.poison_damage()).max(0);
-                if self.heroes[i].alive() {
-                    self.heal_over_time_turn(Source::bird(i));
-                }
+                self.periodic_effects_turn(Source::bird(i));
             }
             self.advance_effect_clock(Side::Birds);
             for hero in &mut self.heroes {

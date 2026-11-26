@@ -34,6 +34,29 @@ and backs up replaced files. Do not commit that package or its previous-builds.
 
 ## Where work stopped
 
+- Latest continuation reviewed the external Desktop helper submission at
+  `helper-work/turn-scheduling`. Its expiry claims cite Random.value0x14bae51
+  and a support-heal call0x14bb484, neither establishing expiry order. Its Rust
+  verifier fails at line7; its Python random-label stress script does not test
+  scheduling. Submitted Desktop runtime files matched this checkout. No helper
+  expiry recommendation was integrated. Audit, original file hashes and compiler
+  result: `analysis/native/turn-scheduling-helper-review.json`.
+  Independent direct-call scanning found BattleMgr.DoNextStep.MoveNext31990 at
+  0xfa111f. Its two periodic blocks apply trigger4, resolve healing, then damage:
+  0xfa2f10/0xfa2f8b/0xfa2ff4 and0xfa3f70/0xfa3feb/0xfa4055. Rust now shares that
+  healing-before-poison order, including healing reduction and HP cap first.
+  Four new Rust tests cover survival, capped overheal, reductions and a live
+  round. Recovery test checks raw x86 calls and trigger arguments in the original
+  ELF. Evidence: `analysis/native/periodic-resolution-evidence.json`,31990.asm.
+  Full faction-start/expiry/coroutine/initiative ordering remains unresolved;
+  do not infer final pig tick timing from this local processing-order result.
+  Existing poison magnitudes, knockout handling and damage/perk precision remain
+  incomplete. No save/economy change. Rust245/Python48, Clippy and Windows
+  release and both native UI suites pass:1,292 captures across24 launches.
+  Evidence: `analysis/smoke-client-1795735046031314300` and
+  `analysis/smoke-hud-1795735045990513200` (ignored by Git).
+
+
 - Latest continuation: Bard plus `pig_support_sonic_eggpawn_giant` and
   `pig_support_caster_referee` now use shared HealAndHotSkill support handling.
   Immediate healing queues source health times its configured percentage; one

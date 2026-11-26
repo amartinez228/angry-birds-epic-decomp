@@ -27,6 +27,47 @@ from recover_loot import entry as decode_loot_entry
 
 
 class RecoveryTests(unittest.TestCase):
+    def test_periodic_healing_before_damage_is_bound_to_original_scheduler_calls(self):
+        import hashlib
+        report = json.loads((ROOT/'analysis/native/periodic-resolution-evidence.json').read_text())
+        native = (ROOT/'analysis/libil2cpp-x86.so').read_bytes()
+        meta = (ROOT/'analysis/global-metadata.dat').read_bytes()
+        self.assertEqual(hashlib.sha256(native).hexdigest(), report['native_sha256'])
+        self.assertEqual(hashlib.sha256(meta).hexdigest(), report['metadata_sha256'])
+        linked = json.loads((ROOT/'analysis/native-methods.json').read_text())
+        self.assertEqual(report['disassembly_hash_format'], 'UTF-8 text with LF line endings')
+        for entry in report['methods']:
+            row = linked['methods'][entry['metadata_index']]
+            for key in ['class', 'method', 'address']:
+                self.assertEqual(row[key], entry[key])
+            text = (ROOT/'analysis/native'/entry['disassembly']).read_text(encoding='utf-8')
+            self.assertEqual(hashlib.sha256(text.encode()).hexdigest(), entry['sha256'])
+        self.assertEqual(linked['methods'][31990]['class'], 'BattleMgr+<DoNextStep>c__IteratorB')
+        self.assertEqual(linked['methods'][31990]['address'], 0xfa111f)
+        phoff = struct.unpack_from('<I', native, 28)[0]
+        phsize, phcount = struct.unpack_from('<HH', native, 42)
+        segments = [struct.unpack_from('<8I', native, phoff+i*phsize) for i in range(phcount)]
+        def offset(address):
+            for kind, start, virtual, _, length, *_ in segments:
+                if kind == 1 and virtual <= address and address+8 <= virtual+length:
+                    return start+address-virtual
+            self.fail('Instruction outside file-backed ELF')
+        def call_target(address):
+            at = offset(address)
+            self.assertEqual(native[at], 0xe8)
+            return (address+5+struct.unpack_from('<i', native, at+1)[0]) & 0xffffffff
+        for branch in report['periodic_branches']:
+            trigger = offset(branch['trigger_instruction'])
+            self.assertEqual(native[trigger:trigger+8], b'\xc7\x44\x24\x08\x04\x00\x00\x00')
+            self.assertLess(branch['trigger_instruction'], branch['apply_effects_call'])
+            self.assertLess(branch['apply_effects_call'], branch['heal_call'])
+            self.assertLess(branch['heal_call'], branch['damage_call'])
+            self.assertEqual(call_target(branch['apply_effects_call']), 0x508843)
+            self.assertEqual(call_target(branch['heal_call']), 0x50a1af)
+            self.assertEqual(call_target(branch['damage_call']), 0x508d21)
+        for event in report['faction_event_calls']:
+            self.assertEqual(call_target(event['call']), event['target'])
+
     def test_heal_and_hot_methods_fields_constants_and_original_operation_ids(self):
         import hashlib
         report = json.loads((ROOT/'analysis/native/heal-and-hot-evidence.json').read_text())

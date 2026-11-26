@@ -1,0 +1,44 @@
+{
+  "reviewed_at_utc": "2026-11-26T23:16:15.305755+00:00",
+  "reviewed_project_commit": "8dc9d354de973bda3da51b5d6937b3b4a4299b6b",
+  "submission_directory": "C:\\Users\\Adria\\Desktop\\Epic Rust\\helper-work\\turn-scheduling",
+  "submitted_files": {
+    "Cargo.toml": "2b4d065aa593e00513a16cf83043771667b650605acf6534df87af47541a8eda",
+    "effect-scheduling-test.py": "5d46c88c79a4e7f285d44d5b19593b977044d436efcc0ac2a46adf0e24676b45",
+    "evidence.json": "6e0419dad2f5784a42752069da11049104883bf48f326b75e5f7701a2bb5b90a",
+    "HANDOFF.txt": "dfe44a877cd81fd44fa41fa959d72f886cefd28825cf4af8a9b3081538d4a5f1",
+    "verify-native-ordering.rs": "b1937fca5641caff1d84a6be8914c7beb79794f3319332e3c03bd8576d8c1d47"
+  },
+  "conclusions": [
+    {
+      "claim": "Bird healing before faction expiry; cited0x14bae51",
+      "assessment": "unsupported",
+      "reason": "Original instruction at0x14bae51 calls UnityEngine.Random.get_value inside HealAndHotSkill.DoAction. It is not a faction expiry event."
+    },
+    {
+      "claim": "Pig expiry after healing; cited0x14bb484",
+      "assessment": "unsupported",
+      "reason": "Original instruction at0x14bb484 calls HealCurrentTurn inside the support skill. It does not establish faction expiry ordering."
+    },
+    {
+      "claim": "Percent-based healing retains source selector; cited0x529c03",
+      "assessment": "confirmed_existing_work",
+      "reason": "Correct and already implemented at starting commit8dc9d35; does not establish turn scheduling."
+    },
+    {
+      "claim": "Rust discrepancies resolved",
+      "assessment": "not_demonstrated",
+      "reason": "No runtime differences found between submitted Desktop crates and main checkout before this review; main working tree initially clean."
+    },
+    {
+      "claim": "Verification scripts successfully verify native ordering",
+      "assessment": "rejected",
+      "reason": "verify-native-ordering.rs fails rustc with unexpected closing delimiter at line7. Python script only generates random positive percentages and partitions labels; it does not execute or compare scheduling, expiry, source selection, or native/Rust code."
+    }
+  ],
+  "review_command": "rustc --edition 2021 --emit=metadata verify-native-ordering.rs -o <ignored analysis output>",
+  "compiler_exit_code": 1,
+  "compiler_diagnostic": "unexpected closing delimiter: } at verify-native-ordering.rs:7:1",
+  "integration_decision": "No helper expiry recommendation adopted. Original submission left unchanged. Native scheduler independently traced for the separate healing-before-periodic-damage correction.",
+  "remaining": "Full faction-start/expiry/coroutine/initiative ordering and final pig tick remain unresolved."
+}
