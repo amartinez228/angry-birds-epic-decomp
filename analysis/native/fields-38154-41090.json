@@ -1,0 +1,1599 @@
+{
+  "metadata_sha256": "a4dcf49bce8425947cc92980cefcd99cb8eb1ebfa2e865957faa7a00866934cf",
+  "native_sha256": "d2f3744be679b3cb3cae4095799225dc0d677ab8e8a30e7d67e0079cf179fe19",
+  "layouts": [
+    {
+      "method_index": 38154,
+      "declaring_type_index": 4911,
+      "declaring_type": "ABH.GameDatas.Battle.Skills.HealOnDeath",
+      "fields": [
+        {
+          "metadata_index": 22016,
+          "name": "m_HealthInPercent",
+          "offset": 60,
+          "attributes": 4,
+          "static": false,
+          "type_kind": 12
+        },
+        {
+          "metadata_index": 22017,
+          "name": "m_Fixed",
+          "offset": 64,
+          "attributes": 4,
+          "static": false,
+          "type_kind": 12
+        },
+        {
+          "metadata_index": 22018,
+          "name": "m_CleanseChance",
+          "offset": 68,
+          "attributes": 4,
+          "static": false,
+          "type_kind": 12
+        },
+        {
+          "metadata_index": 22019,
+          "name": "m_All",
+          "offset": 72,
+          "attributes": 4,
+          "static": false,
+          "type_kind": 2
+        },
+        {
+          "metadata_index": 22020,
+          "name": "m_Self",
+          "offset": 73,
+          "attributes": 4,
+          "static": false,
+          "type_kind": 2
+        },
+        {
+          "metadata_index": 22021,
+          "name": "m_AddedOnce",
+          "offset": 74,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 2
+        }
+      ]
+    },
+    {
+      "method_index": 41090,
+      "declaring_type_index": 5283,
+      "declaring_type": "ABH.Services.Logic.BattleService",
+      "fields": [
+        {
+          "metadata_index": 23911,
+          "name": "m_winArenaBattlesForAchievement",
+          "offset": 0,
+          "attributes": 32849,
+          "static": true,
+          "type_kind": 8
+        },
+        {
+          "metadata_index": 23912,
+          "name": "m_triggerIllusionCounterOnce",
+          "offset": 8,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 2
+        },
+        {
+          "metadata_index": 23913,
+          "name": "m_requirementService",
+          "offset": 12,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 23914,
+          "name": "m_PvpIntelligence",
+          "offset": 16,
+          "attributes": 6,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 23915,
+          "name": "BattleEffectsByTriggerAndByType",
+          "offset": 20,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23916,
+          "name": "EquipmentPerksByType",
+          "offset": 24,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23917,
+          "name": "DelayedEquipmentPerksByType",
+          "offset": 28,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23918,
+          "name": "EarlyEquipmentPerksByType",
+          "offset": 32,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23919,
+          "name": "<>f__am$cache0",
+          "offset": 0,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23920,
+          "name": "<>f__am$cache1",
+          "offset": 4,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23921,
+          "name": "<>f__am$cache2",
+          "offset": 8,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23922,
+          "name": "<>f__am$cache3",
+          "offset": 12,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23923,
+          "name": "<>f__am$cache4",
+          "offset": 16,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23924,
+          "name": "<>f__am$cache5",
+          "offset": 20,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23925,
+          "name": "<>f__am$cache6",
+          "offset": 24,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23926,
+          "name": "<>f__am$cache7",
+          "offset": 28,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23927,
+          "name": "<>f__am$cache8",
+          "offset": 32,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23928,
+          "name": "<>f__am$cache9",
+          "offset": 36,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23929,
+          "name": "<>f__am$cacheA",
+          "offset": 40,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23930,
+          "name": "<>f__am$cacheB",
+          "offset": 44,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23931,
+          "name": "<>f__am$cacheC",
+          "offset": 48,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23932,
+          "name": "<>f__am$cacheD",
+          "offset": 52,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23933,
+          "name": "<>f__am$cacheE",
+          "offset": 56,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23934,
+          "name": "<>f__am$cacheF",
+          "offset": 60,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23935,
+          "name": "<>f__am$cache10",
+          "offset": 64,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23936,
+          "name": "<>f__am$cache11",
+          "offset": 68,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23937,
+          "name": "<>f__am$cache12",
+          "offset": 72,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23938,
+          "name": "<>f__am$cache13",
+          "offset": 76,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23939,
+          "name": "<>f__am$cache14",
+          "offset": 80,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23940,
+          "name": "<>f__am$cache15",
+          "offset": 84,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23941,
+          "name": "<>f__am$cache16",
+          "offset": 88,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23942,
+          "name": "<>f__am$cache17",
+          "offset": 92,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23943,
+          "name": "<>f__am$cache18",
+          "offset": 96,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23944,
+          "name": "<>f__am$cache19",
+          "offset": 100,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23945,
+          "name": "<>f__am$cache1A",
+          "offset": 104,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23946,
+          "name": "<>f__am$cache1B",
+          "offset": 108,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23947,
+          "name": "<>f__am$cache1C",
+          "offset": 112,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23948,
+          "name": "<>f__am$cache1D",
+          "offset": 116,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23949,
+          "name": "<>f__am$cache1E",
+          "offset": 120,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23950,
+          "name": "<>f__am$cache1F",
+          "offset": 124,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23951,
+          "name": "<>f__am$cache20",
+          "offset": 128,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23952,
+          "name": "<>f__am$cache21",
+          "offset": 132,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23953,
+          "name": "<>f__am$cache22",
+          "offset": 136,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23954,
+          "name": "<>f__am$cache23",
+          "offset": 140,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23955,
+          "name": "<>f__am$cache24",
+          "offset": 144,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23956,
+          "name": "<>f__am$cache25",
+          "offset": 148,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23957,
+          "name": "<>f__am$cache26",
+          "offset": 152,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23958,
+          "name": "<>f__am$cache27",
+          "offset": 156,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23959,
+          "name": "<>f__am$cache28",
+          "offset": 160,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23960,
+          "name": "<>f__am$cache29",
+          "offset": 164,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23961,
+          "name": "<>f__am$cache2A",
+          "offset": 168,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23962,
+          "name": "<>f__am$cache2B",
+          "offset": 172,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23963,
+          "name": "<>f__am$cache2C",
+          "offset": 176,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23964,
+          "name": "<>f__am$cache2D",
+          "offset": 180,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23965,
+          "name": "<>f__am$cache2E",
+          "offset": 184,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23966,
+          "name": "<>f__am$cache2F",
+          "offset": 188,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23967,
+          "name": "<>f__am$cache30",
+          "offset": 192,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23968,
+          "name": "<>f__am$cache31",
+          "offset": 196,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23969,
+          "name": "<>f__am$cache32",
+          "offset": 200,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23970,
+          "name": "<>f__am$cache33",
+          "offset": 204,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23971,
+          "name": "<>f__am$cache34",
+          "offset": 208,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23972,
+          "name": "<>f__am$cache35",
+          "offset": 212,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23973,
+          "name": "<>f__am$cache36",
+          "offset": 216,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23974,
+          "name": "<>f__am$cache37",
+          "offset": 220,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23975,
+          "name": "<>f__am$cache38",
+          "offset": 224,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23976,
+          "name": "<>f__am$cache39",
+          "offset": 228,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23977,
+          "name": "<>f__am$cache3A",
+          "offset": 232,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23978,
+          "name": "<>f__am$cache3B",
+          "offset": 236,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23979,
+          "name": "<>f__am$cache3C",
+          "offset": 240,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23980,
+          "name": "<>f__am$cache3D",
+          "offset": 244,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23981,
+          "name": "<>f__am$cache3E",
+          "offset": 248,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23982,
+          "name": "<>f__am$cache3F",
+          "offset": 252,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23983,
+          "name": "<>f__am$cache40",
+          "offset": 256,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23984,
+          "name": "<>f__am$cache41",
+          "offset": 260,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23985,
+          "name": "<>f__am$cache42",
+          "offset": 264,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23986,
+          "name": "<>f__am$cache43",
+          "offset": 268,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23987,
+          "name": "<>f__am$cache44",
+          "offset": 272,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23988,
+          "name": "<>f__am$cache45",
+          "offset": 276,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23989,
+          "name": "<>f__am$cache46",
+          "offset": 280,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23990,
+          "name": "<>f__am$cache47",
+          "offset": 284,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23991,
+          "name": "<>f__am$cache48",
+          "offset": 288,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23992,
+          "name": "<>f__am$cache49",
+          "offset": 292,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23993,
+          "name": "<>f__am$cache4A",
+          "offset": 296,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23994,
+          "name": "<>f__am$cache4B",
+          "offset": 300,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23995,
+          "name": "<>f__am$cache4C",
+          "offset": 304,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23996,
+          "name": "<>f__am$cache4D",
+          "offset": 308,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23997,
+          "name": "<>f__am$cache4E",
+          "offset": 312,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23998,
+          "name": "<>f__am$cache4F",
+          "offset": 316,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 23999,
+          "name": "<>f__am$cache50",
+          "offset": 320,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24000,
+          "name": "<>f__am$cache51",
+          "offset": 324,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24001,
+          "name": "<>f__am$cache52",
+          "offset": 328,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24002,
+          "name": "<>f__am$cache53",
+          "offset": 332,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24003,
+          "name": "<>f__am$cache54",
+          "offset": 336,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24004,
+          "name": "<>f__am$cache55",
+          "offset": 340,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24005,
+          "name": "<>f__am$cache56",
+          "offset": 344,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24006,
+          "name": "<>f__am$cache57",
+          "offset": 348,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24007,
+          "name": "<>f__am$cache58",
+          "offset": 352,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24008,
+          "name": "<>f__am$cache59",
+          "offset": 356,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24009,
+          "name": "<>f__am$cache5A",
+          "offset": 360,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24010,
+          "name": "<>f__am$cache5B",
+          "offset": 364,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24011,
+          "name": "<>f__am$cache5C",
+          "offset": 368,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24012,
+          "name": "<>f__am$cache5D",
+          "offset": 372,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24013,
+          "name": "<>f__am$cache5E",
+          "offset": 376,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24014,
+          "name": "<>f__am$cache5F",
+          "offset": 380,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24015,
+          "name": "<>f__am$cache60",
+          "offset": 384,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24016,
+          "name": "<>f__am$cache61",
+          "offset": 388,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24017,
+          "name": "<>f__am$cache62",
+          "offset": 392,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24018,
+          "name": "<>f__am$cache63",
+          "offset": 396,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24019,
+          "name": "<>f__am$cache64",
+          "offset": 400,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24020,
+          "name": "<>f__am$cache65",
+          "offset": 404,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24021,
+          "name": "<>f__am$cache66",
+          "offset": 408,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24022,
+          "name": "<>f__am$cache67",
+          "offset": 412,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24023,
+          "name": "<>f__am$cache68",
+          "offset": 416,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24024,
+          "name": "<>f__am$cache69",
+          "offset": 420,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24025,
+          "name": "<>f__am$cache6A",
+          "offset": 424,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24026,
+          "name": "<>f__am$cache6B",
+          "offset": 428,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24027,
+          "name": "<>f__am$cache6C",
+          "offset": 432,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24028,
+          "name": "<>f__am$cache6D",
+          "offset": 436,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24029,
+          "name": "<>f__am$cache6E",
+          "offset": 440,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24030,
+          "name": "<>f__am$cache6F",
+          "offset": 444,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24031,
+          "name": "<>f__am$cache70",
+          "offset": 448,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24032,
+          "name": "<>f__am$cache71",
+          "offset": 452,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24033,
+          "name": "<>f__am$cache72",
+          "offset": 456,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24034,
+          "name": "<>f__am$cache73",
+          "offset": 460,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24035,
+          "name": "<>f__am$cache74",
+          "offset": 464,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24036,
+          "name": "<>f__am$cache75",
+          "offset": 468,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24037,
+          "name": "<>f__am$cache76",
+          "offset": 472,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24038,
+          "name": "<>f__am$cache77",
+          "offset": 476,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24039,
+          "name": "<>f__am$cache78",
+          "offset": 480,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24040,
+          "name": "<>f__am$cache79",
+          "offset": 484,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24041,
+          "name": "<>f__am$cache7A",
+          "offset": 488,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24042,
+          "name": "<>f__am$cache7B",
+          "offset": 492,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24043,
+          "name": "<>f__am$cache7C",
+          "offset": 496,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24044,
+          "name": "<>f__am$cache7D",
+          "offset": 500,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24045,
+          "name": "<>f__am$cache7E",
+          "offset": 504,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24046,
+          "name": "<>f__am$cache7F",
+          "offset": 508,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24047,
+          "name": "<>f__am$cache80",
+          "offset": 512,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24048,
+          "name": "<>f__am$cache81",
+          "offset": 516,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24049,
+          "name": "<>f__am$cache82",
+          "offset": 520,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24050,
+          "name": "<>f__am$cache83",
+          "offset": 524,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24051,
+          "name": "<>f__am$cache84",
+          "offset": 528,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24052,
+          "name": "<>f__am$cache85",
+          "offset": 532,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24053,
+          "name": "<>f__am$cache86",
+          "offset": 536,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24054,
+          "name": "<>f__am$cache87",
+          "offset": 540,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24055,
+          "name": "<>f__am$cache88",
+          "offset": 544,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24056,
+          "name": "<>f__am$cache89",
+          "offset": 548,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24057,
+          "name": "<>f__am$cache8A",
+          "offset": 552,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24058,
+          "name": "<>f__am$cache8B",
+          "offset": 556,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24059,
+          "name": "<>f__am$cache8C",
+          "offset": 560,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24060,
+          "name": "<>f__am$cache8D",
+          "offset": 564,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24061,
+          "name": "<>f__am$cache8E",
+          "offset": 568,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24062,
+          "name": "<>f__am$cache8F",
+          "offset": 572,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24063,
+          "name": "<>f__am$cache90",
+          "offset": 576,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24064,
+          "name": "<>f__am$cache91",
+          "offset": 580,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24065,
+          "name": "<>f__am$cache92",
+          "offset": 584,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24066,
+          "name": "<>f__am$cache93",
+          "offset": 588,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24067,
+          "name": "<>f__am$cache94",
+          "offset": 592,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24068,
+          "name": "<>f__am$cache95",
+          "offset": 596,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24069,
+          "name": "<>f__am$cache96",
+          "offset": 600,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24070,
+          "name": "<>f__am$cache97",
+          "offset": 604,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24071,
+          "name": "<>f__am$cache98",
+          "offset": 608,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24072,
+          "name": "<>f__am$cache99",
+          "offset": 612,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24073,
+          "name": "<>f__am$cache9A",
+          "offset": 616,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24074,
+          "name": "<>f__am$cache9B",
+          "offset": 620,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24075,
+          "name": "<>f__am$cache9C",
+          "offset": 624,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24076,
+          "name": "<>f__am$cache9D",
+          "offset": 628,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24077,
+          "name": "<>f__am$cache9E",
+          "offset": 632,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24078,
+          "name": "<>f__am$cache9F",
+          "offset": 636,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24079,
+          "name": "<>f__am$cacheA0",
+          "offset": 640,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24080,
+          "name": "<>f__am$cacheA1",
+          "offset": 644,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24081,
+          "name": "<>f__am$cacheA2",
+          "offset": 648,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24082,
+          "name": "<>f__am$cacheA3",
+          "offset": 652,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24083,
+          "name": "<>f__am$cacheA4",
+          "offset": 656,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24084,
+          "name": "<>f__am$cacheA5",
+          "offset": 660,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24085,
+          "name": "<>f__am$cacheA6",
+          "offset": 664,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24086,
+          "name": "<>f__am$cacheA7",
+          "offset": 668,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24087,
+          "name": "<>f__am$cacheA8",
+          "offset": 672,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24088,
+          "name": "<>f__am$cacheA9",
+          "offset": 676,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24089,
+          "name": "<>f__am$cacheAA",
+          "offset": 680,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24090,
+          "name": "<>f__am$cacheAB",
+          "offset": 684,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24091,
+          "name": "<>f__am$cacheAC",
+          "offset": 688,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24092,
+          "name": "<>f__am$cacheAD",
+          "offset": 692,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24093,
+          "name": "<>f__am$cacheAE",
+          "offset": 696,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24094,
+          "name": "<>f__am$cacheAF",
+          "offset": 700,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24095,
+          "name": "<>f__am$cacheB0",
+          "offset": 704,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24096,
+          "name": "<>f__am$cacheB1",
+          "offset": 708,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24097,
+          "name": "<>f__am$cacheB2",
+          "offset": 712,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24098,
+          "name": "<>f__am$cacheB3",
+          "offset": 716,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24099,
+          "name": "<>f__am$cacheB4",
+          "offset": 720,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24100,
+          "name": "<>f__am$cacheB5",
+          "offset": 724,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 24101,
+          "name": "<>f__am$cacheB6",
+          "offset": 728,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Declared fields only; inherited fields remain in base layouts. Static offsets refer to static storage, not the object instance."
+  ]
+}

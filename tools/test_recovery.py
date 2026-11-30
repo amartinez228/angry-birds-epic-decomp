@@ -27,6 +27,92 @@ from recover_loot import entry as decode_loot_entry
 
 
 class RecoveryTests(unittest.TestCase):
+    def _native_evidence(self, filename):
+        import hashlib
+        report = json.loads((ROOT / 'analysis/native' / filename).read_text())
+        native = (ROOT / 'analysis/libil2cpp-x86.so').read_bytes()
+        meta = (ROOT / 'analysis/global-metadata.dat').read_bytes()
+        self.assertEqual(hashlib.sha256(native).hexdigest(), report['native_sha256'])
+        self.assertEqual(hashlib.sha256(meta).hexdigest(), report['metadata_sha256'])
+        linked = json.loads((ROOT / 'analysis/native-methods.json').read_text())
+        for entry in report['methods']:
+            key = entry.get('analysis_id', str(entry['metadata_index']))
+            row = next(r for r in linked['methods']
+                       if r.get('analysis_id', str(r['metadata_index'])) == key)
+            for field in ['metadata_index', 'class', 'method', 'address']:
+                self.assertEqual(row[field], entry[field])
+            text = (ROOT / 'analysis/native' / entry['disassembly']).read_text()
+            self.assertEqual(hashlib.sha256(text.encode()).hexdigest(), entry['sha256'])
+        for layout in report.get('field_layouts', []):
+            self.assertEqual(layouts(layout['methods']), json.loads(
+                (ROOT / 'analysis/native' / layout['file']).read_text()))
+        section = lambda n: struct.unpack_from('<II', meta, 8 + n * 8)
+        strings, _ = section(2)
+        name = lambda i: meta[strings+i:meta.index(b'\0', strings+i)].decode()
+        types_at, types_size = section(19)
+        fields_at, _ = section(11)
+        defaults_at, defaults_size = section(7)
+        blob, _ = section(8)
+        defaults = {f: v for f, _, v in (struct.unpack_from('<iii', meta, at)
+                    for at in range(defaults_at, defaults_at + defaults_size, 12))}
+        recovered = {}
+        for at in range(types_at, types_at + types_size, 104):
+            enum = name(struct.unpack_from('<I', meta, at)[0])
+            if enum not in report['enums']:
+                continue
+            start = struct.unpack_from('<i', meta, at + 48)[0]
+            count = struct.unpack_from('<H', meta, at + 84)[0]
+            recovered[enum] = {}
+            for i in range(start, start + count):
+                field = name(struct.unpack_from('<I', meta, fields_at + i * 16)[0])
+                if field in report['enums'][enum]:
+                    recovered[enum][field] = struct.unpack_from('<i', meta, blob + defaults[i])[0]
+        self.assertEqual(recovered, report['enums'])
+        phoff = struct.unpack_from('<I', native, 28)[0]
+        phsize, phcount = struct.unpack_from('<HH', native, 42)
+        segments = [struct.unpack_from('<8I', native, phoff + i * phsize) for i in range(phcount)]
+
+        def offset(address):
+            for kind, start, virtual, _, length, *_ in segments:
+                if kind == 1 and virtual <= address < virtual + length:
+                    return start + address - virtual
+            self.fail('Address outside original ELF')
+
+        return report, native, meta, linked, offset
+
+    def test_revive_on_death_registration_constants_and_native_handler(self):
+        report, native, meta, linked, offset = self._native_evidence('revive-on-death-evidence.json')
+        count, pointer = struct.unpack_from('<II', native, linked['metadata_registration_file_offset'] + 56)
+        slots = {struct.unpack_from('<I', native, offset(pointer) + i * 4)[0]: i for i in range(count)}
+        destination = slots[linked['global_offset_table'] + report['registration']['got_offset']]
+        pairs_at, pairs_size = struct.unpack_from('<II', meta, 200)
+        usages = dict(struct.unpack_from('<II', meta, at) for at in range(pairs_at, pairs_at + pairs_size, 8))
+        self.assertEqual(usages[destination], (3 << 29) | 41090)
+        for constant in report['constants']:
+            self.assertEqual(struct.unpack_from('<f', native, offset(
+                linked['global_offset_table'] + constant['got_offset']))[0], constant['value'])
+        for address, value in [(0x14c1426, 21), (0x14c143e, 57)]:
+            at = offset(address)
+            self.assertEqual(native[at:at+4], b'\xc7\x44\x24\x04')
+            self.assertEqual(struct.unpack_from('<I', native, at + 4)[0], value)
+        for address, target in [(0x51e4a3, 0x50a1af), (0x51e4dd, 0xebe37e)]:
+            at = offset(address)
+            self.assertEqual(native[at], 0xe8)
+            self.assertEqual(address + 5 + struct.unpack_from('<i', native, at + 1)[0], target)
+        # Original revival formula is float maximum health * percentage /100 -1.
+        at = offset(0x51e2b2)
+        self.assertEqual(native[at:at+22].hex(), 'f30f59442448f30f5e83d4039bfff30f5883e4039bff')
+
+    def test_self_damage_queues_immediate_effect_result_and_dispatches_lethal_trigger(self):
+        _, native, _, _, offset = self._native_evidence('self-damage-pipeline-evidence.json')
+        for address, target in [(0x16049d4, 0x50bd48), (0x509028, 0x509d43),
+                                (0x50918f, 0x508843)]:
+            at = offset(address)
+            self.assertEqual(native[at], 0xe8)
+            self.assertEqual(address + 5 + struct.unpack_from('<i', native, at + 1)[0], target)
+        at = offset(0x16049e3)
+        self.assertEqual(native[at:at+16].hex(), 'f30f588680000000f30f118680000000')
+
     def test_self_destruct_healing_native_arithmetic_and_resolution_order(self):
         import hashlib
         report = json.loads((ROOT / 'analysis/native/self-destruct-healing-evidence.json').read_text())

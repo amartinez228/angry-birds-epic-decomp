@@ -1,0 +1,23 @@
+{
+  "rust_tests": {
+    "core": 310,
+    "client": 61,
+    "total": 371
+  },
+  "python_recovery_tests": 53,
+  "clippy": "pass: workspace/all-targets/offline/locked/-D warnings",
+  "windows_release": "pass",
+  "executable_sha256": "1a0c236e87bc8dcc7c31775fd88bc8e9bd4a01d478741f331441fb6a16de2878",
+  "ui_smoke": {
+    "status": "pass",
+    "captures": 1292,
+    "launches": 24,
+    "evidence": [
+      "analysis/smoke-client-1796007635412384100",
+      "analysis/smoke-hud-1796007635373158900"
+    ]
+  },
+  "patch_validation": "Forward check against8a1cbec index; reverse check against current tree including added module",
+  "baseline_regression_check": "Seven of the first eight focused revival tests failed before the fix; all nine targeted tests pass after the fix.",
+  "limitations": "One-value wearer revival corrected. Delayed cleanup, full death/callback/queue flags and original self-damage/scene/platform parity remain unfinished. Automated checks do not establish full native equivalence or total completion."
+}

@@ -1,0 +1,26 @@
+{
+  "base_commit": "8a1cbec74d0f046f5475955ad3518cb4c7b52574",
+  "files": [
+    {
+      "path": "crates/epic-core/src/lib.rs",
+      "base_sha256_utf8_lf": "04aaca15f7d7369e81a4a10f27480a5d70728c4daa3b8fdb0b3b2f8950d12ec3",
+      "new_sha256_utf8_lf": "26557ffe056b95f40983110aabf4ca621c1a00ce97368517c46b2da0d02f5861"
+    },
+    {
+      "path": "crates/epic-core/src/effects.rs",
+      "base_sha256_utf8_lf": "fb2cc785603b5f1eb9c8ffc63ffdd48fd7ba62a626807fcd4491c1d57b36ce81",
+      "new_sha256_utf8_lf": "f480997489dcc639034eef1b23433315586c8a317656383950d9be7695c513cf"
+    },
+    {
+      "path": "crates/epic-core/src/class_actions.rs",
+      "base_sha256_utf8_lf": "bfa52355c334d8c87a2592eea4f5ba90cd46f60221fe56d2d9e2bef4b386948e",
+      "new_sha256_utf8_lf": "c068c625048bd7b4e177a1843d6764dc190118b7f0a63cffdfed5827fa74c09f"
+    },
+    {
+      "path": "crates/epic-core/src/revive_on_death.rs",
+      "base_sha256_utf8_lf": null,
+      "new_sha256_utf8_lf": "c7e36f6d0cc335d8e994d16670e17fe40399ec40a7578a0f9c3abfb9454f5a86"
+    }
+  ],
+  "patch_sha256": "13731d5be9335acc77437b8d182573867ca7d6d51dd9ca7dcf763f9f4a7a3881"
+}

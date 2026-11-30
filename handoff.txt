@@ -1,3 +1,18 @@
+Latest native revival correction (2026-11-29): Reborn and Save Me! use a
+one-use wearer revival on lethal damage. Removed the incorrect ally-healing
+death-scan behavior. Native float HP basis, raw heal queue, minus-one/residual
+arithmetic and standard-healing-effect bypass are preserved. Nine regressions
+bring the suite to371 Rust tests (310 core,61 client);53 recovery tests,
+Clippy and Windows release pass. Evidence: analysis/native/revive-on-death-evidence.json.
+Self-damage investigation is recorded in self-damage-pipeline-evidence.json.
+Integration patch against8a1cbec: helper-work/revive-on-death-native.
+Native delayed cleanup, full death/ally-death ordering and Healing Flash
+caster self-damage remain unfinished. Desktop runtime/saves are preserved.
+
+Both UI smoke suites pass:1,292 captures across24 launches. Evidence:
+analysis/smoke-client-1796007635412384100 and
+analysis/smoke-hud-1796007635373158900.
+
 Latest self-destruct healing continuation (2026-11-29): Healing Flash and
 Healing Egg preserve recipient fractional maximum health, always resolve
 queued healing including zero percent, and no longer inherit other templates'

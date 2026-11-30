@@ -246,7 +246,7 @@ pub enum EffectKind {
     ChanceToResistCurse(f32),
     /// FillRageOnKnockout: adds fill_rage when wearer is knocked out.
     FillRageOnKnockout(f32),
-    /// HealOnDeath: heals living allies by percent% max HP when wearer dies.
+    /// HealOnDeath template: one-use ReviveOnDeath(57), OnAllHealthLost(21).
     HealOnDeath(f32),
     /// RevengeOwnDeath: deals damage_percent% attack to enemies when wearer dies.
     RevengeOwnDeath { damage_percent: f32, all: bool },
@@ -1031,15 +1031,17 @@ impl Effects {
             })
             .sum()
     }
-    pub fn heal_on_death_percent(&self) -> f32 {
-        self.entries
+    pub(crate) fn take_revive_on_death_percent(&mut self) -> Option<f32> {
+        let index = self
+            .entries
             .iter()
-            .filter_map(|e| match e.kind {
-                EffectKind::HealOnDeath(v) => Some(v),
-                _ => None,
-            })
-            .sum()
+            .position(|e| matches!(e.kind, EffectKind::HealOnDeath(_)))?;
+        let EffectKind::HealOnDeath(percent) = self.entries.remove(index).kind else {
+            unreachable!()
+        };
+        Some(percent)
     }
+
     pub fn revenge_own_death(&self) -> Vec<(f32, bool)> {
         self.entries
             .iter()

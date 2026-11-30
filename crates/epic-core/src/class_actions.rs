@@ -2211,7 +2211,7 @@ mod tests {
         );
         assert_eq!(battle.heroes[0].effects.attack_percent(), 100.);
 
-        // 3. FillRageOnKnockout + HealOnDeath + RevengeOwnDeath + EggSurpriseOnDeath on hero death.
+        // 3. FillRageOnKnockout + RevengeOwnDeath + EggSurpriseOnDeath on hero death.
         battle.heroes[0].attack = 100;
         battle.heroes[0].effects.apply(
             "fill_rage",
@@ -2219,9 +2219,6 @@ mod tests {
             -1,
             EffectKind::FillRageOnKnockout(30.),
         );
-        battle.heroes[0]
-            .effects
-            .apply("heal_death", Source::bird(0), -1, EffectKind::HealOnDeath(20.));
         battle.heroes[0].effects.apply(
             "rev_own",
             Source::bird(0),
@@ -2246,7 +2243,7 @@ mod tests {
         battle.heroes[0].knocked_out = true;
         battle.check_death_passives();
         assert_eq!(battle.rage, 30);
-        assert_eq!(battle.heroes[1].hp, 300);
+        assert_eq!(battle.heroes[1].hp, 200);
         assert_eq!(battle.enemies[0].hp, 875);
         assert!(battle.enemies[0].effects.is_stunned());
     }

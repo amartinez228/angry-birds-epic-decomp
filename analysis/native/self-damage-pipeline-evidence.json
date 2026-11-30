@@ -1,0 +1,50 @@
+{
+  "native_sha256": "d2f3744be679b3cb3cae4095799225dc0d677ab8e8a30e7d67e0079cf179fe19",
+  "metadata_sha256": "a4dcf49bce8425947cc92980cefcd99cb8eb1ebfa2e865957faa7a00866934cf",
+  "disassembly_hash_format": "UTF-8 text with LF line endings",
+  "methods": [
+    {
+      "metadata_index": 34649,
+      "class": "ABH.GameDatas.Battle.BaseCombatant`1<object>",
+      "method": "ReceiveDamage",
+      "address": 23087330,
+      "disassembly": "34649-generic-1488.asm",
+      "sha256": "67c5895d37cf1b4555bf2fb3e8dc38664c2c73a9a77366c4703d39932b67f912",
+      "analysis_id": "34649-generic-1488"
+    },
+    {
+      "metadata_index": 40965,
+      "class": "ABH.Services.Logic.BattleService",
+      "method": "DealDamageFromCurrentTurn",
+      "address": 5279009,
+      "disassembly": "40965.asm",
+      "sha256": "c88e5c9f3ce5b21738dc3a9e3d6c74ce565e050126fb89c04a1652ae8ac8f3df"
+    },
+    {
+      "metadata_index": 38765,
+      "class": "ABH.GameDatas.Battle.Skills.SelfDestructAndHeal+<DoAction>c__Iterator0",
+      "method": "MoveNext",
+      "address": 21085514,
+      "disassembly": "38765.asm",
+      "sha256": "3de804543167d7667234eb8b47a589109c1a89540295bf7de10229935cb77023"
+    }
+  ],
+  "enums": {
+    "BattleEffectType": {
+      "DoNotGetKilledByBird": 77
+    },
+    "EffectTriggerType": {
+      "OnReceiveDamageImmediately": 24,
+      "OnAllHealthLost": 21,
+      "OnAllyDeath": 36
+    }
+  },
+  "findings": [
+    "SelfDestructAndHeal38765 queues caster.CurrentHealth through ReceiveDamage, then calls DealDamageFromCurrentTurn at0x141c452 with ignoreRage=false, ignoreZeroDamage=true, ignoreOnDeathEffect=false, ignorePerks=false, followed by SetActive(false).",
+    "Shared instantiated BaseCombatant<object>.ReceiveDamage34649@0x16048e2 constructs operation77 list at0x1604991 and calls ApplyEffectsOfTypeOnTriggerType at0x16049d4 with trigger24. It adds that returned float to object+0x80 at0x16049e3..0x16049eb. This does not perform HP subtraction directly.",
+    "DealDamageFromCurrentTurn40965 applies perk-on-hit at0x509017 unless ignorePerks, normalizes queued damage at0x509028, and adds receive-damage rage at0x509071 unless ignoreRage.",
+    "Lethal damage invokes OnAllHealthLost21 at0x50918f unless ignoreOnDeathEffect. The returned float is converted to integer at0x5091a3. Later native ally-death dispatch includes trigger36 at0x5094b0. Final CurrentHealth subtraction is at0x50981a, written at0x50987f.",
+    "Therefore replacing caster hp=0 with the general runtime hit helper would require validating different immediate effects, perk/death stages, queue participation and visibility behavior. This recovery preserves the existing self-destruction approximation and supplies concrete follow-up evidence."
+  ],
+  "runtime_change": "Research evidence only for the Healing Flash caster-damage path; no new generic self-damage/perk/visibility implementation is claimed."
+}

@@ -1,0 +1,124 @@
+{
+  "native_sha256": "d2f3744be679b3cb3cae4095799225dc0d677ab8e8a30e7d67e0079cf179fe19",
+  "metadata_sha256": "a4dcf49bce8425947cc92980cefcd99cb8eb1ebfa2e865957faa7a00866934cf",
+  "disassembly_hash_format": "UTF-8 text with LF line endings",
+  "methods": [
+    {
+      "metadata_index": 38153,
+      "class": "ABH.GameDatas.Battle.Skills.HealOnDeath",
+      "method": "Init",
+      "address": 21761756,
+      "disassembly": "38153.asm",
+      "sha256": "e41ec6e0ebda0216b7b547cccb4b984349abbadc83f0acee8c1197bbe88704e8"
+    },
+    {
+      "metadata_index": 38154,
+      "class": "ABH.GameDatas.Battle.Skills.HealOnDeath",
+      "method": "DoActionInstant",
+      "address": 21762015,
+      "disassembly": "38154.asm",
+      "sha256": "6b922c11e7a845262d01c571acd95cf42e26efb57e1a9652713c1b4936b805d0"
+    },
+    {
+      "metadata_index": 38155,
+      "class": "ABH.GameDatas.Battle.Skills.HealOnDeath",
+      "method": "DoAction",
+      "address": 21764202,
+      "disassembly": "38155.asm",
+      "sha256": "eabbee704a838337e2e3d78a4107af7c521b02048795b0db348a03230726c3b7"
+    },
+    {
+      "metadata_index": 41090,
+      "class": "ABH.Services.Logic.BattleService",
+      "method": "<InitializeBattleEffects>m__25",
+      "address": 5365544,
+      "disassembly": "41090.asm",
+      "sha256": "2995f599b2f91fae964716be29c7b8b0561ab730ddbe5ee87f7b913826201604"
+    },
+    {
+      "metadata_index": 40965,
+      "class": "ABH.Services.Logic.BattleService",
+      "method": "DealDamageFromCurrentTurn",
+      "address": 5279009,
+      "disassembly": "40965.asm",
+      "sha256": "c88e5c9f3ce5b21738dc3a9e3d6c74ce565e050126fb89c04a1652ae8ac8f3df"
+    },
+    {
+      "metadata_index": 40966,
+      "class": "ABH.Services.Logic.BattleService",
+      "method": "HealCurrentTurn",
+      "address": 5284271,
+      "disassembly": "40966.asm",
+      "sha256": "0c5c789f3326bc2117a1ce6587d89a3c1591cb233efe5f2d6008f6e2276ee1ac"
+    },
+    {
+      "metadata_index": 40972,
+      "class": "ABH.Services.Logic.BattleService",
+      "method": "InitializeBattleEffects",
+      "address": 5178258,
+      "disassembly": "40972.asm",
+      "sha256": "629fb5e08d63614b2410a9f751655e3a5d7c9f820d7cc5ea0c7b6554b82c6ef4"
+    }
+  ],
+  "field_layouts": [
+    {
+      "methods": [
+        38154,
+        41090
+      ],
+      "file": "fields-38154-41090.json"
+    },
+    {
+      "methods": [
+        34753
+      ],
+      "file": "fields-34753.json"
+    }
+  ],
+  "enums": {
+    "BattleEffectType": {
+      "ReviveOnDeath": 57
+    },
+    "EffectTriggerType": {
+      "OnAllHealthLost": 21
+    }
+  },
+  "registration": {
+    "got_offset": 307324,
+    "metadata_method_index": 41090,
+    "trigger": 21,
+    "operation": 57
+  },
+  "constants": [
+    {
+      "got_offset": -6618140,
+      "value": -1.0
+    },
+    {
+      "got_offset": -6618152,
+      "value": 1.0
+    },
+    {
+      "got_offset": -6618156,
+      "value": 100.0
+    }
+  ],
+  "findings": [
+    "HealOnDeath.Init38153 reads health_in_percent(+0x3c) and all-key presence(+0x48). DoActionInstant38154 guards m_AddedOnce(+0x4a) at0x14c1160, then sets it once before attaching the effect.",
+    "DoActionInstant registers OnAllHealthLost21 at0x14c1426/0x14c142e and ReviveOnDeath57 at0x14c143e/0x14c1446. The effect carries one float: health_in_percent. This is a lethal-hit revival operation rather than an ally-heal death callback.",
+    "InitializeBattleEffects40972 selects trigger21 at0x4f1a42; GOT+0x4b07c resolves by original metadata usage to handler41090 (0x51df28), inserted as operation57 at0x4f1ae0/0x4f1ae8.",
+    "Handler41090 draws Random.value only if effect.Values.Count>=2, with chance atValues[1]. The two bundled HealOnDeath set bonuses have one value and consume no chance roll.",
+    "BattleEffectGameData.m_Target(+0x20) is the recipient; m_Source(+0x24) is the effect owner. Handler sets source.ReviveTriggeredDoNotExplode(slot145), then target.SummedDamagePerTurn(slot38)=target.CurrentHealth-1 at0x51e17d, and target.CurrentHealth(slot32)=1 at0x51e1ea.",
+    "Target.ModifiedHealth(slot25) is fetched at0x51e24f.0x51e2b2..0x51e2c0 computes ModifiedHealth*Values[0]/100 -1 as float.0x51e331 queues that amount through target.HealDamage(slot112), retaining any other pending healing contributions.",
+    "CleanCursesWithDelay0x51e3b5 and CleanBlessingsWithDelay0x51e43c schedule0.05s cleanup. HealCurrentTurn at0x51e4a3 receives ignoreZero=true, ignoreStandardOnHealEffects=true, ignoreConsumableOnHealEffects=true, ignoreTracking=false, isSupportSkill=false, source=null.",
+    "After EvaluateEffect, RemoveEffect at0x51e4dd consumes the effect. The handler returns0 for a negative normalized HealCurrentTurn result, otherwise1. DealDamageFromCurrentTurn converts that result at0x5091a3 and later subtracts the residual from CurrentHealth at0x50981a/0x50987f.",
+    "For HP max1000 and50%, absent other queued contributions, native setsHP1, queues499, normalizes/heals to500, then the outer damage subtraction of1 leaves499. A preexisting1.5 queue yields normalize500.5=500, leaving500 after the residual."
+  ],
+  "runtime_change": "HealOnDeath/EffectKind::HealOnDeath now consumes one self-revival on lethal damage in the existing Fighter damage path. Uses float effective_max_hp, native minus-one/residual arithmetic and raw shared healing queue while bypassing standard healing reduction. Removes the incorrect ally-healing death-scan branch. Nine new regressions plus the old compound death test corrected from native evidence.",
+  "limitations": [
+    "Original0.05s curse/blessing cleanup, ReviveTriggeredDoNotExplode flag, summed-damage state and complete OnAllHealthLost/OnAllyDeath/death-perk order remain unfinished; other statuses are currently retained.",
+    "Only the bundled one-value HealOnDeath set effects are routed here. Other two-value chance-based resurrection templates retain their current separate model.",
+    "Existing pre-hit guards/caps and some downstream damage callback amounts remain approximations. Multiple stacked ReviveOnDeath effects are not established; one available entry is consumed.",
+    "Integer HP/caps, native initiative/animations, Healing Flash caster self-damage and full scene/platform/playthrough fidelity remain unfinished. No save/economy change."
+  ]
+}

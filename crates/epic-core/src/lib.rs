@@ -28,6 +28,7 @@ pub mod crafting;
 pub mod resources;
 pub mod retaliation;
 pub mod revival;
+mod revive_on_death;
 pub mod schedules;
 pub mod scoring;
 pub mod stats;
@@ -530,6 +531,7 @@ impl Fighter {
         } else {
             amount
         };
+        let amount = self.revive_on_lethal_damage(amount);
         let removed = self.hp.min(amount);
         self.hp -= removed;
         if self.hp <= 0 {
@@ -602,10 +604,15 @@ impl Fighter {
         self.summed_heal_per_turn += amount;
     }
     fn resolve_healing(&mut self) -> i32 {
+        self.resolve_healing_with_standard_effects(true)
+    }
+    fn resolve_healing_with_standard_effects(&mut self, standard_effects: bool) -> i32 {
         let mut normalized = combat_math::normalize(self.summed_heal_per_turn);
         self.summed_heal_per_turn = 0.;
         if normalized > 0 {
-            normalized = combat_math::normalize(self.effects.reduce_healing(normalized as f32));
+            if standard_effects {
+                normalized = combat_math::normalize(self.effects.reduce_healing(normalized as f32));
+            }
             self.hp = self.hp.saturating_add(normalized).min(self.max_hp);
         }
         normalized
@@ -3882,7 +3889,6 @@ impl Battle {
                     dmg_buffs,
                     hp_buffs,
                     fill_rage,
-                    heal_death_pct,
                     own_revenges,
                     egg_surprises,
                     death_summons,
@@ -3894,7 +3900,6 @@ impl Battle {
                             self.heroes[dead.index].effects.death_damage_buff_percents(),
                             self.heroes[dead.index].effects.death_health_buff_percents(),
                             self.heroes[dead.index].effects.fill_rage_on_knockout(),
-                            self.heroes[dead.index].effects.heal_on_death_percent(),
                             self.heroes[dead.index].effects.revenge_own_death(),
                             self.heroes[dead.index].effects.egg_surprise_on_death(),
                             Vec::new(),
@@ -3907,7 +3912,6 @@ impl Battle {
                             self.enemies[dead.index].effects.death_damage_buff_percents(),
                             self.enemies[dead.index].effects.death_health_buff_percents(),
                             self.enemies[dead.index].effects.fill_rage_on_knockout(),
-                            self.enemies[dead.index].effects.heal_on_death_percent(),
                             self.enemies[dead.index].effects.revenge_own_death(),
                             self.enemies[dead.index].effects.egg_surprise_on_death(),
                             self.enemies[dead.index].effects.spawn_pigs_on_death(),
@@ -3926,9 +3930,6 @@ impl Battle {
                     for (idx, ally) in allies.iter_mut().enumerate() {
                         if idx == dead.index || !ally.alive() {
                             continue;
-                        }
-                        if heal_death_pct > 0. {
-                            ally.heal_percent(ally.max_hp, heal_death_pct);
                         }
                         for pct in &dmg_buffs {
                             let bonus = (ally.attack as f32 * (*pct / 100.)).round() as i32;
