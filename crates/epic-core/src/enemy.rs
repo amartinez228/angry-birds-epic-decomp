@@ -284,6 +284,35 @@ mod tests {
     }
 
     #[test]
+    fn shaman_dispatch_uses_fractional_health_and_cleanses_before_healing() {
+        let mut battle = battle("pig_shaman_shaman");
+        battle.enemies[0].hp = 1;
+        battle.enemies[0].max_hp = 25;
+        battle.enemies[0].base_hp_f32 = 25.4;
+        battle.enemies[0].effects.apply(
+            "curse",
+            Source::bird(0),
+            3,
+            EffectKind::HealingReduction(100.),
+        );
+        let original = *SKILLS
+            .iter()
+            .find(|s| s.id == "pig_support_shaman_shaman")
+            .unwrap();
+        let skill = SkillDefinition {
+            parameters: &[
+                ("health_in_percent", 10.),
+                ("invoker", 1.),
+                ("cleanse_chance", 100.),
+            ],
+            ..original
+        };
+        battle.execute_enemy_skill(0, 0, skill);
+        assert_eq!(battle.enemies[0].hp, 4);
+        assert_eq!(battle.enemies[0].effects.reduce_healing(10.), 10.);
+    }
+
+    #[test]
     fn enemy_thorns_react_to_each_bird_hit_and_stop_a_dead_bird() {
         let mut battle = battle("pig_knight_guard_captain_bird1");
         battle.heroes[0].hp = 5;
@@ -1192,10 +1221,11 @@ impl Battle {
                     },
                 );
             }
-            if matches!(
-                skill.template,
-                "HealAndCleanseSkill" | "HealChargeSkill" | "SelfDestructAndHeal"
-            ) {
+            if skill.template == "HealAndCleanseSkill" {
+                self.heal_and_cleanse_target(source, Source::pig(i), Source::pig(target), skill);
+                continue;
+            }
+            if matches!(skill.template, "HealChargeSkill" | "SelfDestructAndHeal") {
                 let health = if skill.has_parameter("invoker") {
                     source_health
                 } else if skill.has_parameter("first_target") {

@@ -27,6 +27,39 @@ from recover_loot import entry as decode_loot_entry
 
 
 class RecoveryTests(unittest.TestCase):
+    def test_heal_cleanse_evidence_and_cleanse_before_resolution_calls(self):
+        import hashlib
+        report = json.loads((ROOT / 'analysis/native/heal-cleanse-evidence.json').read_text())
+        native = (ROOT / 'analysis/libil2cpp-x86.so').read_bytes()
+        metadata = (ROOT / 'analysis/global-metadata.dat').read_bytes()
+        self.assertEqual(hashlib.sha256(native).hexdigest(), report['native_sha256'])
+        self.assertEqual(hashlib.sha256(metadata).hexdigest(), report['metadata_sha256'])
+        for method in report['methods']:
+            text = (ROOT / 'analysis/native' / method['disassembly']).read_text()
+            self.assertEqual(hashlib.sha256(text.encode()).hexdigest(), method['sha256'])
+        self.assertEqual(layouts([38480]), json.loads(
+            (ROOT / 'analysis/native/fields-38480.json').read_text()))
+        phoff = struct.unpack_from('<I', native, 28)[0]
+        phsize, phcount = struct.unpack_from('<HH', native, 42)
+        segments = [struct.unpack_from('<8I', native, phoff + i * phsize)
+                    for i in range(phcount)]
+
+        def at(address):
+            for kind, start, virtual, _, length, _, _, _ in segments:
+                if kind == 1 and virtual <= address < virtual + length:
+                    return start + address - virtual
+            self.fail('Native evidence address is outside file-backed segments')
+
+        for address, target in [(0x14b9147, 0x167eb9e), (0x14b91a3, 0x516f72),
+                                (0x14b92d6, 0x50a1af)]:
+            offset = at(address)
+            self.assertEqual(native[offset], 0xe8)
+            self.assertEqual(address + 5 + struct.unpack_from('<i', native, offset + 1)[0], target)
+        # Shared HealDamage accumulates the float before any cleanse or resolver.
+        offset = at(0x1604a0e)
+        self.assertEqual(native[offset:offset + 21].hex(),
+                         'f30f108084000000f30f58450cf30f118084000000')
+
     def test_periodic_healing_before_damage_is_bound_to_original_scheduler_calls(self):
         import hashlib
         report = json.loads((ROOT/'analysis/native/periodic-resolution-evidence.json').read_text())

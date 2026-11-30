@@ -1,0 +1,48 @@
+{
+  "native_sha256": "d2f3744be679b3cb3cae4095799225dc0d677ab8e8a30e7d67e0079cf179fe19",
+  "metadata_sha256": "a4dcf49bce8425947cc92980cefcd99cb8eb1ebfa2e865957faa7a00866934cf",
+  "disassembly_hash_format": "UTF-8 text with LF line endings",
+  "methods": [
+    {
+      "metadata_index": 38478,
+      "method": "ABH.GameDatas.Battle.Skills.HealAndCleanseSkill::Init",
+      "address": 21727692,
+      "disassembly": "38478.asm",
+      "sha256": "060de7e34a718b0887828a409db42d812c092ee5681a673b002f9eb6e860849b"
+    },
+    {
+      "metadata_index": 38480,
+      "method": "ABH.GameDatas.Battle.Skills.HealAndCleanseSkill::Heal",
+      "address": 21728800,
+      "disassembly": "38480.asm",
+      "sha256": "da407cb14e3ce3e7f7c531656d01dd056482c45304a1bd53525eeef042f9cd69"
+    },
+    {
+      "metadata_index": 40966,
+      "method": "ABH.Services.Logic.BattleService::HealCurrentTurn",
+      "address": 5284271,
+      "disassembly": "40966.asm",
+      "sha256": "0c5c789f3326bc2117a1ce6587d89a3c1591cb233efe5f2d6008f6e2276ee1ac"
+    }
+  ],
+  "field_layout": "fields-38480.json",
+  "interface_slots": {
+    "25": "ICombatant.get_ModifiedHealth (35296)",
+    "112": "ICombatant.HealDamage (35383)"
+  },
+  "findings": [
+    "Init38478 stores ContainsKey(invoker) at+0x53 and ContainsKey(first_target) at+0x54. Parameter presence, not numeric value, selects the basis; invoker has precedence.",
+    "Heal38480 at0x14b8e6a..0x14b8e7d skips all percentage healing when m_Percent(+0x40) equals zero; additional_percent_on_target(+0x4c) is added only after that test and only for the selected target.",
+    "0x14b8e86..0x14b9006 selects source, selected target, or current skill target ModifiedHealth via ICombatant slot25. fstp/movss retain f32; mulss0x14b9028 and divss0x14b902c form health*percentage/100.",
+    "0x14b9083..0x14b9097 calls skillTarget.HealDamage via slot112. Shared BaseCombatant<T>.HealDamage34650 at0x1604a05..0x1604a26 adds the raw float to+0x84 without normalization.",
+    "0x14b9129..0x14b9132 skips cleanse for unselected targets only if cleanse_target is present. Eligible targets always consume Unity Random.value0x14b9147; 0x14b915d..0x14b9162 accepts random<=chance/100, including endpoints.",
+    "0x14b91a3 removes negative effects before0x14b92d6 calls HealCurrentTurn40966. This ordering lets a successful cleanse remove a healing curse before queued healing is modified and normalized."
+  ],
+  "runtime_change": "Shared HealAndCleanseSkill helper for bird and pig support preserves float health bases, zero-base guard, selected bonus, cleanse eligibility and inclusive seeded roll; queues healing before cleansing and resolves afterward. Existing bird heal-link forwarding is preserved.",
+  "limitations": [
+    "Runtime seeded RNG consumption is aligned for this skill; Unity random sequence parity is not claimed.",
+    "Integer HP/caps, full native buff and trigger machinery, banner percentage, charging/presentation, faction initiative and scene parity remain unfinished.",
+    "HealChargeSkill and SelfDestructAndHeal keep their previous separate implementation; their behavior is not inferred from HealAndCleanseSkill.",
+    "Existing bird heal-link forwarding remains in its existing position after the shared helper; native forwarding parity has not been established."
+  ]
+}

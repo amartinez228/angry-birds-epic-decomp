@@ -1,4 +1,4 @@
-//! HealAndHotSkill and OnDealDamagePerTurn(4)/DoHeal(8).
+//! HealAndCleanseSkill, HealAndHotSkill and OnDealDamagePerTurn(4)/DoHeal(8).
 //! The existing faction turn clock remains a proxy for native initiative.
 use crate::{
     effects::{EffectKind, Side, Source},
@@ -6,6 +6,61 @@ use crate::{
 };
 
 impl Battle {
+    /// HealAndCleanseSkill.Heal (38480): queue float health, cleanse, then
+    /// HealCurrentTurn. Removing a healing curse must precede normalization.
+    pub(crate) fn heal_and_cleanse_target(
+        &mut self,
+        source: Source,
+        target: Source,
+        selected: Source,
+        skill: SkillDefinition,
+    ) -> i32 {
+        let percentage = skill.parameter("health_in_percent", 0.);
+        if percentage != 0. {
+            let basis = if skill.has_parameter("invoker") {
+                source
+            } else if skill.has_parameter("first_target") {
+                selected
+            } else {
+                target
+            };
+            let health = match basis.side {
+                Side::Birds => self.heroes[basis.index].effective_max_hp(),
+                Side::Pigs => self.enemies[basis.index].effective_max_hp(),
+            };
+            let percentage = percentage
+                + if target == selected {
+                    skill.parameter("additional_percent_on_target", 0.)
+                } else {
+                    0.
+                };
+            let unit = match target.side {
+                Side::Birds => &mut self.heroes[target.index],
+                Side::Pigs => &mut self.enemies[target.index],
+            };
+            unit.queue_healing((health * percentage) / 100.);
+        }
+        if target == selected || !skill.has_parameter("cleanse_target") {
+            // Native Random.value is consumed even at 0/100 percent.
+            let sample = self.random_index(1_000_000) as f32 / 999_999.;
+            if crate::class_actions::inclusive_chance_succeeds(
+                skill.parameter("cleanse_chance", 0.),
+                sample,
+            ) {
+                let unit = match target.side {
+                    Side::Birds => &mut self.heroes[target.index],
+                    Side::Pigs => &mut self.enemies[target.index],
+                };
+                unit.effects.cleanse();
+            }
+        }
+        let unit = match target.side {
+            Side::Birds => &mut self.heroes[target.index],
+            Side::Pigs => &mut self.enemies[target.index],
+        };
+        unit.resolve_healing()
+    }
+
     /// BattleMgr.DoNextStep resolves queued healing before periodic damage
     /// at 0xfa2f10..0xfa2ff4 and 0xfa3f70..0xfa4055. Keep the existing
     /// participation/poison magnitude model; faction expiry order is separate.
@@ -170,6 +225,156 @@ mod tests {
             .iter()
             .find(|s| s.id == "bird_support_white_bard")
             .unwrap()
+    }
+
+    fn cleanse_skill(parameters: &'static [(&'static str, f32)]) -> SkillDefinition {
+        SkillDefinition {
+            template: "HealAndCleanseSkill",
+            parameters,
+            ..skill()
+        }
+    }
+
+    #[test]
+    fn cleanse_healing_preserves_all_three_float_health_bases() {
+        for (parameters, expected) in [
+            (&[("health_in_percent", 5.), ("invoker", 0.)][..], 4),
+            (&[("health_in_percent", 5.), ("first_target", 0.)][..], 5),
+            (&[("health_in_percent", 5.)][..], 6),
+            // Parameter presence matters, and invoker takes precedence.
+            (
+                &[
+                    ("health_in_percent", 5.),
+                    ("invoker", 0.),
+                    ("first_target", 1.),
+                ][..],
+                4,
+            ),
+        ] {
+            let mut battle = battle();
+            for (index, hp) in [50.4, 70.4, 90.4].into_iter().enumerate() {
+                battle.heroes[index].max_hp = hp as i32;
+                battle.heroes[index].base_hp_f32 = hp;
+            }
+            battle.heal_and_cleanse_target(
+                Source::bird(0),
+                Source::bird(2),
+                Source::bird(1),
+                cleanse_skill(parameters),
+            );
+            assert_eq!(battle.heroes[2].hp, expected);
+        }
+    }
+
+    #[test]
+    fn cleanse_removes_healing_curse_before_resolving_queued_heal() {
+        for target in [Source::bird(0), Source::pig(0)] {
+            let mut battle = battle();
+            let unit = match target.side {
+                Side::Birds => &mut battle.heroes[target.index],
+                Side::Pigs => &mut battle.enemies[target.index],
+            };
+            unit.hp = 1;
+            unit.max_hp = 100;
+            unit.effects
+                .apply("curse", target, 3, EffectKind::HealingReduction(100.));
+            battle.heal_and_cleanse_target(
+                target,
+                target,
+                target,
+                cleanse_skill(&[("health_in_percent", 10.), ("cleanse_chance", 100.)]),
+            );
+            let unit = match target.side {
+                Side::Birds => &battle.heroes[target.index],
+                Side::Pigs => &battle.enemies[target.index],
+            };
+            assert_eq!(unit.hp, 11);
+            assert_eq!(unit.effects.reduce_healing(10.), 10.);
+        }
+    }
+
+    #[test]
+    fn zero_base_percentage_skips_bonus_but_still_cleanses() {
+        let mut battle = battle();
+        battle.heroes[0]
+            .effects
+            .apply("poison", Source::pig(0), 3, EffectKind::Poison(10));
+        battle.heal_and_cleanse_target(
+            Source::bird(0),
+            Source::bird(0),
+            Source::bird(0),
+            cleanse_skill(&[
+                ("health_in_percent", 0.),
+                ("additional_percent_on_target", 90.),
+                ("cleanse_chance", 100.),
+            ]),
+        );
+        assert_eq!(battle.heroes[0].hp, 1);
+        assert!(!battle.heroes[0].effects.is_poisoned());
+    }
+
+    #[test]
+    fn selected_only_cleanse_skips_rng_and_retains_other_targets_curse() {
+        let mut battle = battle();
+        battle.heroes[0].effects.apply(
+            "curse",
+            Source::pig(0),
+            3,
+            EffectKind::HealingReduction(100.),
+        );
+        let state = battle.rng_state;
+        let skill = cleanse_skill(&[
+            ("health_in_percent", 10.),
+            ("cleanse_target", 0.),
+            ("cleanse_chance", 100.),
+            ("additional_percent_on_target", 5.),
+        ]);
+        battle.heal_and_cleanse_target(Source::bird(2), Source::bird(0), Source::bird(1), skill);
+        assert_eq!(battle.rng_state, state);
+        assert_eq!(battle.heroes[0].hp, 1);
+        battle.heal_and_cleanse_target(Source::bird(2), Source::bird(1), Source::bird(1), skill);
+        assert_ne!(battle.rng_state, state);
+        assert_eq!(battle.heroes[1].hp, 151);
+    }
+
+    #[test]
+    fn druid_dispatch_preserves_fractional_invoker_health() {
+        let mut profile = Profile {
+            unlocked: 3,
+            ..Profile::default()
+        };
+        profile
+            .buy_and_equip(HATS.iter().position(|h| h.id == "skin_druid").unwrap())
+            .unwrap();
+        let mut battle = Battle::new(&profile, 3).unwrap();
+        for hero in &mut battle.heroes {
+            hero.hp = 1;
+            hero.max_hp = 1000;
+        }
+        battle.heroes[2].max_hp = 25;
+        battle.heroes[2].base_hp_f32 = 25.4;
+        battle.act(2, crate::Action::Support(0)).unwrap();
+        assert_eq!(battle.heroes[0].hp, 7); // 25.4 *22% ->6.
+        assert_eq!(battle.heroes[1].hp, 4); // 25.4 *10% ->3, not2.
+    }
+
+    #[test]
+    fn cleanse_always_consumes_one_roll_for_eligible_targets() {
+        for parameters in [
+            &[("cleanse_chance", 0.)][..],
+            &[("cleanse_chance", 100.)][..],
+        ] {
+            let mut battle = battle();
+            let mut expected = battle.clone();
+            expected.random_index(1_000_000);
+            battle.heal_and_cleanse_target(
+                Source::bird(0),
+                Source::bird(0),
+                Source::bird(0),
+                cleanse_skill(parameters),
+            );
+            assert_eq!(battle.rng_state, expected.rng_state);
+        }
     }
 
     #[test]

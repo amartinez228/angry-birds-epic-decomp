@@ -1,3 +1,17 @@
+Latest HealAndCleanse continuation (2026-11-29): shared bird/pig healing now
+preserves float health bases, applies the native zero-base guard and selected
+bonus, consumes eligible inclusive cleanse rolls, and cleanses before healing
+resolution. Seven regressions bring the suite to348 Rust tests (287 core,
+61 client);49 Python recovery tests, Clippy and Windows release pass.
+Evidence: analysis/native/heal-cleanse-evidence.json. Integration patch against
+313ca79: helper-work/heal-cleanse-native. Work remains isolated; the active
+Desktop runtime/saves are preserved. Full recreation/native fidelity remains
+unfinished; see the evidence limitations and existing next-work list.
+
+Both native UI smoke suites pass:1,292 captures across24 launches.
+Evidence: analysis/smoke-client-1796005723080174500 and
+analysis/smoke-hud-1796005723044081000.
+
 LATEST CODEX CONTINUATION - 2026-11-29
 Workspace: C:\Users\Adria\Downloads\epic-rust-continuation
 Branch: codex/desktop-healing-precision

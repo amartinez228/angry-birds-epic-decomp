@@ -1,0 +1,22 @@
+{
+  "rust_tests": {
+    "core": 287,
+    "client": 61,
+    "total": 348
+  },
+  "python_recovery_tests": 49,
+  "clippy": "pass: workspace/all-targets/offline/locked/-D warnings",
+  "windows_release": "pass",
+  "executable_sha256": "f8a47854f6029480700a6f3370de1ea6bd9ac0442a16f9c4f3cbfee984796575",
+  "ui_smoke": {
+    "status": "pass",
+    "captures": 1292,
+    "launches": 24,
+    "evidence": [
+      "analysis/smoke-client-1796005723080174500",
+      "analysis/smoke-hud-1796005723044081000"
+    ]
+  },
+  "patch_validation": "Forward check against313ca79 index; reverse check against current worktree",
+  "limitations": "Automated smoke checks do not establish complete native parity or full game completion."
+}

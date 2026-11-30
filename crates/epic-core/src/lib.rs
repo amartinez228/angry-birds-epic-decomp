@@ -4234,7 +4234,6 @@ impl Battle {
                     }
                 } else {
                     let all = support.has_parameter("all");
-                    let caster_health = self.heroes[hero].max_hp;
                     for i in 0..self.heroes.len() {
                         if (i != target && !all) || !self.heroes[i].alive() {
                             continue;
@@ -4487,26 +4486,13 @@ impl Battle {
                                 );
                             }
                             "HealAndCleanseSkill" => {
-                                let base = if support.has_parameter("invoker") {
-                                    caster_health
-                                } else if support.has_parameter("first_target") {
-                                    self.heroes[target].max_hp
-                                } else {
-                                    self.heroes[i].max_hp
-                                };
-                                let amount = support.parameter("health_in_percent", 0.)
-                                    + if i == target {
-                                        support.parameter("additional_percent_on_target", 0.)
-                                    } else {
-                                        0.
-                                    };
-                                let healed = self.heroes[i].heal_percent(base, amount);
+                                let healed = self.heal_and_cleanse_target(
+                                    source,
+                                    Source::bird(i),
+                                    Source::bird(target),
+                                    support,
+                                );
                                 self.forward_heal_links(Source::bird(i), healed);
-                                if (!support.has_parameter("cleanse_target") || i == target)
-                                    && self.roll_percent(support.parameter("cleanse_chance", 0.))
-                                {
-                                    self.heroes[i].effects.cleanse();
-                                }
                             }
                             _ => unreachable!(),
                         }
