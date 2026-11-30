@@ -48,6 +48,20 @@ pub struct Encounter {
 
 include!("campaign_generated.rs");
 
+pub fn pig_def(index: usize) -> &'static PigDefinition {
+    let cave_end = PIGS.len() + crate::chronicle_cave::CAVE_PIGS.len();
+    let dungeon_end = cave_end + crate::schedules::DUNGEON_PIGS.len();
+    if index < PIGS.len() {
+        &PIGS[index]
+    } else if index < cave_end {
+        &crate::chronicle_cave::CAVE_PIGS[index - PIGS.len()]
+    } else if index < dungeon_end {
+        &crate::schedules::DUNGEON_PIGS[index - cave_end]
+    } else {
+        &crate::arena_events::EVENT_PIGS[index - dungeon_end]
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

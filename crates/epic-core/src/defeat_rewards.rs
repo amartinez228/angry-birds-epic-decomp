@@ -3,7 +3,7 @@
 //! remain unfinished. Gold follows the user's existing easier-gold override.
 use crate::{
     loot::{self, LootItem, SeededLoot},
-    Battle, Profile, PIGS,
+    Battle, Profile,
 };
 
 #[derive(Clone, Debug)]
@@ -43,7 +43,7 @@ impl Battle {
         let wave_strength = self
             .enemies
             .iter()
-            .map(|enemy| crate::scoring::PIG_STRENGTHS[enemy.pig.expect("Campaign pig")])
+            .map(|enemy| crate::scoring::pig_strength(enemy.pig.expect("Campaign pig")))
             .sum();
         let mut scored = Vec::new();
         for enemy in &mut self.enemies {
@@ -54,8 +54,8 @@ impl Battle {
             let pig = enemy.pig.expect("Campaign enemy has original pig identity");
             let level = enemy.level;
             scored.push(pig);
-            let items = loot::pig_defeat(PIGS[pig].id, level, &mut self.defeat_rewards.random)
-                .expect("Verified campaign defeat-loot graph");
+            let items = loot::pig_defeat(crate::pig_def(pig).id, level, &mut self.defeat_rewards.random)
+                .unwrap_or_default();
             self.defeat_rewards.drops.push(DefeatDrop {
                 wave: self.wave,
                 pig,
@@ -91,9 +91,16 @@ impl Battle {
                     .iter()
                     .find(|item| item.id == "experience")
                     .map_or(0, |item| item.value);
-                let amount = loot::scaled_xp(base, profile.level() as i32, drop.level)
+                let raw_amount = loot::scaled_xp(base, profile.level() as i32, drop.level)
                     .wrapping_add(drop.bonus_xp)
-                    .max(0) as u32;
+                    .max(0);
+                let amount = if self.xp_multiplier > 1.0 {
+                    ((raw_amount as f32) * self.xp_multiplier)
+                        .round_ties_even()
+                        .max(0.) as u32
+                } else {
+                    raw_amount as u32
+                };
                 if amount > 0 {
                     profile.experience.grant(amount);
                 }
@@ -133,6 +140,8 @@ impl Battle {
             hero.mastery_rank = rank;
             hero.max_hp = (stats.health.round_ties_even() as i32).max(1);
             hero.attack = (stats.attack.round_ties_even() as i32).max(0);
+            hero.base_hp_f32 = stats.health;
+            hero.base_attack_f32 = stats.attack;
             hero.hp = hero.max_hp;
         }
         if changed {

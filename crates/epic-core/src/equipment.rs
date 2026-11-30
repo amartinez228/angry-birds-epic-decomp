@@ -66,6 +66,41 @@ impl EquipmentDefinition {
             variant.abs()
         ))
     }
+
+    /// Decodes `perk_wire_hex` (`08 <type> 15 <f32 le> 1d <f32 le>`) into `(perk_type, f1, f2)`.
+    pub fn perk(&self) -> Option<(u8, f32, f32)> {
+        if self.perk_wire_hex.len() != 24 {
+            return None;
+        }
+        let mut bytes = [0u8; 12];
+        for (idx, chunk) in self.perk_wire_hex.as_bytes().as_chunks::<2>().0.iter().enumerate() {
+            let hi = (chunk[0] as char).to_digit(16)? as u8;
+            let lo = (chunk[1] as char).to_digit(16)? as u8;
+            bytes[idx] = (hi << 4) | lo;
+        }
+        if bytes[0] != 0x08 || bytes[2] != 0x15 || bytes[7] != 0x1d {
+            return None;
+        }
+        let perk_type = bytes[1];
+        let f1 = f32::from_le_bytes([bytes[3], bytes[4], bytes[5], bytes[6]]);
+        let f2 = f32::from_le_bytes([bytes[8], bytes[9], bytes[10], bytes[11]]);
+        Some((perk_type, f1, f2))
+    }
+
+    pub fn perk_label(&self) -> Option<String> {
+        let (perk_type, f1, f2) = self.perk()?;
+        Some(match perk_type {
+            1 => format!("Crit {f1:.0}% (+{f2:.0}%)"),
+            2 => format!("Stun {f1:.0}% ({f2:.0}t)"),
+            3 => format!("Chain {f1:.0}% ({f2:.0}%)"),
+            4 => format!("Vampiric {f2:.0}%"),
+            5 => format!("Dispel {f1:.0}%"),
+            6 => format!("Shield {f2:.0}%"),
+            7 => format!("Might +{f2:.0}%"),
+            8 => format!("Vitality +{f2:.0}%"),
+            _ => return None,
+        })
+    }
 }
 
 pub fn pig_loadout(pig_id: &str) -> Option<&'static PigLoadout> {
@@ -164,5 +199,21 @@ mod tests {
                 assert_eq!(EQUIPMENT[index].item_type, 4);
             }
         }
+    }
+
+    #[test]
+    fn perk_wire_hex_decodes_all_eight_perk_types() {
+        assert_eq!(item("bird_weapon_red_sword_01").perk(), Some((1, 15., 50.)));
+        assert_eq!(item("bird_weapon_red_hammer_01").perk(), Some((2, 5., 1.)));
+        assert_eq!(item("bird_weapon_red_lance_01").perk(), Some((3, 30., 50.)));
+        assert_eq!(item("bird_weapon_yellow_wand_01").perk(), Some((4, 100., 10.)));
+        assert_eq!(item("bird_weapon_yellow_broom_01").perk(), Some((5, 20., 100.)));
+        assert_eq!(item("bird_offhand_red_shield_01").perk(), Some((6, 100., 5.)));
+        assert_eq!(item("bird_offhand_red_banner_01").perk(), Some((7, 100., 5.)));
+        assert_eq!(item("bird_offhand_yellow_orb_01").perk(), Some((8, 100., 15.)));
+        assert_eq!(
+            item("bird_weapon_red_sword_01").perk_label().as_deref(),
+            Some("Crit 15% (+50%)")
+        );
     }
 }

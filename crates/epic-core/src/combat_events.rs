@@ -212,6 +212,7 @@ mod tests {
             ..Profile::default()
         };
         let mut battle = Battle::new(&profile, 3).unwrap();
+        battle.heroes[0].hp = 0;
         battle.enable_presentation_trace();
         assert!(battle.act(2, Action::Support(0)).is_err());
         assert!(battle.take_presentation_events().is_empty());

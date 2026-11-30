@@ -95,6 +95,93 @@ impl Inventory {
         Ok(())
     }
 
+    pub fn is_equipped(&self, index: usize) -> bool {
+        self.hands.iter().flatten().any(|&hand| hand == index)
+    }
+
+    pub fn enchant_cost(&self, index: usize) -> Result<u32, &'static str> {
+        let gear = self.items.get(index).ok_or("Equipment is not owned")?;
+        if gear.state.enchantment_level + 1 >= crate::stats::ENCHANTMENT_BONUSES.len() {
+            return Err("Maximum enchantment reached");
+        }
+        Ok(50 * (gear.state.enchantment_level as u32 + 1))
+    }
+
+    pub fn enchant(&mut self, index: usize, gold: &mut u32) -> Result<usize, &'static str> {
+        let cost = self.enchant_cost(index)?;
+        if *gold < cost {
+            return Err("Not enough gold to enchant");
+        }
+        *gold -= cost;
+        self.items[index].state.enchantment_level += 1;
+        Ok(self.items[index].state.enchantment_level)
+    }
+
+    pub fn set_quality(&mut self, index: usize, quality: u32) -> Result<(), &'static str> {
+        let gear = self.items.get_mut(index).ok_or("Equipment is not owned")?;
+        gear.state.quality = quality.min(3);
+        Ok(())
+    }
+
+    pub(crate) fn increment_enchantment(&mut self, index: usize) -> Result<usize, &'static str> {
+        let gear = self.items.get_mut(index).ok_or("Equipment is not owned")?;
+        if gear.state.enchantment_level + 1 >= crate::stats::ENCHANTMENT_BONUSES.len() {
+            return Err("Maximum enchantment reached");
+        }
+        gear.state.enchantment_level += 1;
+        Ok(gear.state.enchantment_level)
+    }
+
+    pub fn scrap_value(&self, index: usize) -> Result<u32, &'static str> {
+        let gear = self.items.get(index).ok_or("Equipment is not owned")?;
+        Ok(15
+            + gear.state.quality * 10
+            + (gear.state.enchantment_level as u32) * 25
+            + if gear.state.ancient { 50 } else { 0 })
+    }
+
+    pub fn scrap(&mut self, index: usize, gold: &mut u32) -> Result<u32, &'static str> {
+        if index >= self.items.len() {
+            return Err("Equipment is not owned");
+        }
+        if self.is_equipped(index) {
+            return Err("Cannot scrap equipped gear");
+        }
+        let value = self.scrap_value(index)?;
+        *gold = gold.checked_add(value).ok_or("Gold wallet full")?;
+        self.items.remove(index);
+        for hand in self.hands.iter_mut().flatten() {
+            if *hand > index {
+                *hand -= 1;
+            }
+        }
+        Ok(value)
+    }
+
+    pub(crate) fn remove_unequipped_matching(
+        &mut self,
+        def_id: &str,
+        state: EquipmentStats,
+    ) -> Result<(), &'static str> {
+        let pos = self
+            .items
+            .iter()
+            .enumerate()
+            .rev()
+            .find(|&(i, g)| {
+                !self.is_equipped(i) && EQUIPMENT[g.definition].id == def_id && g.state == state
+            })
+            .map(|(i, _)| i)
+            .ok_or("Previous wheel equipment not available to withdraw")?;
+        self.items.remove(pos);
+        for hand in self.hands.iter_mut().flatten() {
+            if *hand > pos {
+                *hand -= 1;
+            }
+        }
+        Ok(())
+    }
+
     pub(crate) fn encode_items(&self) -> String {
         self.items
             .iter()
@@ -169,6 +256,38 @@ impl Inventory {
 impl Profile {
     pub fn equip_gear(&mut self, bird: usize, index: usize) -> Result<(), &'static str> {
         self.inventory.equip(bird, index)
+    }
+
+    pub fn enchant_gear(&mut self, index: usize) -> Result<usize, &'static str> {
+        self.inventory.enchant(index, &mut self.gold)
+    }
+
+    pub fn scrap_gear_with_loot(
+        &mut self,
+        index: usize,
+    ) -> Result<(u32, crate::crafting::ScrapMaterials), &'static str> {
+        let gear = self
+            .inventory
+            .items()
+            .get(index)
+            .ok_or("Equipment is not owned")?;
+        let def = &EQUIPMENT[gear.definition];
+        let item_source = if !def.set_item_skill.is_empty() || !def.pvp_set_item_skill.is_empty() {
+            3
+        } else {
+            0
+        };
+        let materials =
+            crate::crafting::generate_scrap_materials(def.id, gear.state.level, item_source);
+        let gold = self.inventory.scrap(index, &mut self.gold)?;
+        for &(mat_id, amt) in &materials {
+            let _ = self.resources.deposit(mat_id, amt, 1);
+        }
+        Ok((gold, materials))
+    }
+
+    pub fn scrap_gear(&mut self, index: usize) -> Result<u32, &'static str> {
+        self.scrap_gear_with_loot(index).map(|(gold, _)| gold)
     }
 }
 
@@ -387,5 +506,77 @@ mod tests {
         let mut lines: Vec<_> = encoded.lines().take(11).collect();
         lines[0] = "EPIC_RUST_7";
         assert_eq!(Profile::decode(&lines.join("\n")), Ok(profile));
+    }
+
+    #[test]
+    fn enchant_and_scrap_update_stats_gold_and_hand_indices() {
+        let mut profile = Profile {
+            gold: 500,
+            ..Default::default()
+        };
+        let extra = profile
+            .inventory
+            .add("bird_weapon_red_sword_01", EquipmentStats::default())
+            .unwrap();
+        let kept = profile
+            .inventory
+            .add(
+                "bird_weapon_red_sword_01",
+                EquipmentStats {
+                    level: 1,
+                    quality: 2,
+                    ancient: true,
+                    enchantment_level: 0,
+                },
+            )
+            .unwrap();
+        profile.equip_gear(0, kept).unwrap();
+        let before_stat = profile.inventory.items()[kept].main_stat();
+        let rank = profile.enchant_gear(kept).unwrap();
+        assert_eq!(rank, 1);
+        assert_eq!(profile.gold, 450);
+        assert!(profile.inventory.items()[kept].main_stat() > before_stat);
+
+        // Cannot scrap equipped gear; scrapping `extra` shifts `kept` hand index down by 1.
+        assert_eq!(profile.scrap_gear(kept), Err("Cannot scrap equipped gear"));
+        let scrap_gold = profile.scrap_gear(extra).unwrap();
+        assert_eq!(scrap_gold, 15);
+        assert_eq!(profile.gold, 465);
+        assert_eq!(profile.inventory.hands(0).unwrap()[0], kept - 1);
+    }
+
+    #[test]
+    fn scrap_gear_with_loot_deposits_base_materials() {
+        let mut profile = Profile::default();
+        let sample = crate::crafting::COSTS
+            .iter()
+            .find(|c| {
+                EQUIPMENT.iter().any(|e| e.id == c.applied_item)
+                    && c.materials.iter().any(|&(m, amt)| {
+                        m != "gold"
+                            && amt >= 5
+                            && crate::crafting::base_material(m, amt).is_some()
+                    })
+            })
+            .expect("expected scrapable equipment with crafting cost");
+        let idx = profile
+            .inventory
+            .add(
+                sample.applied_item,
+                EquipmentStats {
+                    level: sample.level,
+                    ..Default::default()
+                },
+            )
+            .unwrap();
+        let (gold, mats) = profile.scrap_gear_with_loot(idx).unwrap();
+        assert!(gold >= 15);
+        assert!(!mats.is_empty());
+        for (mat_id, amt) in mats {
+            assert!(
+                profile.resources.get(mat_id).is_some_and(|s| s.value >= amt),
+                "expected {mat_id} >= {amt} after scrapping"
+            );
+        }
     }
 }

@@ -22,7 +22,50 @@ impl Battle {
             Side::Birds => &mut self.heroes[target.index],
             Side::Pigs => &mut self.enemies[target.index],
         };
-        unit.hp = (unit.hp - unit.effects.poison_damage()).max(0);
+        let poison_dmg = unit.effects.poison_damage();
+        if poison_dmg > 0 {
+            unit.receive_normalized_damage(poison_dmg);
+        }
+        let dot_heals = unit.effects.dot_and_heal_entries();
+        for (source, damage_base, dot_damage_percent, dot_heal_percent) in dot_heals {
+            let target_alive = match target.side {
+                Side::Birds => self.heroes[target.index].alive(),
+                Side::Pigs => self.enemies[target.index].alive(),
+            };
+            if !target_alive {
+                break;
+            }
+            let source_alive = match source.side {
+                Side::Birds => self.heroes[source.index].alive(),
+                Side::Pigs => self.enemies[source.index].alive(),
+            };
+            if !source_alive {
+                continue;
+            }
+            let base = damage_base.unwrap_or_else(|| match source.side {
+                Side::Birds => self.heroes[source.index].attack_float_value(),
+                Side::Pigs => self.enemies[source.index].attack_float_value(),
+            });
+            if dot_damage_percent > 0. {
+                let raw_dmg = (base * dot_damage_percent) / 100.;
+                let target_unit = match target.side {
+                    Side::Birds => &mut self.heroes[target.index],
+                    Side::Pigs => &mut self.enemies[target.index],
+                };
+                let hit = target_unit.damage_amount(raw_dmg);
+                target_unit.receive_normalized_damage(hit);
+            }
+            if dot_heal_percent > 0. {
+                let raw_heal = (base * dot_heal_percent) / 100.;
+                let healer = match source.side {
+                    Side::Birds => &mut self.heroes[source.index],
+                    Side::Pigs => &mut self.enemies[source.index],
+                };
+                healer.queue_healing(raw_heal);
+                let healed = healer.resolve_healing();
+                self.forward_heal_links(source, healed);
+            }
+        }
     }
 
     pub(crate) fn heal_and_hot_target(

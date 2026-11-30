@@ -7,7 +7,7 @@ use epic_core::{
     combat_events::{BattleSnapshot, CombatEvent, SkillKind},
     effects::{Side, Source},
     equipment::{pig_loadout, EquipmentDefinition, EQUIPMENT},
-    Battle, Fighter, PIGS, SKILLS,
+    Battle, Fighter, SKILLS,
 };
 use std::collections::VecDeque;
 include!("pacing_generated.rs");
@@ -67,7 +67,7 @@ fn asset(snapshot: &BattleSnapshot, source: Source) -> Option<&'static str> {
     let unit = fighter(snapshot, source)?;
     unit.bird
         .map(|bird| BIRDS[bird])
-        .or_else(|| unit.pig.map(|pig| PIGS[pig].asset_id))
+        .or_else(|| unit.pig.map(|pig| epic_core::pig_def(pig).asset_id))
 }
 
 fn action_timing(kind: SkillKind, timing: ClipTiming, melee: bool) -> (f32, f32) {
@@ -109,7 +109,7 @@ fn weapon(
         let gear = gear[usize::from(off_hand)];
         return Some((EQUIPMENT.get(gear.definition)?, gear.state.level));
     }
-    let loadout = pig_loadout(PIGS[unit.pig?].id)?;
+    let loadout = pig_loadout(epic_core::pig_def(unit.pig?).id)?;
     let index = if off_hand {
         loadout.off_hand?
     } else {
@@ -119,6 +119,21 @@ fn weapon(
 }
 
 fn attack_name(snapshot: &BattleSnapshot, source: Source, skill: usize) -> String {
+    if SKILLS[skill].has_parameter("use_support_anim") {
+        return "Action_Support".into();
+    }
+    if SKILLS[skill].id.starts_with("pig_attack_tinkerboss_") {
+        if let Some(unit) = fighter(snapshot, source) {
+            let tier = if unit.hp * 3 < unit.max_hp {
+                3
+            } else if unit.hp * 3 < unit.max_hp * 2 {
+                2
+            } else {
+                1
+            };
+            return format!("Action_Attack_{tier}");
+        }
+    }
     let index = if weapon(snapshot, source, false).is_some() {
         weapon(
             snapshot,
@@ -132,6 +147,63 @@ fn attack_name(snapshot: &BattleSnapshot, source: Source, skill: usize) -> Strin
     format!("Action_Attack_{index}")
 }
 
+fn plan_flights(
+    before: &BattleSnapshot,
+    source: Source,
+    targets: &[Source],
+    skill: usize,
+    clip: &str,
+    timing: ClipTiming,
+    started: f32,
+) -> Vec<Flight> {
+    if targets.is_empty() || is_melee(before, source, targets, timing) {
+        return Vec::new();
+    }
+    let Some(cue_time) = timing.projectile else {
+        return Vec::new();
+    };
+    let off_hand = SKILLS[skill].has_parameter("use_offhandanim");
+    let Some((equipment, level)) = weapon(before, source, off_hand) else {
+        return Vec::new();
+    };
+    if !equipment.is_ranged || (source.side == Side::Pigs && !equipment.direct_projectile) {
+        return Vec::new();
+    }
+    let Some(id) = equipment.projectile_asset(level) else {
+        return Vec::new();
+    };
+    let Some(projectile) = projectiles::definition(&id) else {
+        return Vec::new();
+    };
+    if !projectile.visible() {
+        return Vec::new();
+    }
+    let Some(source_asset) = asset(before, source) else {
+        return Vec::new();
+    };
+    let spray_count = (SKILLS[skill].parameter("spray_count", 1.0).round() as usize).clamp(1, 8);
+    let mut flights = Vec::with_capacity(targets.len() * spray_count);
+    for (shot, target) in (0..spray_count).flat_map(|s| targets.iter().map(move |&t| (s, t))) {
+        let Some(target_asset) = asset(before, target) else {
+            continue;
+        };
+        flights.push(Flight {
+            projectile,
+            source,
+            target,
+            source_asset,
+            target_asset,
+            clip: clip.into(),
+            cue_time,
+            off_hand,
+            started: started + cue_time + shot as f32 * 0.08,
+            enemy_count: before.enemies.len(),
+        });
+    }
+    flights
+}
+
+#[cfg(test)]
 fn plan_flight(
     before: &BattleSnapshot,
     source: Source,
@@ -141,35 +213,12 @@ fn plan_flight(
     timing: ClipTiming,
     started: f32,
 ) -> Option<Flight> {
-    // Weapon IDs and level variants are known. Skill overrides, multiple-target
-    // routing and repeated launches are still pending.
-    if targets.len() != 1 || is_melee(before, source, targets, timing) {
+    if targets.len() != 1 {
         return None;
     }
-    let cue_time = timing.projectile?;
-    let off_hand = SKILLS[skill].has_parameter("use_offhandanim");
-    let (equipment, level) = weapon(before, source, off_hand)?;
-    // Pig level-cycled variants need their native sentinel-level routing traced.
-    if !equipment.is_ranged || (source.side == Side::Pigs && !equipment.direct_projectile) {
-        return None;
-    }
-    let id = equipment.projectile_asset(level)?;
-    let projectile = projectiles::definition(&id)?;
-    if !projectile.visible() {
-        return None;
-    }
-    Some(Flight {
-        projectile,
-        source,
-        target: targets[0],
-        source_asset: asset(before, source)?,
-        target_asset: asset(before, targets[0])?,
-        clip: clip.into(),
-        cue_time,
-        off_hand,
-        started: started + cue_time,
-        enemy_count: before.enemies.len(),
-    })
+    plan_flights(before, source, targets, skill, clip, timing, started)
+        .into_iter()
+        .next()
 }
 
 impl Presentation {
@@ -358,10 +407,10 @@ impl Presentation {
                         });
                     let (impact, duration) =
                         action_timing(kind, timing, is_melee(&before, source, &targets, timing));
-                    let flight = if kind == SkillKind::Attack {
-                        plan_flight(&before, source, &targets, skill, clip, timing, cursor)
+                    let flights = if kind == SkillKind::Attack {
+                        plan_flights(&before, source, &targets, skill, clip, timing, cursor)
                     } else {
-                        None
+                        Vec::new()
                     };
                     let mut states = Vec::new();
                     while matches!(self.pending.front(),Some(CombatEvent::StateChanged(snapshot)) if snapshot.wave==before.wave)
@@ -372,9 +421,7 @@ impl Presentation {
                         }
                     }
                     self.publish(before, cursor, animations);
-                    if let Some(flight) = flight {
-                        self.flights.push(flight);
-                    }
+                    self.flights.extend(flights);
                     self.active = Some(SkillPlayback {
                         motion: Motion {
                             source,
@@ -526,7 +573,7 @@ mod tests {
         )
         .is_none());
     }
-    use epic_core::{Action, Profile};
+    use epic_core::{Action, Profile, PIGS};
     #[test]
     fn ranged_weapon_without_projectile_cue_waits_for_clip_completion() {
         let mut fight = Battle::new(
@@ -592,7 +639,7 @@ mod tests {
             .position(|pig| pig.id == "pig_ninja_bowman")
             .unwrap();
         fight.enemies[0].pig = Some(pig);
-        let skill = PIGS[pig].skills[0];
+        let skill = epic_core::pig_def(pig).skills[0];
         let before = fight.snapshot();
         assert_eq!(
             attack_name(&before, Source::pig(0), skill),

@@ -207,6 +207,68 @@ impl ActorAnimation {
     }
 }
 
+#[allow(dead_code)]
+fn decompose_transform(matrix: Mat4) -> (Vec3, Quat, Vec3) {
+    if !matrix.is_finite() {
+        return (Vec3::ONE, Quat::IDENTITY, Vec3::ZERO);
+    }
+    let det = matrix.determinant();
+    let x_len = matrix.x_axis.truncate().length();
+    let y_len = matrix.y_axis.truncate().length();
+    let z_len = matrix.z_axis.truncate().length();
+    if det.is_finite()
+        && det != 0.0
+        && x_len > f32::EPSILON
+        && y_len > f32::EPSILON
+        && z_len > f32::EPSILON
+    {
+        let (scale, rotation, translation) = matrix.to_scale_rotation_translation();
+        if scale.is_finite() && rotation.is_finite() && translation.is_finite() {
+            let rotation = if rotation.length_squared() > f32::EPSILON {
+                rotation.normalize()
+            } else {
+                Quat::IDENTITY
+            };
+            return (scale, rotation, translation);
+        }
+    }
+    (
+        Vec3::new(x_len, y_len, z_len),
+        Quat::IDENTITY,
+        matrix.w_axis.truncate(),
+    )
+}
+
+/// Blends two pose transform slices using linear scale/translation and quaternion slerp.
+#[allow(dead_code)]
+pub fn blend_transforms(from: &[Mat4], to: &[Mat4], alpha: f32) -> Vec<Mat4> {
+    let alpha = if alpha.is_nan() {
+        0.0
+    } else {
+        alpha.clamp(0.0, 1.0)
+    };
+    let count = from.len().min(to.len());
+    if alpha == 0.0 {
+        return from[..count].to_vec();
+    }
+    if alpha == 1.0 {
+        return to[..count].to_vec();
+    }
+    from[..count]
+        .iter()
+        .zip(&to[..count])
+        .map(|(&a, &b)| {
+            let (scale_a, rot_a, trans_a) = decompose_transform(a);
+            let (scale_b, rot_b, trans_b) = decompose_transform(b);
+            Mat4::from_scale_rotation_translation(
+                scale_a.lerp(scale_b, alpha),
+                rot_a.slerp(rot_b, alpha),
+                trans_a.lerp(trans_b, alpha),
+            )
+        })
+        .collect()
+}
+
 pub struct AnimationLibrary {
     actors: HashMap<String, ActorAnimation>,
 }
@@ -559,5 +621,67 @@ mod tests {
         let body = red.node_index("Root/Body/Body_Sprite").unwrap();
         assert_eq!(first[&body].depth, Some(25));
         assert_eq!(first[&body].material, Some(Some(0)));
+    }
+
+    #[test]
+    fn blend_transforms_interpolates_poses_and_clamps_alpha() {
+        let from = vec![
+            Mat4::from_scale_rotation_translation(
+                Vec3::new(1., 2., 1.),
+                Quat::from_rotation_z(0.),
+                Vec3::new(0., 10., 0.),
+            ),
+            Mat4::from_scale_rotation_translation(
+                Vec3::new(-1., 1., 1.),
+                Quat::IDENTITY,
+                Vec3::new(-4., 2., 0.),
+            ),
+        ];
+        let to = vec![
+            Mat4::from_scale_rotation_translation(
+                Vec3::new(3., 4., 1.),
+                Quat::from_rotation_z(std::f32::consts::FRAC_PI_2),
+                Vec3::new(20., 30., 0.),
+            ),
+            Mat4::from_scale_rotation_translation(
+                Vec3::new(-3., 3., 1.),
+                Quat::from_rotation_z(std::f32::consts::PI * 0.5),
+                Vec3::new(4., 6., 0.),
+            ),
+        ];
+
+        assert_eq!(blend_transforms(&from, &to, 0.), from);
+        assert_eq!(blend_transforms(&from, &to, -0.5), from);
+        assert_eq!(blend_transforms(&from, &to, f32::NAN), from);
+        assert_eq!(blend_transforms(&from, &to, 1.), to);
+        assert_eq!(blend_transforms(&from, &to, 1.5), to);
+
+        let mid = blend_transforms(&from, &to, 0.5);
+        assert_eq!(mid.len(), 2);
+        assert!(mid.iter().all(|matrix| matrix.is_finite()));
+
+        let (scale0, rot0, trans0) = mid[0].to_scale_rotation_translation();
+        assert!((scale0 - Vec3::new(2., 3., 1.)).length() < 1e-5);
+        assert!((trans0 - Vec3::new(10., 20., 0.)).length() < 1e-5);
+        assert!(rot0.angle_between(Quat::from_rotation_z(std::f32::consts::FRAC_PI_4)) < 1e-5);
+
+        let (scale1, rot1, trans1) = mid[1].to_scale_rotation_translation();
+        assert!((scale1 - Vec3::new(-2., 2., 1.)).length() < 1e-5);
+        assert!((trans1 - Vec3::new(0., 4., 0.)).length() < 1e-5);
+        assert!(rot1.angle_between(Quat::from_rotation_z(std::f32::consts::FRAC_PI_4)) < 1e-5);
+
+        // Verify finite outputs on degenerate transforms and real embedded actor clips.
+        let degenerate = blend_transforms(&[Mat4::ZERO], &[Mat4::IDENTITY], 0.5);
+        assert!(degenerate.iter().all(|matrix| matrix.is_finite()));
+
+        let library = AnimationLibrary::embedded();
+        let red = library.actor("RedBird").unwrap();
+        let idle = red.pose("Idle", 0.25);
+        let blink = red.pose("Blink", 0.125);
+        for alpha in [0., 0.5, 1.] {
+            let blended = blend_transforms(&idle, &blink, alpha);
+            assert_eq!(blended.len(), idle.len());
+            assert!(blended.iter().all(|matrix| matrix.is_finite()));
+        }
     }
 }

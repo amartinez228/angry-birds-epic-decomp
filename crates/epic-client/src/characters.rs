@@ -1,6 +1,6 @@
 //! Original SmoothMoves geometry with recovered idle clip transforms.
 //! Clip blending, texture triggers and equipment-dependent pig variants remain separate.
-use crate::animation::AnimationLibrary;
+use crate::animation::{ActorAnimation, AnimationLibrary, blend_transforms};
 use macroquad::prelude::*;
 use std::ops::Deref;
 
@@ -89,6 +89,18 @@ pub enum Actor {
     Pig { asset: &'static str },
 }
 impl Actor {
+    pub fn asset_id(&self) -> &'static str {
+        match *self {
+            Self::Bird { bird, .. } => [
+                "RedBird",
+                "YellowBird",
+                "WhiteBird",
+                "BlackBird",
+                "BlueBirds",
+            ][bird],
+            Self::Pig { asset } => asset,
+        }
+    }
     pub fn bird(&self) -> Option<usize> {
         match *self {
             Self::Bird { bird, .. } => Some(bird),
@@ -101,6 +113,43 @@ impl Actor {
             _ => 0,
         }
     }
+}
+
+fn resolve_clip<'a>(animation: &'a ActorAnimation, requested: Option<&'a str>) -> &'a str {
+    requested
+        .filter(|name| animation.has_clip(name))
+        .unwrap_or_else(|| animation.default_name())
+}
+
+fn eval_pose(animation: &ActorAnimation, clip: &str, seconds: f32) -> Vec<Mat4> {
+    if clip == animation.default_name() {
+        animation.default_pose(seconds)
+    } else {
+        animation.pose(clip, seconds)
+    }
+}
+
+/// Evaluates node world transforms for `clip` at `seconds`, optionally
+/// cross-fading from `previous` `(clip, seconds, blend_alpha)` using
+/// [`blend_transforms`].
+pub fn blended_pose(
+    animation: &ActorAnimation,
+    clip: &str,
+    seconds: f32,
+    previous: Option<(&str, f32, f32)>,
+) -> Vec<Mat4> {
+    let Some((prev_clip, prev_seconds, alpha)) = previous else {
+        return eval_pose(animation, clip, seconds);
+    };
+    if !alpha.is_nan() && alpha >= 1.0 {
+        return eval_pose(animation, clip, seconds);
+    }
+    if alpha.is_nan() || alpha <= 0.0 {
+        return eval_pose(animation, prev_clip, prev_seconds);
+    }
+    let from = eval_pose(animation, prev_clip, prev_seconds);
+    let to = eval_pose(animation, clip, seconds);
+    blend_transforms(&from, &to, alpha)
 }
 
 pub struct CharacterArt {
@@ -153,12 +202,44 @@ impl CharacterArt {
         &self.animations
     }
 
+    #[allow(dead_code)]
+    pub fn pose(
+        &self,
+        asset: &str,
+        playback: Option<(&str, f32)>,
+        previous: Option<(&str, f32, f32)>,
+    ) -> Option<Vec<Mat4>> {
+        let animation = self.animations.actor(asset)?;
+        let (clip, seconds) = match playback {
+            Some((name, seconds)) => (resolve_clip(animation, Some(name)), seconds),
+            None => (
+                resolve_clip(animation, self.capture_clip),
+                self.animation_time.unwrap_or(0.),
+            ),
+        };
+        let previous = previous.map(|(name, prev_seconds, alpha)| {
+            (resolve_clip(animation, Some(name)), prev_seconds, alpha)
+        });
+        Some(blended_pose(animation, clip, seconds, previous))
+    }
+
     pub fn attachment(
         &self,
         asset: &str,
         origin: Vec2,
         path: &str,
         playback: Option<(&str, f32)>,
+    ) -> Option<(Vec2, f32)> {
+        self.attachment_blended(asset, origin, path, playback, None)
+    }
+
+    pub fn attachment_blended(
+        &self,
+        asset: &str,
+        origin: Vec2,
+        path: &str,
+        playback: Option<(&str, f32)>,
+        previous: Option<(&str, f32, f32)>,
     ) -> Option<(Vec2, f32)> {
         let model = CHARACTER_MODELS
             .iter()
@@ -167,7 +248,7 @@ impl CharacterArt {
         let animation = self.animations.actor(asset)?;
         let node = animation.node_index(path)?;
         let (clip, seconds) = playback.unwrap_or((animation.default_name(), 0.));
-        let pose = animation.pose(clip, seconds);
+        let pose = blended_pose(animation, clip, seconds, previous);
         let point = pose[node].transform_point3(Vec3::ZERO);
         Some((
             vec2(base.x + point.x * scale, base.y - point.y * scale),
@@ -182,16 +263,18 @@ impl CharacterArt {
         alive: bool,
         playback: Option<(&str, f32)>,
     ) -> bool {
-        let asset = match *actor {
-            Actor::Bird { bird, .. } => [
-                "RedBird",
-                "YellowBird",
-                "WhiteBird",
-                "BlackBird",
-                "BlueBirds",
-            ][bird],
-            Actor::Pig { asset } => asset,
-        };
+        self.draw_clip_blended(actor, origin, alive, playback, None)
+    }
+
+    pub fn draw_clip_blended(
+        &mut self,
+        actor: &Actor,
+        origin: Vec2,
+        alive: bool,
+        playback: Option<(&str, f32)>,
+        previous: Option<(&str, f32, f32)>,
+    ) -> bool {
+        let asset = actor.asset_id();
         let Some(model) = CHARACTER_MODELS
             .iter()
             .find(|model| model.asset_id == asset)
@@ -207,17 +290,21 @@ impl CharacterArt {
         } else {
             0.
         };
-        let clip = playback
-            .map(|(name, _)| name)
-            .or(self.capture_clip)
-            .filter(|name| animation.has_clip(name))
-            .unwrap_or_else(|| animation.default_name());
-        let pose = if clip == animation.default_name() {
-            animation.default_pose(seconds)
-        } else {
-            animation.pose(clip, seconds)
+        let clip = resolve_clip(
+            animation,
+            playback.map(|(name, _)| name).or(self.capture_clip),
+        );
+        let previous = previous.map(|(name, prev_seconds, alpha)| {
+            (resolve_clip(animation, Some(name)), prev_seconds, alpha)
+        });
+        let pose = blended_pose(animation, clip, seconds, previous);
+        let (frame_clip, frame_seconds) = match previous {
+            Some((prev_clip, prev_seconds, alpha)) if alpha.is_nan() || alpha <= 0.0 => {
+                (prev_clip, prev_seconds)
+            }
+            _ => (clip, seconds),
         };
-        let frames = animation.sprite_frames(clip, seconds);
+        let frames = animation.sprite_frames(frame_clip, frame_seconds);
         let tint = if alive {
             WHITE
         } else {
@@ -384,5 +471,68 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn blended_pose_cross_fades_previous_and_current_clip_transforms() {
+        let library = AnimationLibrary::embedded();
+        let red = library.actor("RedBird").unwrap();
+        let prev_clip = "Idle";
+        let prev_time = 0.375;
+        let curr_clip = "Idle";
+        let curr_time = 0.0;
+
+        let prev_pose = red.pose(prev_clip, prev_time);
+        let curr_pose = red.pose(curr_clip, curr_time);
+        assert_ne!(prev_pose, curr_pose);
+
+        assert_eq!(blended_pose(red, curr_clip, curr_time, None), curr_pose);
+        assert_eq!(
+            blended_pose(red, curr_clip, curr_time, Some((prev_clip, prev_time, 0.))),
+            prev_pose
+        );
+        assert_eq!(
+            blended_pose(
+                red,
+                curr_clip,
+                curr_time,
+                Some((prev_clip, prev_time, -0.25))
+            ),
+            prev_pose
+        );
+        assert_eq!(
+            blended_pose(
+                red,
+                curr_clip,
+                curr_time,
+                Some((prev_clip, prev_time, f32::NAN))
+            ),
+            prev_pose
+        );
+        assert_eq!(
+            blended_pose(red, curr_clip, curr_time, Some((prev_clip, prev_time, 1.))),
+            curr_pose
+        );
+        assert_eq!(
+            blended_pose(red, curr_clip, curr_time, Some((prev_clip, prev_time, 1.5))),
+            curr_pose
+        );
+
+        let mid = blended_pose(red, curr_clip, curr_time, Some((prev_clip, prev_time, 0.5)));
+        assert_eq!(mid, blend_transforms(&prev_pose, &curr_pose, 0.5));
+        assert!(mid.iter().all(|matrix| matrix.is_finite()));
+        assert_ne!(mid, prev_pose);
+        assert_ne!(mid, curr_pose);
+
+        // Verify cross-fading across distinct clip names as well.
+        let blink = red.pose("Blink", 0.125);
+        let cross = blended_pose(red, "Blink", 0.125, Some(("Idle", 0.375, 0.25)));
+        assert_eq!(cross, blend_transforms(&prev_pose, &blink, 0.25));
+        assert!(cross.iter().all(|matrix| matrix.is_finite()));
+
+        assert_eq!(resolve_clip(red, Some("MissingClip")), red.default_name());
+        assert_eq!(resolve_clip(red, Some("Blink")), "Blink");
+        assert_eq!(Actor::Bird { bird: 0, hat: 0 }.asset_id(), "RedBird");
+        assert_eq!(Actor::Pig { asset: "PigBomb" }.asset_id(), "PigBomb");
     }
 }

@@ -1,7 +1,7 @@
 //! Original loot graph evaluation, separate from live reward application.
 //! Base campaign wheel delivery lives in victory_rewards; bonus modifiers,
 //! rerolls, previews, Unity RNG and exact inventory timing remain pending.
-#[derive(Debug)]
+#[derive(Clone, Copy, Debug)]
 pub struct LootEntry {
     pub id: &'static str,
     pub level_min: i32,
@@ -133,6 +133,51 @@ pub struct RolledLoot {
     pub wheel_index: Option<usize>,
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct BattleLootContext {
+    pub is_dungeon: bool,
+    pub is_pvp: bool,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct BonusLootEvent {
+    /// Native BonusEventBalancingData.BonusType (1 = Dungeon, 2 = PvP).
+    pub bonus_type: u32,
+    /// Native BonusEventBalancingData.BonusFactor (percentage, e.g. 100.0 = +100%).
+    pub bonus_factor: f32,
+}
+
+/// Native ABH.Services.Logic.BattleService::CheckForBonusLoot (method 40933, 0x4fff40).
+/// Scales `LootEntry.base_value` by `1 + bonus_factor / 100.0` (truncating the
+/// bonus term toward zero via `cvttss2si`) when `(is_dungeon && bonus_type == 1)`
+/// or `(is_pvp && bonus_type == 2)`. Leaves all other fields and non-matching
+/// battles unchanged.
+pub fn check_for_bonus_loot(
+    context: BattleLootContext,
+    bonus: Option<BonusLootEvent>,
+    entries: &[LootEntry],
+) -> Vec<LootEntry> {
+    let Some(event) = bonus else {
+        return entries.to_vec();
+    };
+    let applies =
+        (context.is_dungeon && event.bonus_type == 1) || (context.is_pvp && event.bonus_type == 2);
+    if !applies {
+        return entries.to_vec();
+    }
+    let factor = event.bonus_factor / 100.0;
+    entries
+        .iter()
+        .map(|entry| {
+            let bonus_add = ((entry.base_value as f32) * factor) as i32;
+            LootEntry {
+                base_value: entry.base_value.saturating_add(bonus_add),
+                ..*entry
+            }
+        })
+        .collect()
+}
+
 /// Native GenerateLootForcedWheelIndex overrides a root type-3 wheel. Type 4
 /// always uses the supplied index (zero by default). Nested calls clear the
 /// forced flag and use their own initially zero index, as ProcessLootEntry does.
@@ -150,6 +195,28 @@ pub fn roll_with_wheel(
         root_selection: None,
     };
     engine.generate(id, amount, level, 0)?;
+    Ok(RolledLoot {
+        items: engine.items,
+        wheel_index: engine.root_selection,
+    })
+}
+
+/// Rolls a wheel table from pre-adjusted `entries` (e.g. after `check_for_bonus_loot`).
+pub fn roll_with_wheel_table(
+    kind: u32,
+    entries: &[LootEntry],
+    amount: i32,
+    level: i32,
+    forced_index: Option<i32>,
+    random: &mut impl LootRandom,
+) -> Result<RolledLoot, LootError> {
+    let mut engine = Engine {
+        random,
+        items: Vec::new(),
+        forced_root: forced_index,
+        root_selection: None,
+    };
+    engine.generate_table(kind, entries, amount, level, 0)?;
     Ok(RolledLoot {
         items: engine.items,
         wheel_index: engine.root_selection,
@@ -247,10 +314,21 @@ impl<R: LootRandom> Engine<'_, R> {
                 Ok(())
             };
         };
-        match table.kind {
+        self.generate_table(table.kind, table.entries, amount, level, depth)
+    }
+
+    fn generate_table(
+        &mut self,
+        kind: u32,
+        entries: &[LootEntry],
+        amount: i32,
+        level: i32,
+        depth: u8,
+    ) -> Result<(), LootError> {
+        match kind {
             0 => {
                 let mut accepted = 0;
-                for entry in table.entries {
+                for entry in entries {
                     if entry.applicable(level) && entry.probability >= self.value()? {
                         self.entry(entry, level, depth)?;
                         accepted += 1;
@@ -261,11 +339,7 @@ impl<R: LootRandom> Engine<'_, R> {
                 }
             }
             1 => {
-                let eligible: Vec<_> = table
-                    .entries
-                    .iter()
-                    .filter(|e| e.applicable(level))
-                    .collect();
+                let eligible: Vec<_> = entries.iter().filter(|e| e.applicable(level)).collect();
                 let total: f32 = eligible.iter().map(|e| e.probability).sum();
                 for _ in 0..amount.max(0) {
                     let target = self.value()? * total;
@@ -280,13 +354,12 @@ impl<R: LootRandom> Engine<'_, R> {
                 }
             }
             3 | 4 => {
-                let count =
-                    i32::try_from(table.entries.len()).map_err(|_| LootError::InvalidWheel)?;
+                let count = i32::try_from(entries.len()).map_err(|_| LootError::InvalidWheel)?;
                 if count == 0 {
                     return Err(LootError::InvalidWheel);
                 }
                 let forced = if depth == 0 { self.forced_root } else { None };
-                let start = if table.kind == 4 || forced.is_some() {
+                let start = if kind == 4 || forced.is_some() {
                     forced.unwrap_or(0)
                 } else {
                     // GetLootIndexFromWheel consumes one integer draw even
@@ -307,14 +380,14 @@ impl<R: LootRandom> Engine<'_, R> {
                 for offset in 0..amount.max(0) {
                     let index = start.wrapping_add(offset) % count;
                     let index = usize::try_from(index).map_err(|_| LootError::InvalidWheel)?;
-                    self.entry(&table.entries[index], level, depth)?;
+                    self.entry(&entries[index], level, depth)?;
                 }
             }
             _ => {
                 for _ in 0..amount.max(0) {
                     // Native inventory tables intentionally bypass entry
                     // level/probability checks and process every entry.
-                    for entry in table.entries {
+                    for entry in entries {
                         self.entry(entry, level, depth)?;
                     }
                 }
@@ -482,5 +555,68 @@ mod tests {
         assert!(zero.items.is_empty());
         assert_eq!(zero.wheel_index, Some(7));
         assert_eq!(random.calls.last(), Some(&(0, 8)));
+    }
+
+    #[test]
+    fn check_for_bonus_loot_matches_native_40933_branches_and_truncation() {
+        let sample = [LootEntry {
+            id: "resource_wood",
+            level_min: 0,
+            level_max: 0,
+            probability: 1.0,
+            base_value: 5,
+            span: 2,
+            level_delta: 0,
+        }];
+        let dungeon_bonus = Some(BonusLootEvent {
+            bonus_type: 1,
+            bonus_factor: 50.0,
+        });
+        let pvp_bonus = Some(BonusLootEvent {
+            bonus_type: 2,
+            bonus_factor: 100.0,
+        });
+
+        // Standard campaign battle (neither dungeon nor PvP) and mismatched bonus types stay unchanged.
+        assert_eq!(
+            check_for_bonus_loot(BattleLootContext::default(), dungeon_bonus, &sample)[0]
+                .base_value,
+            5
+        );
+        assert_eq!(
+            check_for_bonus_loot(
+                BattleLootContext {
+                    is_dungeon: true,
+                    is_pvp: false
+                },
+                pvp_bonus,
+                &sample
+            )[0]
+            .base_value,
+            5
+        );
+
+        // Dungeon + BonusType 1 with +50%: 5 + trunc(5 * 0.5 = 2.5) = 7, span unchanged.
+        let scaled = check_for_bonus_loot(
+            BattleLootContext {
+                is_dungeon: true,
+                is_pvp: false,
+            },
+            dungeon_bonus,
+            &sample,
+        );
+        assert_eq!(scaled[0].base_value, 7);
+        assert_eq!(scaled[0].span, 2);
+
+        // PvP + BonusType 2 with +100%: 5 + trunc(5 * 1.0) = 10.
+        let pvp_scaled = check_for_bonus_loot(
+            BattleLootContext {
+                is_dungeon: false,
+                is_pvp: true,
+            },
+            pvp_bonus,
+            &sample,
+        );
+        assert_eq!(pvp_scaled[0].base_value, 10);
     }
 }

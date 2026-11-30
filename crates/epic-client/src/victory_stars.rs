@@ -66,6 +66,11 @@ pub fn score_alpha(elapsed: f32) -> f32 {
     sample_keys(SCORE_ALPHA, elapsed).clamp(0., 1.)
 }
 
+pub fn score_points(points: u32, elapsed: f32) -> u32 {
+    let t = ((elapsed - 0.75) / 0.5).clamp(0., 1.);
+    (points as f32 * t).round() as u32
+}
+
 pub fn draw_header(elapsed: f32) {
     let origin = vec2(550., 180.);
     let pose = header_pose(elapsed);
@@ -223,5 +228,14 @@ mod tests {
         clock.observe(false, 102.);
         near(clock.observe(true, 110.), 0.);
         near(clock.observe(true, 5.), 0.);
+    }
+
+    #[test]
+    fn score_counting_interpolates_from_zero_to_final_over_reveal_window() {
+        assert_eq!(score_points(12_000, 0.0), 0);
+        assert_eq!(score_points(12_000, 0.75), 0);
+        assert_eq!(score_points(12_000, 1.0), 6_000);
+        assert_eq!(score_points(12_000, 1.25), 12_000);
+        assert_eq!(score_points(12_000, 5.0), 12_000);
     }
 }

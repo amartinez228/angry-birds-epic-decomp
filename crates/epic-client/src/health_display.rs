@@ -8,6 +8,34 @@ use macroquad::prelude::*;
 use std::collections::HashMap;
 include!("pacing_generated.rs");
 
+const HP_CHUNKS_LOWEST: i32 = 100;
+const HP_CHUNKS_HIGHEST: i32 = 10_000;
+const MAX_HP_CHUNKS: u32 = 10;
+const HP_CHUNK_STEPS: f32 = 1.67;
+
+/// Computes the number of health-bar spacer dividers from `CharacterHealthBar::GetSpacerAmount`
+/// (`0x8f7187`) and `GameConstantsBalancingData` (`HPChunksLowest`/`HPChunksHighest`/`MaxHPChunks`/`HPChunkSteps`).
+pub fn spacer_amount(max_health: f32) -> u32 {
+    if HP_CHUNK_STEPS <= 0.0 {
+        return 0;
+    }
+    let lowest = HP_CHUNKS_LOWEST as f32;
+    let highest = HP_CHUNKS_HIGHEST as f32;
+    if highest <= lowest {
+        return MAX_HP_CHUNKS;
+    }
+    let mut threshold = lowest;
+    let mut count = 0;
+    while highest > threshold {
+        if threshold >= max_health {
+            return count;
+        }
+        count += 1;
+        threshold *= HP_CHUNK_STEPS;
+    }
+    MAX_HP_CHUNKS
+}
+
 #[derive(Clone, Copy, Debug)]
 struct Pose {
     offset: Vec2,
@@ -94,19 +122,20 @@ impl Track {
         }
         let clip = self.clip(kind);
         let sample = |path, property, default| art::sample(&clip, path, property, time, default);
-        // Original pacing values are retained, but the absent native coroutine
-        // body prevents verification of this fill/trail scheduling and interrupts.
         let current_time = original_pacing::TIME_FOR_SET_CURRENT_HEALTH_BAR_IN_SEC;
         let delay = original_pacing::TIME_FOR_SHOW_HEALTH_BAR_CHANGE_IN_SEC;
         let trail_time = original_pacing::TIME_FOR_FILL_HEALTH_BAR_CHANGED_IN_SEC;
-        let current = (age / current_time).clamp(0., 1.);
-        let trailing = ((age - delay) / trail_time).clamp(0., 1.);
-        let fill = if !animated || current >= 1. || !matches!(self.kind, "damage" | "heal") {
+        // Native ChangeHealthBar::MoveNext (43892.asm):
+        // Phase 0 (0..delay): play HealthBar_Damage/Heal, keep bars at `from`.
+        // Phase 1 (delay..delay+current_time): snap instant bar to `to`, hold trailing bar at `from`.
+        // Phase 2 (delay+current_time..+trail_time): ChangeValueOverTime interpolates trailing bar `from -> to`.
+        let trailing = ((age - (delay + current_time)) / trail_time).clamp(0., 1.);
+        let fill = if !animated || !matches!(self.kind, "damage" | "heal") || age >= delay {
             self.to
         } else {
-            self.from + (self.to - self.from) * current
+            self.from
         };
-        let trail = if self.kind == "heal" || trailing >= 1. {
+        let trail = if !animated || !matches!(self.kind, "damage" | "heal") || trailing >= 1. {
             self.to
         } else {
             self.from + (self.to - self.from) * trailing
@@ -171,7 +200,7 @@ impl HealthDisplays {
     ) -> Label {
         let boss = unit
             .pig
-            .is_some_and(|i| art::is_boss(epic_core::PIGS[i].id));
+            .is_some_and(|i| art::is_boss(epic_core::pig_def(i).id));
         let track = self
             .tracks
             .entry((source.side == Side::Pigs, source.index))
@@ -207,6 +236,21 @@ impl HealthDisplays {
             Color::new(1., 1., 1., pose.alpha * pose.trail_alpha),
         );
         art::paint(fill, fill_rect, pose.fill, tint);
+        let spacers = spacer_amount(unit.max_hp as f32);
+        if spacers > 0 && pose.alpha > 0.01 {
+            let segments = (spacers + 1) as f32;
+            let color = Color::new(0.08, 0.05, 0.03, 0.65 * pose.alpha);
+            for i in 1..=spacers {
+                let x = fill_rect.x + fill_rect.w * (i as f32 / segments);
+                draw_rectangle(
+                    x - 0.5,
+                    fill_rect.y + 1.0,
+                    1.5,
+                    (fill_rect.h - 2.0).max(1.0),
+                    color,
+                );
+            }
+        }
         Label {
             center: fill_rect.center() + vec2(0., 5. * pose.scale.y),
             width: 144. * pose.scale.x,
@@ -278,5 +322,47 @@ mod tests {
         ] {
             assert_eq!(fraction(hp, max), expected);
         }
+    }
+
+    #[test]
+    fn native_43892_coroutine_schedule_holds_snaps_and_trails() {
+        let mut unit = unit();
+        unit.hp = 100;
+        unit.max_hp = 100;
+        let mut track = Track::new(&unit, 0., false);
+        unit.hp = 40;
+        track.observe(&unit, 1.0);
+
+        // Phase 0 (age 0.05 < 0.125): both fill and trail hold at 1.0.
+        let p0 = track.pose(1.05, true);
+        assert_eq!(p0.fill, 1.0);
+        assert_eq!(p0.trail, 1.0);
+
+        // Phase 1 (age 0.20 in [0.125, 0.375)): instant bar snaps to 0.4, trail still holds 1.0.
+        let p1 = track.pose(1.20, true);
+        assert_eq!(p1.fill, 0.4);
+        assert_eq!(p1.trail, 1.0);
+
+        // Phase 2 (age 0.575 = 0.375 + 0.20 = halfway through 0.4s trail): trail = 0.7.
+        let p2 = track.pose(1.575, true);
+        assert_eq!(p2.fill, 0.4);
+        assert!((p2.trail - 0.7).abs() < 1e-5);
+
+        // Settled (age >= 0.775): both at 0.4.
+        let p3 = track.pose(1.8, true);
+        assert_eq!(p3.fill, 0.4);
+        assert_eq!(p3.trail, 0.4);
+    }
+
+    #[test]
+    fn spacer_amount_matches_0x8f7187_and_game_constants() {
+        assert_eq!(spacer_amount(50.0), 0);
+        assert_eq!(spacer_amount(100.0), 0);
+        assert_eq!(spacer_amount(101.0), 1);
+        assert_eq!(spacer_amount(167.0), 1);
+        assert_eq!(spacer_amount(168.0), 2);
+        assert_eq!(spacer_amount(6049.0), 8);
+        assert_eq!(spacer_amount(10_000.0), 10);
+        assert_eq!(spacer_amount(50_000.0), 10);
     }
 }

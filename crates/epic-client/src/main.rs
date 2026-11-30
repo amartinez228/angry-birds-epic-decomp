@@ -50,6 +50,10 @@ const SAVE_KEY: &str = "epic-rust-profile-v1";
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Screen {
     Map,
+    ChronicleCave,
+    DailyDungeons,
+    Arena,
+    Events,
     Camp,
     Equipment,
     Resources,
@@ -370,8 +374,9 @@ fn enemy_position(index: usize, count: usize) -> Vec2 {
 }
 
 fn header(ui: &mut Ui, profile: &Profile, screen: &mut Screen) {
-    text("ANGRY BIRDS", 37., 34., 21., INK);
-    text("EPIC", 35., 72., 40., INK);
+    panel(22., 12., 318., 84.);
+    text("ANGRY BIRDS", 37., 36., 21., INK);
+    text("EPIC", 35., 74., 40., INK);
     for (i, (label, dest)) in [
         ("Adventure", Screen::Map),
         ("Camp", Screen::Camp),
@@ -380,20 +385,34 @@ fn header(ui: &mut Ui, profile: &Profile, screen: &mut Screen) {
     .iter()
     .enumerate()
     {
-        if ui.button(
-            Rect::new(355. + i as f32 * 147., 25., 135., 43.),
-            label,
-            true,
-        ) {
+        let r = Rect::new(355. + i as f32 * 147., 25., 135., 43.);
+        if *screen == *dest {
+            draw_rectangle_lines(r.x - 2., r.y - 2., r.w + 4., r.h + 4., 3., GOLD);
+        }
+        if ui.button(r, label, true) {
             *screen = *dest;
         }
     }
+    panel(894., 12., 196., 168.);
     ui_skin::icon("coin", Rect::new(904., 22., 42., 42.), WHITE);
     text(&profile.gold.to_string(), 950., 51., 27., INK);
     ui_skin::icon("xp", Rect::new(905., 60., 26., 26.), WHITE);
     text(&format!("Level {}", profile.level()), 936., 79., 18., INK);
-    ui_skin::icon("star", Rect::new(355., 78., 25., 25.), WHITE);
-    text(&profile.collected_stars().to_string(), 387., 96., 18., INK);
+    panel(350., 74., 405., 32.);
+    ui_skin::icon("star", Rect::new(358., 77., 25., 25.), WHITE);
+    text(&profile.collected_stars().to_string(), 389., 96., 18., INK);
+    let lucky_coins = profile.resources.get("lucky_coin").map_or(0, |s| s.value);
+    let friendship_essence = profile
+        .resources
+        .get("friendship_essence")
+        .map_or(0, |s| s.value);
+    text(
+        &format!("LC: {lucky_coins}   |   FE: {friendship_essence}"),
+        465.,
+        96.,
+        18.,
+        INK,
+    );
     if let Some(cost) = profile.experience.next_cost() {
         ui_skin::experience(
             Rect::new(930., 127., 145., 27.),
@@ -515,6 +534,14 @@ async fn main() {
         None => Profile::default(),
     };
     let mut map_page = profile.unlocked / 12;
+    let mut cave_floor = 0usize;
+    let mut event_campaign_idx = 1usize;
+    let mut event_page = 0usize;
+    let mut daily_login_day = 1usize;
+    let mut arena_flag_idx = 0usize;
+    let mut arena_tip_idx = 0usize;
+    let mut arena_emblem_idx = 0usize;
+    let mut arena_obj_page = 0usize;
     let mut screen = Screen::Map;
     let mut battle: Option<Battle> = None;
     let mut presentation = Presentation::default();
@@ -1485,7 +1512,14 @@ async fn main() {
         let background = battle
             .as_ref()
             .filter(|_| screen == Screen::Battle)
-            .map(|fight| ENCOUNTERS[fight.stage].background_asset_id);
+            .map(|fight| {
+                fight
+                    .event_hotspot
+                    .and_then(epic_core::arena_events::event_battle)
+                    .map_or(ENCOUNTERS[fight.stage].background_asset_id, |eb| {
+                        eb.background_asset_id
+                    })
+            });
         if !background.is_some_and(|id| scenery_art.draw(id, W, H)) {
             scenery();
         }
@@ -1517,6 +1551,24 @@ async fn main() {
                     21.,
                     INK,
                 );
+                if ui.button(Rect::new(760., 134., 140., 40.), "Arena", true) {
+                    screen = Screen::Arena;
+                }
+                if ui.button(Rect::new(915., 134., 145., 40.), "Events", true) {
+                    screen = Screen::Events;
+                }
+                let recruited_count = profile.recruited_birds().into_iter().filter(|&b| b).count();
+                let keys = [
+                    ("Y", profile.has_key("key_yellow"), GOLD),
+                    ("B", profile.has_key("key_blue"), Color::new(0.25, 0.55, 0.9, 1.)),
+                    ("R", profile.has_key("key_red"), Color::new(0.82, 0.2, 0.2, 1.)),
+                ];
+                text(&format!("Birds {recruited_count}/5 | Keys:"), 535., 162., 18., INK);
+                for (ki, (klabel, owned, kcolor)) in keys.iter().enumerate() {
+                    let kx = 678. + ki as f32 * 24.;
+                    draw_circle(kx, 156., 9., if *owned { *kcolor } else { GRAY });
+                    text(klabel, kx - 4., 161., 14., if *owned { INK } else { CREAM });
+                }
                 let page_count = ENCOUNTERS.len().div_ceil(12);
                 let first = map_page * 12;
                 let page_size = (ENCOUNTERS.len() - first).min(12);
@@ -1541,13 +1593,41 @@ async fn main() {
                 for (local_index, position) in points.iter().enumerate() {
                     let i = first + local_index;
                     let unlocked = i <= profile.unlocked;
-                    draw_circle(position.x, position.y, 34., INK);
+                    let has_boss = ENCOUNTERS[i].waves.iter().any(|wave| {
+                        wave.spawns
+                            .iter()
+                            .any(|spawn| ui_motion::is_boss(epic_core::PIGS[spawn.pig].id))
+                    });
+                    let boss_red = Color::new(0.75, 0.12, 0.14, 1.);
+                    draw_circle(
+                        position.x,
+                        position.y,
+                        if has_boss { 37. } else { 34. },
+                        if has_boss { boss_red } else { INK },
+                    );
                     draw_circle(
                         position.x,
                         position.y - 3.,
                         29.,
                         if unlocked { GOLD } else { GRAY },
                     );
+                    if has_boss {
+                        text(
+                            "BOSS",
+                            position.x - measure_ui("BOSS", 13).width / 2.,
+                            position.y + 28.,
+                            13.,
+                            boss_red,
+                        );
+                    } else if !profile.hotspot_requirements_met(ENCOUNTERS[i].id) {
+                        text(
+                            "GATE",
+                            position.x - measure_ui("GATE", 12).width / 2.,
+                            position.y + 28.,
+                            12.,
+                            BROWN,
+                        );
+                    }
                     if unlocked {
                         let number = (i + 1).to_string();
                         text(
@@ -1582,13 +1662,15 @@ async fn main() {
                             tint,
                         );
                     }
-                    wrapped_label(title, position.x, position.y + 58., 155., 17., 3);
+                    panel(position.x - 82., position.y + 39., 164., 50.);
+                    wrapped_label(title, position.x, position.y + 58., 152., 16., 2);
                     if ui.hit(
                         Rect::new(position.x - 40., position.y - 40., 80., 85.),
                         unlocked,
                     ) {
                         match Battle::new_with_seed(&profile, i, get_time().to_bits()) {
-                            Ok(value) => {
+                            Ok(mut value) => {
+                                value.apply_equipment_perks();
                                 presentation.reset(value.snapshot());
                                 health_displays.clear();
                                 hud_motion.restart(value.stage, value.wave, presentation_now);
@@ -1607,24 +1689,372 @@ async fn main() {
                 if ui.button(Rect::new(40., 636., 150., 42.), "Previous", map_page > 0) {
                     map_page -= 1;
                 }
+                let frontier_page = profile.unlocked / 12;
+                if ui.button(
+                    Rect::new(205., 636., 145., 42.),
+                    "Frontier",
+                    map_page != frontier_page,
+                ) {
+                    map_page = frontier_page;
+                }
+                let cave_unlocked = profile.resources.get("unlock_chronicle_cave").is_some()
+                    || profile.unlocked >= ENCOUNTERS.len() - 1;
                 text(
-                    &format!(
-                        "Trail {} / {}   |   {} encounters",
-                        map_page + 1,
-                        page_count,
-                        ENCOUNTERS.len()
-                    ),
-                    350.,
+                    &format!("Trail {} / {}", map_page + 1, page_count),
+                    365.,
                     664.,
-                    23.,
+                    20.,
                     INK,
                 );
+                if ui.button(Rect::new(525., 636., 150., 42.), "Dungeons", true) {
+                    screen = Screen::DailyDungeons;
+                }
+                if ui.button(
+                    Rect::new(690., 636., 205., 42.),
+                    if cave_unlocked {
+                        "Chronicle Cave"
+                    } else {
+                        "Cave (Locked)"
+                    },
+                    cave_unlocked,
+                ) {
+                    screen = Screen::ChronicleCave;
+                }
                 if ui.button(
                     Rect::new(910., 636., 150., 42.),
                     "Next",
                     map_page + 1 < page_count,
                 ) {
                     map_page += 1;
+                }
+            }
+            Screen::ChronicleCave => {
+                let floor_count = epic_core::chronicle_cave::FLOORS.len();
+                cave_floor = cave_floor.min(floor_count.saturating_sub(1));
+                let floor = epic_core::chronicle_cave::floor(cave_floor).expect("Cave floor");
+                text(
+                    &format!("CHRONICLE CAVE — FLOOR {} / {}", cave_floor + 1, floor_count),
+                    45.,
+                    142.,
+                    30.,
+                    INK,
+                );
+                text(
+                    &format!(
+                        "Boss: {}   |   Effect: {}",
+                        floor.boss_id,
+                        if floor.env_effect.is_empty() {
+                            "None"
+                        } else {
+                            floor.env_effect
+                        }
+                    ),
+                    45.,
+                    174.,
+                    20.,
+                    INK,
+                );
+                let battles = epic_core::chronicle_cave::floor_battles(cave_floor);
+                for (node, cb) in battles.iter().enumerate() {
+                    let col = node % 6;
+                    let row = node / 6;
+                    let x = 105. + col as f32 * 177.;
+                    let y = 305. + row as f32 * 195. + if node % 2 == 0 { 0. } else { 40. };
+                    let is_boss = node + 1 == battles.len();
+                    draw_circle(x, y, if is_boss { 37. } else { 34. }, if is_boss { Color::new(0.75, 0.12, 0.14, 1.) } else { INK });
+                    draw_circle(x, y - 3., 29., GOLD);
+                    let num = (node + 1).to_string();
+                    text(&num, x - measure_ui(&num, 28).width / 2., y + 6., 28., INK);
+                    panel(x - 82., y + 39., 164., 42.);
+                    wrapped_label(cb.id, x, y + 57., 152., 14., 2);
+                    if ui.hit(Rect::new(x - 40., y - 40., 80., 85.), true) {
+                        match Battle::new_chronicle_cave(&profile, cave_floor, node, get_time().to_bits()) {
+                            Ok(mut value) => {
+                                value.apply_equipment_perks();
+                                presentation.reset(value.snapshot());
+                                health_displays.clear();
+                                hud_motion.restart(value.stage, value.wave, presentation_now);
+                                paused.reset();
+                                battle_exit.reset();
+                                battle = Some(value);
+                                selected = 0;
+                                mode = Mode::Attack;
+                                screen = Screen::Battle;
+                                notice.clear();
+                            }
+                            Err(error) => notice = error.into(),
+                        }
+                    }
+                }
+                if ui.button(Rect::new(40., 636., 160., 42.), "Prev Floor", cave_floor > 0) {
+                    cave_floor -= 1;
+                }
+                if ui.button(
+                    Rect::new(220., 636., 160., 42.),
+                    "Next Floor",
+                    cave_floor + 1 < floor_count,
+                ) {
+                    cave_floor += 1;
+                }
+                if ui.button(Rect::new(860., 636., 200., 42.), "World Map", true) {
+                    screen = Screen::Map;
+                }
+            }
+            Screen::DailyDungeons => {
+                text("WEEKLY DUNGEONS", 45., 142., 30., INK);
+                text(
+                    "Choose a weekday dungeon. Rewards scale by your player level.",
+                    45.,
+                    174.,
+                    20.,
+                    INK,
+                );
+                for (day, dungeon) in epic_core::schedules::DAILY_DUNGEONS.iter().enumerate() {
+                    let y = 205. + day as f32 * 60.;
+                    panel(45., y, 1015., 52.);
+                    text(
+                        &format!("{}  —  {}", dungeon.weekday.to_uppercase(), dungeon.zone_id),
+                        65.,
+                        y + 33.,
+                        21.,
+                        INK,
+                    );
+                    if ui.button(Rect::new(880., y + 6., 165., 40.), "Enter", true) {
+                        match Battle::new_daily_dungeon(&profile, day, get_time().to_bits()) {
+                            Ok(mut value) => {
+                                value.apply_equipment_perks();
+                                presentation.reset(value.snapshot());
+                                health_displays.clear();
+                                hud_motion.restart(value.stage, value.wave, presentation_now);
+                                paused.reset();
+                                battle_exit.reset();
+                                battle = Some(value);
+                                selected = 0;
+                                mode = Mode::Attack;
+                                screen = Screen::Battle;
+                                notice.clear();
+                            }
+                            Err(error) => notice = error.into(),
+                        }
+                    }
+                }
+                if ui.button(Rect::new(860., 636., 200., 42.), "World Map", true) {
+                    screen = Screen::Map;
+                }
+            }
+            Screen::Arena => {
+                text("ARENA — PVP", 45., 142., 30., INK);
+                text(
+                    "Battle rival bird squads and their Arena Banner using recovered BannerItemBalancingData.",
+                    45.,
+                    174.,
+                    20.,
+                    INK,
+                );
+                let flags: Vec<_> = epic_core::arena_events::BANNER_ITEMS
+                    .iter()
+                    .filter(|b| b.item_type == 17)
+                    .collect();
+                let tips: Vec<_> = epic_core::arena_events::BANNER_ITEMS
+                    .iter()
+                    .filter(|b| b.item_type == 16)
+                    .collect();
+                let emblems: Vec<_> = epic_core::arena_events::BANNER_ITEMS
+                    .iter()
+                    .filter(|b| b.item_type == 18)
+                    .collect();
+                arena_flag_idx %= flags.len().max(1);
+                arena_tip_idx %= tips.len().max(1);
+                arena_emblem_idx %= emblems.len().max(1);
+                let flag = flags[arena_flag_idx];
+                let tip = tips[arena_tip_idx];
+                let emblem = emblems[arena_emblem_idx];
+                let rival_lvl = profile.level().max(1);
+                panel(45., 205., 1015., 135.);
+                text(
+                    &format!("Rival Squad (Level {rival_lvl}) — Arena Banner + 3 Rival Birds"),
+                    65.,
+                    238.,
+                    22.,
+                    INK,
+                );
+                text(
+                    &format!(
+                        "Banner: {} / {} / {}",
+                        flag.id, tip.id, emblem.id
+                    ),
+                    65.,
+                    268.,
+                    17.,
+                    INK,
+                );
+                if ui.button(Rect::new(65., 282., 180., 38.), "Cycle Flag", true) {
+                    arena_flag_idx = (arena_flag_idx + 1) % flags.len();
+                }
+                if ui.button(Rect::new(260., 282., 180., 38.), "Cycle Tip", true) {
+                    arena_tip_idx = (arena_tip_idx + 1) % tips.len();
+                }
+                if ui.button(Rect::new(455., 282., 195., 38.), "Cycle Emblem", true) {
+                    arena_emblem_idx = (arena_emblem_idx + 1) % emblems.len();
+                }
+                if ui.button(Rect::new(850., 242., 185., 46.), "Fight Rival", true) {
+                    match Battle::new_arena_pvp(
+                        &profile,
+                        rival_lvl,
+                        flag.id,
+                        tip.id,
+                        emblem.id,
+                        get_time().to_bits(),
+                    ) {
+                        Ok(mut value) => {
+                            value.apply_equipment_perks();
+                            presentation.reset(value.snapshot());
+                            health_displays.clear();
+                            hud_motion.restart(value.stage, value.wave, presentation_now);
+                            paused.reset();
+                            battle_exit.reset();
+                            battle = Some(value);
+                            selected = 0;
+                            mode = Mode::Attack;
+                            screen = Screen::Battle;
+                            notice.clear();
+                        }
+                        Err(error) => notice = error.into(),
+                    }
+                }
+                let obj_pages = epic_core::arena_events::PVP_OBJECTIVES.len().div_ceil(4).max(1);
+                arena_obj_page = arena_obj_page.min(obj_pages - 1);
+                text(
+                    &format!("PVP OBJECTIVES ({}/{})", arena_obj_page + 1, obj_pages),
+                    45.,
+                    372.,
+                    21.,
+                    INK,
+                );
+                for (i, obj) in epic_core::arena_events::PVP_OBJECTIVES
+                    .iter()
+                    .skip(arena_obj_page * 4)
+                    .take(4)
+                    .enumerate()
+                {
+                    let y = 388. + i as f32 * 56.;
+                    panel(45., y, 1015., 48.);
+                    text(
+                        &format!(
+                            "{} ({}, target {}) — +{} pts",
+                            obj.id, obj.difficulty, obj.amount, obj.reward_points
+                        ),
+                        65.,
+                        y + 31.,
+                        19.,
+                        INK,
+                    );
+                }
+                if ui.button(Rect::new(40., 636., 150., 42.), "Prev Obj", arena_obj_page > 0) {
+                    arena_obj_page -= 1;
+                }
+                if ui.button(
+                    Rect::new(205., 636., 150., 42.),
+                    "Next Obj",
+                    arena_obj_page + 1 < obj_pages,
+                ) {
+                    arena_obj_page += 1;
+                }
+                if ui.button(Rect::new(860., 636., 200., 42.), "World Map", true) {
+                    screen = Screen::Map;
+                }
+            }
+            Screen::Events => {
+                let campaigns = epic_core::arena_events::MINI_CAMPAIGNS;
+                event_campaign_idx = event_campaign_idx.min(campaigns.len().saturating_sub(1));
+                let camp = &campaigns[event_campaign_idx];
+                text(
+                    &format!("EVENT MINI-CAMPAIGNS — {}", camp.id),
+                    45.,
+                    142.,
+                    28.,
+                    INK,
+                );
+                text(
+                    "Choose a seasonal Mini-Campaign and enter any battle hotspot.",
+                    45.,
+                    174.,
+                    20.,
+                    INK,
+                );
+                let battles: Vec<_> = camp
+                    .hotspots
+                    .iter()
+                    .filter_map(|hid| epic_core::arena_events::event_battle(hid))
+                    .collect();
+                let page_count = battles.len().div_ceil(6).max(1);
+                event_page = event_page.min(page_count - 1);
+                let start = event_page * 6;
+                for (row, eb) in battles.iter().skip(start).take(6).enumerate() {
+                    let y = 205. + row as f32 * 64.;
+                    panel(45., y, 1015., 56.);
+                    text(
+                        &format!(
+                            "{} — {} ({} wave{}, up to {} birds)",
+                            eb.hotspot_id,
+                            eb.battle_id,
+                            eb.waves.len(),
+                            if eb.waves.len() == 1 { "" } else { "s" },
+                            eb.max_birds
+                        ),
+                        65.,
+                        y + 35.,
+                        19.,
+                        INK,
+                    );
+                    if ui.button(Rect::new(880., y + 8., 165., 40.), "Enter", true) {
+                        match Battle::new_event_battle(&profile, eb.hotspot_id, get_time().to_bits())
+                        {
+                            Ok(mut value) => {
+                                value.apply_equipment_perks();
+                                presentation.reset(value.snapshot());
+                                health_displays.clear();
+                                hud_motion.restart(value.stage, value.wave, presentation_now);
+                                paused.reset();
+                                battle_exit.reset();
+                                battle = Some(value);
+                                selected = 0;
+                                mode = Mode::Attack;
+                                screen = Screen::Battle;
+                                notice.clear();
+                            }
+                            Err(error) => notice = error.into(),
+                        }
+                    }
+                }
+                if ui.button(
+                    Rect::new(40., 636., 160., 42.),
+                    "Prev Event",
+                    event_campaign_idx > 0,
+                ) {
+                    event_campaign_idx -= 1;
+                    event_page = 0;
+                }
+                if ui.button(
+                    Rect::new(215., 636., 160., 42.),
+                    "Next Event",
+                    event_campaign_idx + 1 < campaigns.len(),
+                ) {
+                    event_campaign_idx += 1;
+                    event_page = 0;
+                }
+                if ui.button(Rect::new(390., 636., 120., 42.), "Prev", event_page > 0) {
+                    event_page -= 1;
+                }
+                if ui.button(
+                    Rect::new(525., 636., 120., 42.),
+                    "Next",
+                    event_page + 1 < page_count,
+                ) {
+                    event_page += 1;
+                }
+                if ui.button(Rect::new(860., 636., 200., 42.), "World Map", true) {
+                    screen = Screen::Map;
                 }
             }
             Screen::Camp => {
@@ -1654,11 +2084,22 @@ async fn main() {
                     text(BIRD_NAMES[bird], x - 70., 391., 25., INK);
                     text(HATS[profile.equipped[bird]].name, x - 70., 420., 19., INK);
                     let stats = profile.bird_stats(bird).expect("Party bird stats");
+                    let hands = profile.inventory.hands(bird).unwrap();
+                    let main_gear = profile.inventory.items()[hands[0]];
+                    let off_gear = profile.inventory.items()[hands[1]];
                     text(
-                        &format!("{:.0} HP / {:.0} ATK", stats.health, stats.attack),
-                        x - 90.,
-                        449.,
-                        18.,
+                        &format!(
+                            "{:.0} HP / {:.0} ATK (L{} Q{} / L{} Q{})",
+                            stats.health,
+                            stats.attack,
+                            main_gear.state.level,
+                            main_gear.state.quality,
+                            off_gear.state.level,
+                            off_gear.state.quality
+                        ),
+                        x - 102.,
+                        448.,
+                        15.,
                         INK,
                     );
                     let mastery = profile.mastery_for_bird(bird).expect("Owned class mastery");
@@ -1667,6 +2108,8 @@ async fn main() {
                     } else if mastery.rank == 100 {
                         "Mastery 100 / MAX".into()
                     } else {
+                        let frac = (mastery.points as f32 / mastery.cost().max(1) as f32).clamp(0., 1.);
+                        ui_skin::experience(Rect::new(x - 95., 454., 190., 14.), frac);
                         format!(
                             "Mastery {} | {} / {}",
                             mastery.rank,
@@ -1674,15 +2117,21 @@ async fn main() {
                             mastery.cost()
                         )
                     };
-                    text(&label, x - 90., 477., 14., INK);
+                    text(&label, x - 90., 481., 14., INK);
                     if ui.hit(Rect::new(x - 110., 210., 220., 255.), true) {
                         camp_slot = i;
                     }
                 }
+                let recruited = profile.recruited_birds();
                 for (bird, name) in BIRD_NAMES.iter().enumerate() {
+                    let label = if recruited[bird] {
+                        name.to_string()
+                    } else {
+                        format!("{name} *")
+                    };
                     if ui.button(
                         Rect::new(45. + bird as f32 * 207., 495., 190., 55.),
-                        name,
+                        &label,
                         true,
                     ) {
                         if let Err(error) = profile.set_party(camp_slot, bird) {
@@ -1692,6 +2141,15 @@ async fn main() {
                         }
                     }
                 }
+                let forge_lvl = profile.station_level("forge");
+                let cauldron_lvl = profile.station_level("cauldron");
+                text(
+                    &format!("Forge Lv.{forge_lvl} | Cauldron Lv.{cauldron_lvl} | * Story unlock pending"),
+                    45.,
+                    642.,
+                    17.,
+                    INK,
+                );
                 if ui.button(Rect::new(45., 570., 240., 43.), "Equipment", true) {
                     gear_bird = profile.party[camp_slot];
                     gear_page = 0;
@@ -1702,7 +2160,72 @@ async fn main() {
                     resource_page = 0;
                     screen = Screen::Resources;
                 }
-                text("Change classes in the hat shop.", 580., 598., 23., INK);
+                let selected_bird = profile.party[camp_slot];
+                let selected_class_id = HATS[profile.equipped[selected_bird]].class_id;
+                let dojo_item = epic_core::mastery::CLASSES
+                    .iter()
+                    .find(|c| c.id == selected_class_id)
+                    .map(|c| c.mastery_item);
+                let dojo_ready = dojo_item.is_some()
+                    && (profile.mastery_badge_available()
+                        || profile.resources.get("unlock_mastery_badge").is_some())
+                    && profile.gold >= 100
+                    && profile
+                        .mastery_for_bird(selected_bird)
+                        .is_some_and(|m| m.rank < 100);
+                if ui.button(Rect::new(575., 570., 230., 43.), "Dojo (+500, 100G)", dojo_ready) {
+                    if let Some(item_id) = dojo_item {
+                        match profile.buy_dojo_mastery(item_id) {
+                            Ok(ranks) => {
+                                changed = true;
+                                notice = format!(
+                                    "Dojo trained {} (+500 mastery, +{ranks} rank).",
+                                    HATS[profile.equipped[selected_bird]].name
+                                );
+                            }
+                            Err(error) => notice = error.into(),
+                        }
+                    }
+                }
+                let next_star_tier = (0..epic_core::scoring::STAR_REWARD_TIERS.len())
+                    .find(|&idx| profile.can_claim_star_reward(idx));
+                let star_label = match next_star_tier {
+                    Some(idx) => {
+                        let tier = &epic_core::scoring::STAR_REWARD_TIERS[idx];
+                        format!("Claim {}* ({})", tier.stars_required, tier.description)
+                    }
+                    None => format!("Stars: {}", profile.collected_stars()),
+                };
+                if ui.button(
+                    Rect::new(825., 570., 230., 43.),
+                    &star_label,
+                    next_star_tier.is_some(),
+                ) {
+                    if let Some(idx) = next_star_tier {
+                        match profile.claim_star_reward(idx) {
+                            Ok(desc) => {
+                                changed = true;
+                                notice = format!("Claimed star reward: {desc}.");
+                            }
+                            Err(error) => notice = error.into(),
+                        }
+                    }
+                }
+                let (daily_id, daily_amt) = epic_core::schedules::daily_login_reward(daily_login_day);
+                if ui.button(
+                    Rect::new(825., 518., 230., 42.),
+                    &format!("Daily #{daily_login_day}: {daily_amt}x {daily_id}"),
+                    true,
+                ) {
+                    match profile.claim_daily_login(daily_login_day) {
+                        Ok((id, amt)) => {
+                            changed = true;
+                            notice = format!("Claimed Daily Login #{daily_login_day}: {amt}x {id}.");
+                            daily_login_day = (daily_login_day % 31) + 1;
+                        }
+                        Err(error) => notice = error.into(),
+                    }
+                }
             }
             Screen::Resources => {
                 text("INVENTORY", 45., 140., 32., INK);
@@ -1764,6 +2287,7 @@ async fn main() {
                     22.,
                     INK,
                 );
+                let mut craft_recipe: Option<&'static str> = None;
                 for (row, (item, stack)) in
                     choices.iter().skip(resource_page * 6).take(6).enumerate()
                 {
@@ -1784,13 +2308,64 @@ async fn main() {
                     } else {
                         format!("Owned: {}", stack.value)
                     };
+                    let right_x = if item.item_type == 12 { 910. } else { 1028. };
                     text(
                         &value,
-                        1028. - measure_ui(&value, 21).width,
+                        right_x - measure_ui(&value, 21).width,
                         y + 33.,
                         21.,
                         INK,
                     );
+                    if item.item_type == 12 {
+                        let craftable = profile.can_craft(item.id).unwrap_or(false);
+                        if ui.button(Rect::new(925., y + 7., 115., 39.), "Craft", craftable) {
+                            craft_recipe = Some(item.id);
+                        }
+                    }
+                }
+                if let Some(recipe_id) = craft_recipe {
+                    let roll = macroquad::rand::gen_range(0.0_f32, 1.0_f32) as f64;
+                    match profile.craft_item_rolled(recipe_id, roll) {
+                        Ok((product, quality)) => {
+                            changed = true;
+                            notice = format!("Crafted {product} (Quality {quality}).");
+                        }
+                        Err(error) => notice = error.into(),
+                    }
+                }
+                if resource_tab == 2 {
+                    let lucky_coins = profile
+                        .resources
+                        .get("lucky_coin")
+                        .map_or(0, |s| s.value);
+                    for (slot, (station_id, name)) in [
+                        ("forge_leveled", "Forge"),
+                        ("cauldron_leveled", "Cauldron"),
+                    ]
+                    .into_iter()
+                    .enumerate()
+                    {
+                        let lvl = profile.station_level(station_id);
+                        let cost = epic_core::crafting::station_upgrade_cost(lvl);
+                        let label = match cost {
+                            Some(c) => format!("{name} Lv{lvl} -> {c} LC"),
+                            None => format!("{name} Lv{lvl} (Max)"),
+                        };
+                        let x = 545. + slot as f32 * 150.;
+                        if ui.button(
+                            Rect::new(x, 630., 145., 42.),
+                            &label,
+                            cost.is_some_and(|c| lucky_coins >= c),
+                        ) {
+                            match profile.upgrade_station(station_id) {
+                                Ok(next) => {
+                                    changed = true;
+                                    notice = format!("{name} upgraded to Level {next}.");
+                                }
+                                Err(error) => notice = error.into(),
+                            }
+                        }
+                    }
                 }
                 if choices.is_empty() {
                     text("No items collected yet.", 65., 286., 23., INK);
@@ -1800,10 +2375,24 @@ async fn main() {
                 }
             }
             Screen::Rewards => {
+                let mut do_reroll = false;
+                let mut go_camp = false;
                 if let Some((fight, receipt)) = battle
                     .as_ref()
                     .and_then(|fight| fight.victory_rewards().map(|receipt| (fight, receipt)))
                 {
+                    let can_reroll = reward_elapsed >= 1.9
+                        && profile
+                            .resources
+                            .get("friendship_essence")
+                            .is_some_and(|s| s.value >= 1);
+                    if ui.button(
+                        Rect::new(575., 635., 185., 43.),
+                        "Reroll (1 FE)",
+                        can_reroll,
+                    ) {
+                        do_reroll = true;
+                    }
                     if rewards::draw(
                         &mut ui,
                         receipt,
@@ -1813,9 +2402,25 @@ async fn main() {
                         &mut reward_motion,
                         ui_now,
                     ) {
-                        screen = Screen::Camp;
+                        go_camp = true;
                     }
                 } else {
+                    go_camp = true;
+                }
+                if do_reroll {
+                    if let Some(fight) = battle.as_mut() {
+                        match fight.reroll_victory_wheel(&mut profile) {
+                            Ok(_) => {
+                                changed = true;
+                                reward_started_at = get_time();
+                                reward_page = 0;
+                                reward_motion.reset();
+                                notice = "Rerolled reward wheel for 1 Friendship Essence.".into();
+                            }
+                            Err(error) => notice = error.into(),
+                        }
+                    }
+                } else if go_camp {
                     screen = Screen::Camp;
                 }
             }
@@ -1829,11 +2434,11 @@ async fn main() {
                     INK,
                 );
                 for (bird, name) in BIRD_NAMES.iter().enumerate() {
-                    if ui.button(
-                        Rect::new(45. + bird as f32 * 207., 192., 190., 42.),
-                        name,
-                        true,
-                    ) {
+                    let r = Rect::new(45. + bird as f32 * 207., 192., 190., 42.);
+                    if gear_bird == bird {
+                        draw_rectangle_lines(r.x - 2., r.y - 2., r.w + 4., r.h + 4., 3., GOLD);
+                    }
+                    if ui.button(r, name, true) {
                         gear_bird = bird;
                         gear_page = 0;
                     }
@@ -1863,16 +2468,43 @@ async fn main() {
                     let gear = profile.inventory.items()[index];
                     let y = 295. + row as f32 * 78.;
                     panel(45., y, 1010., 68.);
+                    let equipped =
+                        profile.inventory.hands(gear_bird).unwrap()[gear.slot()] == index;
+                    if equipped {
+                        draw_rectangle_lines(43., y - 2., 1014., 72., 3., GOLD);
+                    }
+                    for s in 0..3u32 {
+                        let tint = if s < gear.state.quality {
+                            WHITE
+                        } else {
+                            Color::new(0.35, 0.38, 0.4, 0.45)
+                        };
+                        ui_skin::icon("star", Rect::new(445. + s as f32 * 24., y + 10., 22., 22.), tint);
+                    }
                     let slot = if gear.slot() == 0 {
                         "Main hand"
                     } else {
                         "Off hand"
                     };
                     let stat = if gear.slot() == 0 { "ATK" } else { "HP" };
+                    let eq_def = epic_core::equipment::EQUIPMENT[gear.definition];
+                    let perk_text = eq_def
+                        .perk_label()
+                        .map(|p| format!(" | {p}"))
+                        .unwrap_or_default();
+                    let set_text = if eq_def.set_item_skill.is_empty() {
+                        String::new()
+                    } else {
+                        epic_core::SKILLS
+                            .iter()
+                            .find(|s| s.id == eq_def.set_item_skill)
+                            .map(|s| format!(" | Set: {}", s.name))
+                            .unwrap_or_default()
+                    };
                     text(
                         &format!(
-                            "{} / level {} / quality {}",
-                            slot, gear.state.level, gear.state.quality
+                            "{} / level {} / quality {}{}",
+                            slot, gear.state.level, gear.state.quality, set_text
                         ),
                         62.,
                         y + 26.,
@@ -1881,19 +2513,96 @@ async fn main() {
                     );
                     text(
                         &format!(
-                            "+{:.1} {} | Enchantment {}{}",
+                            "+{:.1} {} | Enchantment {}{}{}",
                             gear.main_stat(),
                             stat,
                             gear.state.enchantment_level,
-                            if gear.state.ancient { " | Ancient" } else { "" }
-                        ),
-                        62.,
-                        y + 51.,
-                        18.,
-                        INK,
-                    );
-                    let equipped =
-                        profile.inventory.hands(gear_bird).unwrap()[gear.slot()] == index;
+                            if gear.state.ancient { " | Ancient" } else { "" },
+                        perk_text
+                    ),
+                    62.,
+                    y + 51.,
+                    18.,
+                    INK,
+                );
+                let can_reroll = profile
+                        .resources
+                        .get("friendship_essence")
+                        .is_some_and(|s| s.value >= 1);
+                    if ui.button(Rect::new(535., y + 11., 82., 42.), "1 FE", can_reroll) {
+                        let unit = ((get_time().fract()).abs()).clamp(0.0, 0.999_999);
+                        match profile.reroll_gear_quality(index, 1, unit) {
+                            Ok(q) => {
+                                changed = true;
+                                notice = format!("Rerolled quality to {q}.");
+                            }
+                            Err(error) => notice = error.into(),
+                        }
+                    }
+                    let is_set = !eq_def.set_item_skill.is_empty();
+                    if let Some((gold_cost, shard_cost)) = epic_core::crafting::enchanting_cost(
+                        gear.state.enchantment_level,
+                        gear.state.level,
+                        is_set,
+                    ) {
+                        let shards = profile
+                            .resources
+                            .get("shard")
+                            .map_or(0, |s| s.value);
+                        let label = if shard_cost > 0 {
+                            format!("+{gold_cost}g {shard_cost}s")
+                        } else {
+                            format!("+{gold_cost}g")
+                        };
+                        if ui.button(
+                            Rect::new(625., y + 11., 115., 42.),
+                            &label,
+                            profile.gold >= gold_cost && shards >= shard_cost,
+                        ) {
+                            match profile.enchant_gear_balanced(index) {
+                                Ok(rank) => {
+                                    changed = true;
+                                    notice = format!("Enchanted to rank {rank}.");
+                                }
+                                Err(error) => notice = error.into(),
+                            }
+                        }
+                    }
+                    if !equipped {
+                        if let Ok(val) = profile.inventory.scrap_value(index) {
+                            if ui.button(
+                                Rect::new(748., y + 11., 92., 42.),
+                                &format!("Scrap +{val}"),
+                                true,
+                            ) {
+                                match profile.scrap_gear_with_loot(index) {
+                                    Ok((gained, mats)) => {
+                                        changed = true;
+                                        notice = if mats.is_empty() {
+                                            format!("Scrapped for {gained} gold.")
+                                        } else {
+                                            let summary: Vec<String> = mats
+                                                .iter()
+                                                .map(|&(id, amt)| {
+                                                    format!(
+                                                        "{amt}x {}",
+                                                        epic_core::resources::definition(id)
+                                                            .map(|d| d.name)
+                                                            .unwrap_or(id)
+                                                    )
+                                                })
+                                                .collect();
+                                            format!(
+                                                "Scrapped for {gained} gold + {}.",
+                                                summary.join(", ")
+                                            )
+                                        };
+                                    }
+                                    Err(error) => notice = error.into(),
+                                }
+                            }
+                        }
+                    }
                     if ui.button(
                         Rect::new(848., y + 11., 185., 42.),
                         if equipped { "Equipped" } else { "Equip" },
@@ -1935,12 +2644,48 @@ async fn main() {
                     22.,
                     INK,
                 );
-                for (bird, name) in BIRD_NAMES.iter().enumerate() {
-                    if ui.button(
-                        Rect::new(45. + bird as f32 * 207., 191., 190., 42.),
-                        name,
-                        true,
+                if ui.button(Rect::new(745., 134., 145., 40.), "Daily Chest", true) {
+                    match profile.open_chest(
+                        "loot_goldenpig_dailychest_chest",
+                        get_time().to_bits(),
                     ) {
+                        Ok(items) => {
+                            changed = true;
+                            let summary: Vec<String> = items
+                                .iter()
+                                .map(|it| format!("{}x {}", it.value, it.id))
+                                .collect();
+                            notice = format!("Daily Chest: {}", summary.join(", "));
+                        }
+                        Err(error) => notice = error.into(),
+                    }
+                }
+                if ui.button(
+                    Rect::new(900., 134., 160., 40.),
+                    "Gold Chest (50g)",
+                    profile.gold >= 50,
+                ) {
+                    let mut updated = profile.clone();
+                    updated.gold -= 50;
+                    match updated.open_chest("loot_chest_gold", get_time().to_bits()) {
+                        Ok(items) => {
+                            profile = updated;
+                            changed = true;
+                            let summary: Vec<String> = items
+                                .iter()
+                                .map(|it| format!("{}x {}", it.value, it.id))
+                                .collect();
+                            notice = format!("Gold Chest: {}", summary.join(", "));
+                        }
+                        Err(error) => notice = error.into(),
+                    }
+                }
+                for (bird, name) in BIRD_NAMES.iter().enumerate() {
+                    let r = Rect::new(45. + bird as f32 * 207., 191., 190., 42.);
+                    if shop_bird == bird {
+                        draw_rectangle_lines(r.x - 2., r.y - 2., r.w + 4., r.h + 4., 3., GOLD);
+                    }
+                    if ui.button(r, name, true) {
                         shop_bird = bird;
                         shop_page = 0;
                     }
@@ -1958,6 +2703,10 @@ async fn main() {
                     let x = 45. + (col % 3) as f32 * 347.;
                     let y = 257. + (col / 3) as f32 * 188.;
                     panel(x, y, 320., 170.);
+                    let equipped = profile.equipped[hat.bird] == index;
+                    if equipped {
+                        draw_rectangle_lines(x - 2., y - 2., 324., 174., 3., GOLD);
+                    }
                     let title_size = (285. / measure_ui(hat.name, 25).width * 25.).min(25.);
                     text(hat.name, x + 17., y + 32., title_size, INK);
                     let art = &hat_art[index];
@@ -1982,8 +2731,9 @@ async fn main() {
                         19.,
                         INK,
                     );
-                    text(SKILLS[hat.attack].name, x + 105., y + 87., 19., INK);
-                    let equipped = profile.equipped[hat.bird] == index;
+                    let kit = format!("{} / {}", SKILLS[hat.attack].name, SKILLS[hat.support].name);
+                    let kit_size = (200. / measure_ui(&kit, 16).width.max(1.) * 16.).min(16.);
+                    text(&kit, x + 105., y + 87., kit_size, INK);
                     let label = if equipped {
                         "Equipped".into()
                     } else if profile.owned[index] {
@@ -2042,23 +2792,55 @@ async fn main() {
                     });
                     battle_backdrop(125., 12., 275., 77.);
                     battle_backdrop(306., 94., 560., 34.);
+                    let battle_title: String = if let Some((floor, node)) = fight.cave {
+                        format!("Cave {}-{}", floor + 1, node + 1)
+                    } else if let Some(day) = fight.dungeon {
+                        format!(
+                            "{} Dungeon",
+                            epic_core::schedules::dungeon_for_weekday(day)
+                                .weekday
+                                .to_uppercase()
+                        )
+                    } else if fight.arena {
+                        "Arena PvP".into()
+                    } else if let Some(hid) = fight.event_hotspot {
+                        epic_core::arena_events::event_battle(hid)
+                            .map_or("Event Battle", |eb| eb.battle_id)
+                            .into()
+                    } else {
+                        STAGE_NAMES[fight.stage].into()
+                    };
                     let title_size =
-                        (245. / measure_ui(STAGE_NAMES[fight.stage], 27).width * 27.).min(27.);
-                    text(STAGE_NAMES[fight.stage], 140., 50., title_size, INK);
+                        (245. / measure_ui(&battle_title, 27).width * 27.).min(27.);
+                    text(&battle_title, 140., 50., title_size, INK);
                     battle_hud::progress(
                         vec2(W, H),
                         view.wave as usize,
                         fight.waves as usize,
                         hud_pose,
                     );
+                    let env_label = fight
+                        .cave
+                        .and_then(|(floor, _)| epic_core::chronicle_cave::floor(floor))
+                        .map(|f| f.env_effect)
+                        .filter(|id| !id.is_empty())
+                        .or_else(|| {
+                            fight
+                                .event_hotspot
+                                .and_then(epic_core::arena_events::event_battle)
+                                .and_then(|eb| eb.environmental_effects.first().map(|&(_, id)| id))
+                        })
+                        .and_then(|id| epic_core::SKILLS.iter().find(|s| s.id == id))
+                        .map(|s| format!(" | {}", s.name))
+                        .unwrap_or_default();
                     text(
                         &format!(
-                            "Wave {}/{}  /  Round {}",
-                            view.wave, fight.waves, view.round
+                            "Wave {}/{}  /  Round {}{}",
+                            view.wave, fight.waves, view.round, env_label
                         ),
                         140.,
                         83.,
-                        21.,
+                        20.,
                         INK,
                     );
                     let mut pause_button =
@@ -2130,10 +2912,12 @@ async fn main() {
                             !automated_capture || hud_capture,
                         );
                         if hero.acted {
-                            text("RESTING", 305., y, 17., INK);
+                            battle_backdrop(298., y - 15., 82., 20.);
+                            text("RESTING", 305., y, 16., INK);
                         }
                         if hero.effects.is_protected() {
-                            text("SHIELD", 305., y + 20., 17., DARKGREEN);
+                            battle_backdrop(298., y + 6., 74., 20.);
+                            text("SHIELD", 305., y + 21., 16., DARKGREEN);
                         }
                         if !hero.alive() && view.outcome == Outcome::Active {
                             let cost = epic_core::revival::SINGLE_BIRD_COST;
@@ -2159,7 +2943,7 @@ async fn main() {
                             &mut hat_art,
                             position,
                             Actor::Pig {
-                                asset: PIGS[enemy.pig.expect("Encounter pig")].asset_id,
+                                asset: epic_core::pig_def(enemy.pig.expect("Encounter pig")).asset_id,
                             },
                             enemy.alive(),
                             false,
@@ -2180,12 +2964,15 @@ async fn main() {
                             !automated_capture || hud_capture,
                         );
                         if enemy.effects.is_poisoned() {
+                            battle_backdrop(x - 95., y - 50., 82., 20.);
                             text("POISON", x - 85., y - 35., 14., DARKGREEN);
                         }
                         if let Some(turns) = enemy.ai.charging_turns() {
+                            battle_backdrop(x - 65., y - 70., 125., 20.);
                             text(&format!("CHARGING {turns}"), x - 55., y - 55., 14., ORANGE);
                         }
                         if enemy.effects.is_stunned() {
+                            battle_backdrop(x - 95., y - 30., 68., 20.);
                             text("STUN", x - 85., y - 15., 14., PURPLE);
                         }
                         let vulnerability = enemy.effects.vulnerability();
@@ -2216,18 +3003,29 @@ async fn main() {
                         &mut projectile_art,
                     );
                     let active = fight.outcome == Outcome::Active && !busy;
+                    let (atk_label, sup_label) = view
+                        .heroes
+                        .get(selected)
+                        .map(|hero| {
+                            let hat = HATS[hero.hat];
+                            (
+                                format!("Atk: {}", epic_core::SKILLS[hat.attack].name),
+                                format!("Sup: {}", epic_core::SKILLS[hat.support].name),
+                            )
+                        })
+                        .unwrap_or_else(|| ("Attack pig".into(), "Support ally".into()));
                     for (i, (label, value)) in [
-                        ("Attack pig", Mode::Attack),
-                        ("Support ally", Mode::Support),
+                        (atk_label.as_str(), Mode::Attack),
+                        (sup_label.as_str(), Mode::Support),
                     ]
                     .iter()
                     .enumerate()
                     {
-                        if ui.button(
-                            Rect::new(95. + i as f32 * 310., 534., 285., 46.),
-                            label,
-                            active,
-                        ) {
+                        let r = Rect::new(95. + i as f32 * 310., 534., 285., 46.);
+                        if mode == *value {
+                            draw_rectangle_lines(r.x - 3., r.y - 3., r.w + 6., r.h + 6., 4., GOLD);
+                        }
+                        if ui.button(r, label, active) {
                             mode = *value;
                         }
                     }
@@ -2237,6 +3035,49 @@ async fn main() {
                         active && fight.rage >= 100 && hud_pose.buttons_ready,
                     ) {
                         pending = Some(Action::Pepper);
+                    }
+                    let mut used_consumable: Option<&'static str> = None;
+                    if fight.outcome == Outcome::Active && !fight.consumables_blocked {
+                        let owned_consumables: Vec<(&'static str, &str, u32)> = profile
+                            .resources
+                            .items()
+                            .filter_map(|(id, stack)| {
+                                let def = epic_core::resources::definition(id)?;
+                                (def.item_type == 5 && stack.value > 0).then(|| {
+                                    let label = if def.name.is_empty() {
+                                        def.label
+                                    } else {
+                                        def.name
+                                    };
+                                    (id, label, stack.value)
+                                })
+                            })
+                            .take(3)
+                            .collect();
+                        for (idx, (id, label, count)) in owned_consumables.iter().enumerate() {
+                            let short = label.split_whitespace().take(2).collect::<Vec<_>>().join(" ");
+                            if ui.button(
+                                Rect::new(720. + idx as f32 * 165., 534., 155., 46.),
+                                &format!("{short} ({count})"),
+                                active,
+                            ) {
+                                used_consumable = Some(*id);
+                            }
+                        }
+                    }
+                    if let Some(res_id) = used_consumable {
+                        match fight.use_consumable(&mut profile, res_id, selected) {
+                            Ok(restocked) => {
+                                changed = true;
+                                presentation.reset(fight.snapshot());
+                                notice = if restocked {
+                                    "Restocked!".into()
+                                } else {
+                                    String::new()
+                                };
+                            }
+                            Err(error) => notice = error.into(),
+                        }
                     }
                     if let Some(target) = revive {
                         match fight.revive_bird(&mut profile, target) {
@@ -2363,7 +3204,11 @@ async fn main() {
                                 text(
                                     &format!(
                                         "{} / 3 stars  |  {} points",
-                                        score.stars, score.points
+                                        score.stars,
+                                        victory_stars::score_points(
+                                            score.points.max(0) as u32,
+                                            victory_elapsed,
+                                        )
                                     ),
                                     345.,
                                     455.,
@@ -2459,7 +3304,8 @@ async fn main() {
                 pause::Action::Retry => {
                     if let Some(stage) = battle.as_ref().map(|b| b.stage) {
                         match Battle::new_with_seed(&profile, stage, get_time().to_bits()) {
-                            Ok(fight) => {
+                            Ok(mut fight) => {
+                                fight.apply_equipment_perks();
                                 presentation.reset(fight.snapshot());
                                 health_displays.clear();
                                 hud_motion.restart(fight.stage, fight.wave, presentation_now);
@@ -2530,7 +3376,11 @@ async fn main() {
         let music_id = match screen {
             Screen::Rewards => "music_battle_win",
             Screen::Camp | Screen::Equipment | Screen::Resources | Screen::Shop => "music_camp",
-            Screen::Map => "music_worldmap",
+            Screen::Map
+            | Screen::ChronicleCave
+            | Screen::DailyDungeons
+            | Screen::Arena
+            | Screen::Events => "music_worldmap",
             Screen::Battle => battle
                 .as_ref()
                 .map(|fight| {
@@ -2546,6 +3396,7 @@ async fn main() {
                 .unwrap_or("music_worldmap"),
         };
         music.request(music_id);
+        music.update(get_frame_time());
         if toggle_music
             || (screen != Screen::Battle
                 && ui.button(Rect::new(920., 91., 165., 30.), music.label(), true))

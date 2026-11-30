@@ -50,6 +50,9 @@ pub struct MusicPlayer {
     failed: bool,
     current: Option<(&'static MusicDefinition, usize)>,
     random: u64,
+    volume: f32,
+    target_volume: f32,
+    fade_rate: f32,
 }
 impl MusicPlayer {
     pub fn new(silent: bool, muted: bool, seed: u64) -> Self {
@@ -59,10 +62,37 @@ impl MusicPlayer {
             failed: false,
             current: None,
             random: seed.max(1),
+            volume: 0.0,
+            target_volume: 1.0,
+            fade_rate: 2.5,
         }
     }
     pub fn muted(&self) -> bool {
         self.muted
+    }
+    #[allow(dead_code)]
+    pub fn volume(&self) -> f32 {
+        self.volume
+    }
+    #[allow(dead_code)]
+    pub fn set_gain(&mut self, gain: f32) {
+        self.target_volume = if gain.is_nan() {
+            0.0
+        } else {
+            gain.clamp(0.0, 1.0)
+        };
+    }
+    pub fn update(&mut self, dt: f32) {
+        if !dt.is_finite() || dt <= 0.0 {
+            return;
+        }
+        let goal = if self.muted { 0.0 } else { self.target_volume };
+        let step = self.fade_rate * dt;
+        if self.volume < goal {
+            self.volume = (self.volume + step).min(goal);
+        } else if self.volume > goal {
+            self.volume = (self.volume - step).max(goal);
+        }
     }
     pub fn label(&self) -> &'static str {
         if self.muted {
@@ -102,6 +132,7 @@ impl MusicPlayer {
         self.random ^= self.random << 17;
         let index = ((self.random as u128 * sound.tracks.len() as u128) >> 64) as usize;
         self.current = Some((sound, index));
+        self.volume = 0.0;
         self.restart();
     }
 }
@@ -229,5 +260,42 @@ mod tests {
         player.request("music_battle_win");
         player.request("Music_Combat_Basic");
         assert_ne!(player.random, random);
+    }
+    #[test]
+    fn fade_in_fade_out_and_gain_clamping() {
+        let mut player = MusicPlayer::new(true, false, 123);
+        assert_eq!(player.volume(), 0.0);
+
+        player.set_gain(1.5);
+        assert_eq!(player.target_volume, 1.0);
+        player.set_gain(-0.4);
+        assert_eq!(player.target_volume, 0.0);
+        player.set_gain(0.8);
+        assert_eq!(player.target_volume, 0.8);
+
+        player.request("Music_Combat_Basic");
+        assert_eq!(player.volume(), 0.0);
+
+        // Fade in at 2.5/s: dt=0.2 -> 0.5, dt=0.2 -> clamped to target_volume (0.8).
+        player.update(0.2);
+        assert!((player.volume() - 0.5).abs() < 1e-6);
+        player.update(0.2);
+        assert!((player.volume() - 0.8).abs() < 1e-6);
+
+        // Mute via toggle() fades volume smoothly down to 0.0.
+        player.toggle();
+        assert!(player.muted());
+        player.update(0.2);
+        assert!((player.volume() - 0.3).abs() < 1e-6);
+        player.update(0.2);
+        assert_eq!(player.volume(), 0.0);
+
+        // Unmute ramps back toward target_volume, and switching tracks resets volume to 0.0.
+        player.toggle();
+        assert!(!player.muted());
+        player.update(0.2);
+        assert!((player.volume() - 0.5).abs() < 1e-6);
+        player.request("music_battle_win");
+        assert_eq!(player.volume(), 0.0);
     }
 }
