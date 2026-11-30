@@ -1,0 +1,151 @@
+{
+  "metadata_sha256": "a4dcf49bce8425947cc92980cefcd99cb8eb1ebfa2e865957faa7a00866934cf",
+  "native_sha256": "d2f3744be679b3cb3cae4095799225dc0d677ab8e8a30e7d67e0079cf179fe19",
+  "layouts": [
+    {
+      "method_index": 38510,
+      "declaring_type_index": 4980,
+      "declaring_type": "ABH.GameDatas.Battle.Skills.HealChargeSkill+<DoAction>c__Iterator0",
+      "fields": [
+        {
+          "metadata_index": 22409,
+          "name": "target",
+          "offset": 8,
+          "attributes": 3,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 22410,
+          "name": "source",
+          "offset": 12,
+          "attributes": 3,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 22411,
+          "name": "battle",
+          "offset": 16,
+          "attributes": 3,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 22412,
+          "name": "$locvar0",
+          "offset": 20,
+          "attributes": 3,
+          "static": false,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 22413,
+          "name": "$this",
+          "offset": 36,
+          "attributes": 3,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 22414,
+          "name": "$current",
+          "offset": 40,
+          "attributes": 3,
+          "static": false,
+          "type_kind": 28
+        },
+        {
+          "metadata_index": 22415,
+          "name": "$disposing",
+          "offset": 44,
+          "attributes": 3,
+          "static": false,
+          "type_kind": 2
+        },
+        {
+          "metadata_index": 22416,
+          "name": "$PC",
+          "offset": 48,
+          "attributes": 3,
+          "static": false,
+          "type_kind": 8
+        },
+        {
+          "metadata_index": 22417,
+          "name": "$locvar1",
+          "offset": 52,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 18
+        }
+      ]
+    },
+    {
+      "method_index": 38505,
+      "declaring_type_index": 4979,
+      "declaring_type": "ABH.GameDatas.Battle.Skills.HealChargeSkill",
+      "fields": [
+        {
+          "metadata_index": 22402,
+          "name": "m_Percent",
+          "offset": 60,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 12
+        },
+        {
+          "metadata_index": 22403,
+          "name": "m_Fixed",
+          "offset": 64,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 12
+        },
+        {
+          "metadata_index": 22404,
+          "name": "m_ChargeRounds",
+          "offset": 68,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 12
+        },
+        {
+          "metadata_index": 22405,
+          "name": "m_All",
+          "offset": 72,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 2
+        },
+        {
+          "metadata_index": 22406,
+          "name": "m_Self",
+          "offset": 73,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 2
+        },
+        {
+          "metadata_index": 22407,
+          "name": "m_Revive",
+          "offset": 74,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 2
+        },
+        {
+          "metadata_index": 22408,
+          "name": "m_InvokersHealth",
+          "offset": 75,
+          "attributes": 4,
+          "static": false,
+          "type_kind": 2
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Declared fields only; inherited fields remain in base layouts. Static offsets refer to static storage, not the object instance."
+  ]
+}

@@ -27,6 +27,45 @@ from recover_loot import entry as decode_loot_entry
 
 
 class RecoveryTests(unittest.TestCase):
+    def test_charged_healing_native_bases_zero_guard_and_resolver(self):
+        import hashlib
+        report = json.loads((ROOT / 'analysis/native/charged-healing-evidence.json').read_text())
+        native = (ROOT / 'analysis/libil2cpp-x86.so').read_bytes()
+        metadata = (ROOT / 'analysis/global-metadata.dat').read_bytes()
+        self.assertEqual(hashlib.sha256(native).hexdigest(), report['native_sha256'])
+        self.assertEqual(hashlib.sha256(metadata).hexdigest(), report['metadata_sha256'])
+        for method in report['methods']:
+            text = (ROOT / 'analysis/native' / method['disassembly']).read_text()
+            self.assertEqual(hashlib.sha256(text.encode()).hexdigest(), method['sha256'])
+        self.assertEqual(layouts([38510, 38505]), json.loads(
+            (ROOT / 'analysis/native/fields-38510-38505.json').read_text()))
+        phoff = struct.unpack_from('<I', native, 28)[0]
+        phsize, phcount = struct.unpack_from('<HH', native, 42)
+        segments = [struct.unpack_from('<8I', native, phoff + i * phsize)
+                    for i in range(phcount)]
+
+        def at(address):
+            for kind, start, virtual, _, length, _, _, _ in segments:
+                if kind == 1 and virtual <= address < virtual + length:
+                    return start + address - virtual
+            self.fail('Native evidence address is outside file-backed segments')
+
+        for address, target in [(0x14bc80a, 0xeba86c), (0x14bcc52, 0x50a1af)]:
+            offset = at(address)
+            self.assertEqual(native[offset], 0xe8)
+            self.assertEqual(address + 5 + struct.unpack_from('<i', native, offset + 1)[0], target)
+        for address, expected in [
+            (0x14bca16, 'f30f10413c'),  # m_Percent load.
+            (0x14bca25, '80794b00'),    # m_InvokersHealth presence flag.
+            (0x14bcb73, 'f30f59413c'),  # Float health * percentage.
+            (0x14bcbcb, 'f30f5e442428'),
+        ]:
+            offset = at(address)
+            self.assertEqual(native[offset:offset + len(expected) // 2].hex(), expected)
+        offset = at(0x14bca23)
+        self.assertEqual(native[offset], 0x7b)  # Zero percentage skips to next target.
+        self.assertEqual(0x14bca25 + struct.unpack_from('<b', native, offset + 1)[0], 0x14bc9ce)
+
     def test_heal_cleanse_evidence_and_cleanse_before_resolution_calls(self):
         import hashlib
         report = json.loads((ROOT / 'analysis/native/heal-cleanse-evidence.json').read_text())

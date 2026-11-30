@@ -1,3 +1,18 @@
+Latest charged-healing continuation (2026-11-29): HealChargeSkill now uses
+fractional source/recipient maximum health, skips resolution for zero percent,
+and selects all before self by parameter presence. Seven regressions bring
+the suite to355 Rust tests (294 core,61 client);50 Python recovery tests,
+Clippy and Windows release pass. Native evidence:
+analysis/native/charged-healing-evidence.json. Integration patch against
+f774f28: helper-work/charged-healing-native. The existing living-target filter,
+charge clock and Undead revival model remain; full native participation,
+revive/trigger/initiative/visual parity is still unfinished. Work stays in
+the isolated branch; Desktop runtime/saves and gold/hat settings are preserved.
+
+Both UI smoke suites pass:1,292 captures across24 launches. Evidence:
+analysis/smoke-client-1796006162360250600 and
+analysis/smoke-hud-1796006162324248700.
+
 Latest HealAndCleanse continuation (2026-11-29): shared bird/pig healing now
 preserves float health bases, applies the native zero-base guard and selected
 bonus, consumes eligible inclusive cleanse rolls, and cleanses before healing

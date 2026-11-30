@@ -1,0 +1,61 @@
+{
+  "native_sha256": "d2f3744be679b3cb3cae4095799225dc0d677ab8e8a30e7d67e0079cf179fe19",
+  "metadata_sha256": "a4dcf49bce8425947cc92980cefcd99cb8eb1ebfa2e865957faa7a00866934cf",
+  "disassembly_hash_format": "UTF-8 text with LF line endings",
+  "methods": [
+    {
+      "metadata_index": 38505,
+      "method": "ABH.GameDatas.Battle.Skills.HealChargeSkill::Init",
+      "address": 21740969,
+      "disassembly": "38505.asm",
+      "sha256": "545a3691dc52e86554e53f093965fb0fba374f732b2770fa5bd203460cf90f0c"
+    },
+    {
+      "metadata_index": 38510,
+      "method": "ABH.GameDatas.Battle.Skills.HealChargeSkill+<DoAction>c__Iterator0::MoveNext",
+      "address": 21742550,
+      "disassembly": "38510.asm",
+      "sha256": "242200505c2d0cd68411fa6b5b9470d8e32b28f48de70e91e7400c012d63c7d9"
+    },
+    {
+      "metadata_index": 38516,
+      "method": "ABH.GameDatas.Battle.Skills.HealChargeSkill+<DoAction>c__Iterator0+<DoAction>c__AnonStorey1::<>m__0",
+      "address": 21746336,
+      "disassembly": "38516.asm",
+      "sha256": "8f7c8da1631606a1918ef03061aac86aab75e2ddfb850d295ca715360832d1b5"
+    },
+    {
+      "metadata_index": 40966,
+      "method": "ABH.Services.Logic.BattleService::HealCurrentTurn",
+      "address": 5284271,
+      "disassembly": "40966.asm",
+      "sha256": "0c5c789f3326bc2117a1ce6587d89a3c1591cb233efe5f2d6008f6e2276ee1ac"
+    }
+  ],
+  "field_layout": "fields-38510-38505.json",
+  "findings": [
+    "Init38505 reads health_in_percent into+0x3c, charge into+0x44; ContainsKey flags all/self/revive/invoker into+0x48/+0x49/+0x4a/+0x4b. Parameter presence, including zero values, determines each flag.",
+    "MoveNext38510 at0x14bc5fc checks m_All before0x14bc713 checks m_Self. all builds a same-faction list; self adds iterator.source(+0xc); otherwise iterator.target(+0x8) is added. The all predicate38516 compares ICombatant faction(slot47) with the source faction; it has no positive-HP test.",
+    "EvaluateCharge at0x14bc80a runs before the healing loop. Runtime retains its existing charge-counter model; this recovery does not establish complete native turn/initiative equivalence.",
+    "0x14bca16..0x14bca23 compares m_Percent with zero. If equal, jnp goes directly to the next target, skipping HealDamage, HealCurrentTurn, cheers and revival work.",
+    "0x14bca25 tests m_InvokersHealth: true reads this.source(+0x30) ModifiedHealth through ICombatant slot25; false reads the current recipient ModifiedHealth. fstp/movss keep the float value.",
+    "0x14bcb73 multiplies float health by m_Percent;0x14bcbcb divides by100. Slot112 HealDamage queues that float at0x14bcbeb, followed by HealCurrentTurn at0x14bcc52. There is no cleanse or random chance in this loop.",
+    "After healing, m_Revive at0x14bcce5 guards a separate participation-reset/initiative/add-combatant path. This change does not implement that path."
+  ],
+  "runtime_change": "Give pig HealChargeSkill its own support branch using effective_max_hp, zero-percentage skip, native all-before-self key-presence selection and existing queued healing/reduction normalization. Remove it from the generic SelfDestructAndHeal branch; unrelated healing, save format and gold/hat settings are unchanged.",
+  "regressions": [
+    "Original Corporal60%/Big Lick55% recipient health fractions",
+    "Chieftain25% fractional invoker basis across different ally maxima",
+    "Normalize raw healing before curse; preserve poison and curse",
+    "Zero percentage retains an existing raw healing queue and RNG",
+    "Recipient basis and explicit integer override fallback",
+    "Existing charge waits; reads updated health on release",
+    "Self selects source; all takes precedence; zero-valued flags are present"
+  ],
+  "limitations": [
+    "Native all filtering compares faction only; the runtime still uses its existing living-enemy participation filter. Knocked-out/dead recipient and initiative parity are not established.",
+    "Full HealChargeSkill revive/participation transitions and native animation/effect/charge choreography remain unfinished. Existing Undead revival model is unchanged.",
+    "Full HealCurrentTurn trigger flags and modifier ordering, float HP/caps and stat buffs, Unity RNG, heal links and complete scene/platform parity remain unfinished.",
+    "SelfDestructAndHeal keeps its previous implementation and needs separate native recovery."
+  ]
+}
