@@ -75,12 +75,12 @@ impl Battle {
         skill: SkillDefinition,
     ) {
         let source_health = match source.side {
-            Side::Birds => self.heroes[source.index].max_hp,
-            Side::Pigs => self.enemies[source.index].max_hp,
+            Side::Birds => self.heroes[source.index].effective_max_hp(),
+            Side::Pigs => self.enemies[source.index].effective_max_hp(),
         };
         // Native m_InvokersHealth initializes to0; presence of invoker sets1.
         // Both take its >=0 source-health branch for the immediate heal.
-        let amount = (source_health as f32 * skill.parameter("health_in_percent", 0.)) / 100.;
+        let amount = (source_health * skill.parameter("health_in_percent", 0.)) / 100.;
         let unit = match target.side {
             Side::Birds => &mut self.heroes[target.index],
             Side::Pigs => &mut self.enemies[target.index],
@@ -128,11 +128,11 @@ impl Battle {
                         Side::Birds => self.heroes.get(effect.source.index),
                         Side::Pigs => self.enemies.get(effect.source.index),
                     }
-                    .map_or(0, |source| source.max_hp)
+                    .map_or(0., |source| source.effective_max_hp())
                 } else {
-                    unit.max_hp
+                    unit.effective_max_hp()
                 };
-                amount += (health as f32 * percent) / 100.;
+                amount += (health * percent) / 100.;
             }
         }
         let unit = match target.side {
@@ -170,6 +170,85 @@ mod tests {
             .iter()
             .find(|s| s.id == "bird_support_white_bard")
             .unwrap()
+    }
+
+    #[test]
+    fn bard_preserves_fractional_source_health_until_heal_normalization() {
+        let mut battle = battle();
+        battle.heroes[2].base_hp_f32 = 30.4;
+        battle.heroes[2].max_hp = 30;
+        battle.act(2, crate::Action::Support(0)).unwrap();
+        // Native ModifiedHealth30.4 *15%=4.56 ->5, rather than30 *15%=4.
+        assert!(battle.heroes.iter().all(|hero| hero.hp == 6));
+    }
+
+    #[test]
+    fn fractional_hot_source_rounds_before_healing_reduction() {
+        let mut battle = battle();
+        battle.heroes[2].base_hp_f32 = 50.4;
+        battle.heroes[2].max_hp = 50;
+        battle.heal_and_hot_target(Source::bird(2), Source::bird(0), skill());
+        assert_eq!(battle.heroes[0].hp, 9); // 7.56 ->8 immediate healing.
+        battle.heal_over_time_turn(Source::bird(0));
+        assert_eq!(battle.heroes[0].hp, 12); // 2.52 ->3, rather than2.5 ->2.
+        battle.heroes[0].effects.apply(
+            "curse",
+            Source::pig(0),
+            3,
+            EffectKind::HealingReduction(50.),
+        );
+        battle.heal_over_time_turn(Source::bird(0));
+        assert_eq!(battle.heroes[0].hp, 14); // Initial3, then50% gives1.5 ->2.
+    }
+
+    #[test]
+    fn target_based_hot_uses_fractional_target_health() {
+        let mut battle = battle();
+        battle.heroes[0].base_hp_f32 = 30.4;
+        battle.heroes[0].max_hp = 30;
+        battle.heroes[1].base_hp_f32 = 50.4;
+        battle.heroes[1].max_hp = 50;
+        let skill = SkillDefinition {
+            parameters: &[
+                ("health_in_percent", 15.),
+                ("hot_chance", 100.),
+                ("hot_in_percent", 5.),
+            ],
+            ..skill()
+        };
+        battle.heal_and_hot_target(Source::bird(0), Source::bird(1), skill);
+        assert_eq!(battle.heroes[1].hp, 6);
+        battle.heal_over_time_turn(Source::bird(1));
+        assert_eq!(battle.heroes[1].hp, 9);
+    }
+
+    #[test]
+    fn explicit_integer_health_override_still_controls_percentage_heals() {
+        let mut battle = battle();
+        battle.heroes[2].base_hp_f32 = 50.4;
+        battle.heroes[2].max_hp = 100;
+        battle.heal_and_hot_target(Source::bird(2), Source::bird(0), skill());
+        assert_eq!(battle.heroes[0].hp, 16);
+        battle.heal_over_time_turn(Source::bird(0));
+        assert_eq!(battle.heroes[0].hp, 21);
+    }
+
+    #[test]
+    fn pig_support_also_preserves_fractional_source_health() {
+        let mut battle = battle();
+        let skill = *SKILLS
+            .iter()
+            .find(|s| s.id == "pig_support_caster_referee")
+            .unwrap();
+        battle.enemies[0].hp = 1;
+        battle.enemies[0].base_hp_f32 = 25.4;
+        battle.enemies[0].max_hp = 25;
+        battle.heal_and_hot_target(Source::pig(0), Source::pig(0), skill);
+        assert_eq!(battle.enemies[0].hp, 4); // 2.54 ->3, rather than2.5 ->2.
+        battle.enemies[0].base_hp_f32 = 50.4;
+        battle.enemies[0].max_hp = 50;
+        battle.heal_over_time_turn(Source::pig(0));
+        assert_eq!(battle.enemies[0].hp, 7);
     }
 
     fn periodic_fixture(battle: &mut Battle, target: Source, hp: i32, heal: f32, poison: i32) {

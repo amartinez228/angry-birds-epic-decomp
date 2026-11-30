@@ -1,3 +1,19 @@
+LATEST CODEX CONTINUATION - 2026-11-29
+Workspace: C:\Users\Adria\Downloads\epic-rust-continuation
+Branch: codex/desktop-healing-precision
+Imported Desktop checkpoint:9d0eec8; original Desktop runtime untouched.
+Verified:341 Rust tests,48 Python recovery tests, Clippy, Windows release,
+both native UI suites (1292 captures/24 launches).
+Fix: fractional effective maximum health now flows through HealAndHotSkill
+immediate/periodic healing and weakest-ally comparisons; six new regressions.
+Native evidence: analysis/native/fractional-healing-evidence.json.
+Separate preview: C:\Users\Adria\Desktop\Epic Rust - Codex Preview
+Integration handoff: helper-work/codex-healing-precision/HANDOFF.txt
+No sound effects, save-format or economy changes. Other native parity gaps
+remain; the imported completion estimate/template claims are not certified.
+
+IMPORTED DESKTOP HANDOFF FOLLOWS:
+
 EPIC RUST HANDOFF - 2026-11-28
 - Workspace: C:\Users\Adria\Desktop\Epic Rust
 - Status: 335 passed (274 epic-core, 61 epic-client), 0 failed; clippy clean; offline release build green.

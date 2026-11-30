@@ -51,6 +51,19 @@ fn battle(skin: &str, seed: u64) -> Battle {
 }
 
 #[test]
+fn weakest_heal_distinguishes_fractional_max_health_when_integer_stats_tie() {
+    let mut battle = battle("skin_paladin", 7);
+    battle.heroes[0].base_hp_f32 = 1000.;
+    battle.heroes[1].base_hp_f32 = 1000.4;
+    battle.heroes[2].base_hp_f32 = 1000.;
+    battle.heroes[2].hp = 700;
+    let skill = SKILLS[HATS[battle.heroes[0].hat].attack];
+    battle.healing_attack_hit(Source::bird(0), skill, 100);
+    assert_eq!(battle.heroes[0].hp, 500);
+    assert_eq!(battle.heroes[1].hp, 530); // 500/1000.4 is strictly below500/1000.
+}
+
+#[test]
 fn leech_shared_bird_callback_heals_each_hit_without_rng_or_party_healing() {
     let mut battle = battle("skin_paladin", 7);
     let skill = *SKILLS

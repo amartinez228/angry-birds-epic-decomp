@@ -1,5 +1,32 @@
 # Continuing Epic Rust Port
 
+
+Latest isolated continuation (2026-11-29): source is now also preserved in
+C:\Users\Adria\Downloads\epic-rust-continuation on branch
+codex/desktop-healing-precision. Commit9d0eec8 checkpoints the Desktop agents'
+source/data/assets;335 Rust tests were independently verified on that snapshot.
+The Desktop copy remains untouched because other agents may still edit it.
+The335-test report below describes that imported baseline, not proof of full
+native equivalence or the imported80-85% planning estimate.
+
+This continuation fixes fractional maximum-health bases in HealAndHotSkill
+immediate/periodic healing and weakest-ally targeting through the existing
+effective_max_hp accessor. Six regressions bring the Rust suite to341 tests.
+Native basis and remaining limits are in
+analysis/native/fractional-healing-evidence.json. Integer HP/caps, other health
+bases, full buffs/trigger/initiative order remain unfinished. English-only,
+no sound effects and existing gold/hat overrides remain in force.
+Verified:341 Rust tests (280 core,61 client),48 recovery tests, Clippy and the
+Windows release build pass. Both native UI suites pass:1,292 captures across
+24 launches. Evidence: analysis/smoke-client-1796005044882701500 and
+analysis/smoke-hud-1796005044320602300 (ignored).
+Do not package over the active Desktop project. A separate preview is at
+C:\Users\Adria\Desktop\Epic Rust - Codex Preview. The integration handoff and
+three-file code/test patch are in helper-work/codex-healing-precision under
+both this worktree and the active Desktop project. The patch is against the
+imported335-test checkpoint; inspect current Desktop changes before applying.
+
+
 - **Verified State**: `335` tests passing (`274 epic-core`, `61 epic-client`), `cargo clippy --workspace --all-targets --offline --locked -- -D warnings` clean, `cargo build -p epic-client --release --offline --locked --target-dir target/verify-release` green.
 - **Unique Skill Templates**: `217 / 217` (`44 / 44` bird class templates complete, `0` remaining).
 - **Recent Work**:

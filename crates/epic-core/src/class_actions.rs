@@ -98,8 +98,8 @@ impl Battle {
             // the current choice. Eligibility tests HP, not participation.
             let mut selected = source.index;
             for (index, ally) in allies.iter().enumerate().filter(|(_, ally)| ally.hp > 0) {
-                if (ally.hp as f32 / ally.max_hp as f32)
-                    < (allies[selected].hp as f32 / allies[selected].max_hp as f32)
+                if (ally.hp as f32 / ally.effective_max_hp())
+                    < (allies[selected].hp as f32 / allies[selected].effective_max_hp())
                 {
                     selected = index;
                 }

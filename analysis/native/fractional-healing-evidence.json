@@ -1,0 +1,56 @@
+{
+  "native_sha256": "d2f3744be679b3cb3cae4095799225dc0d677ab8e8a30e7d67e0079cf179fe19",
+  "metadata_sha256": "a4dcf49bce8425947cc92980cefcd99cb8eb1ebfa2e865957faa7a00866934cf",
+  "disassembly_hash_format": "UTF-8 text with LF line endings",
+  "methods": [
+    {
+      "metadata_index": 36267,
+      "method": "ABH.GameDatas.Battle.Skills.AttackWithHealWeakerAlly+<Init>c__AnonStorey1::<>m__0",
+      "address": 21558383,
+      "file": "36267.asm",
+      "sha256": "adba249897f197bdccb2db1a5dfc9f262fecc1a023823b36414c35979c0c6adc"
+    },
+    {
+      "metadata_index": 38497,
+      "method": "ABH.GameDatas.Battle.Skills.HealAndHotSkill+<DoAction>c__Iterator0::MoveNext",
+      "address": 21736330,
+      "file": "38497.asm",
+      "sha256": "c52e673fb6c770f89bf538ee6c367186ced50c2b665dd249d5919fce6d2c4767"
+    },
+    {
+      "metadata_index": 41136,
+      "method": "ABH.Services.Logic.BattleService::<InitializeBattleEffects>m__53",
+      "address": 5413891,
+      "file": "41136.asm",
+      "sha256": "935f59b98614fa377a5c1abb22020b1926eec7a9a12cd05172197b0257735069"
+    },
+    {
+      "metadata_index": 40966,
+      "method": "ABH.Services.Logic.BattleService::HealCurrentTurn",
+      "address": 5284271,
+      "file": "40966.asm",
+      "sha256": "0c5c789f3326bc2117a1ce6587d89a3c1591cb233efe5f2d6008f6e2276ee1ac"
+    }
+  ],
+  "native_basis": [
+    "AttackWithHealWeakerAlly36267 calls ICombatant.ModifiedHealth(slot25), stores the float, and compares float CurrentHealth/ModifiedHealth ratios at0x148f860..0x148f881. No intermediate maximum-health integer conversion is present.",
+    "HealAndHotSkill.MoveNext38497 reads source.ModifiedHealth(slot25), then queues health_in_percent*health/100 at0x14bae10..0x14bae3c before HealCurrentTurn.",
+    "DoHeal handler41136 selects source or target.ModifiedHealth(slot25) and multiplies the float by percentage/100 at0x529e63..0x529e6f,0x529f58..0x529f64 and the alternate target branch.",
+    "HealCurrentTurn40966 normalizes queued contributions and currently implemented healing reductions at separate boundaries; therefore premature truncation/rounding of the maximum-health basis can change final integer healing."
+  ],
+  "runtime_change": "Use the Desktop baseline effective_max_hp() accessor for HealAndHotSkill immediate/periodic bases and weakest-ally ratio denominators. Keep existing integer HP storage, native normalization, healing reductions, source selection, RNG and turn clock.",
+  "regressions": [
+    "Bard source30.4 *15%=4.56 ->5 rather than30 *15%=4.5 ->4.",
+    "HoT source50.4 *5%=2.52 ->3 rather than50 *5%=2.5 ->2;50% curse then rounds1.5 ->2.",
+    "Absent-invoker periodic branch reads fractional target health.",
+    "Explicit integer max-HP overrides still use the existing accessor fallback.",
+    "Pig support source25.4 *10%=2.54 ->3.",
+    "Weakest ally500/1000.4 is below500/1000 despite equal integer max_hp."
+  ],
+  "limitations": [
+    "HP/caps remain integer and are not full native fractional health storage.",
+    "The baseline effective_max_hp accessor and health-buff/stat-refresh semantics are not fully reconstructed.",
+    "Broader HealAndCleanse/rage/perk health bases, all trigger order, same-type effect ordering, Unity RNG and native initiative remain unfinished.",
+    "The imported Desktop baseline passes335 tests but its claimed217/217 skill fidelity and80-85% completion estimate are not certified by this continuation."
+  ]
+}
