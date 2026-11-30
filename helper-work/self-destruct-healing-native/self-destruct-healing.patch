@@ -1,0 +1,223 @@
+diff --git a/crates/epic-core/src/enemy.rs b/crates/epic-core/src/enemy.rs
+index 117c4a9..3dfef50 100644
+--- a/crates/epic-core/src/enemy.rs
++++ b/crates/epic-core/src/enemy.rs
+@@ -331,6 +331,151 @@ mod tests {
+         );
+     }
+ 
++    fn flash_fixture() -> Battle {
++        let mut battle = battle("pig_minion_rogue_bird1_1hit");
++        battle.enemies[0].hp = 1;
++        for health in [55.4, 35.4] {
++            let mut ally = battle.enemies[0].clone();
++            ally.base_hp_f32 = health;
++            ally.max_hp = health as i32;
++            battle.enemies.push(ally);
++        }
++        battle
++    }
++
++    fn flash_skill() -> SkillDefinition {
++        *SKILLS
++            .iter()
++            .find(|s| s.id == "pig_support_bomb_curing")
++            .unwrap()
++    }
++
++    #[test]
++    fn healing_flash_variants_preserve_each_recipients_fractional_health() {
++        for id in [
++            "pig_support_bomb_curing",
++            "pig_support_bomb_curing_02",
++            "pig_support_bomb_easter_heal",
++        ] {
++            let mut battle = flash_fixture();
++            let skill = *SKILLS.iter().find(|s| s.id == id).unwrap();
++            let rng = battle.rng_state;
++            battle.execute_enemy_skill(0, 0, skill);
++            assert_eq!(battle.enemies[0].hp, 0);
++            assert_eq!(battle.enemies[1].hp, 18, "{id}"); // 55.4*30%=16.62 ->17.
++            assert_eq!(battle.enemies[2].hp, 12, "{id}"); // 35.4*30%=10.62 ->11.
++            assert!(battle.heroes.iter().all(|hero| hero.hp == 10000));
++            assert_eq!(battle.rng_state, rng);
++        }
++    }
++
++    #[test]
++    fn healing_flash_rounds_before_curse_and_keeps_negative_effects() {
++        let mut battle = flash_fixture();
++        battle.enemies[1].effects.apply(
++            "curse",
++            Source::bird(0),
++            3,
++            EffectKind::HealingReduction(25.),
++        );
++        battle.enemies[1]
++            .effects
++            .apply("poison", Source::bird(0), 3, EffectKind::Poison(2));
++        battle.execute_enemy_skill(0, 0, flash_skill());
++        assert_eq!(battle.enemies[1].hp, 14); // 16.62 ->17, then12.75 ->13.
++        assert_eq!(battle.enemies[1].effects.reduce_healing(100.), 75.);
++        assert!(battle.enemies[1].effects.is_poisoned());
++    }
++
++    #[test]
++    fn zero_healing_flash_resolves_existing_queues_before_caster_disappears() {
++        let mut battle = flash_fixture();
++        battle.enemies[0].queue_healing(3.5);
++        battle.enemies[1].queue_healing(7.5);
++        let skill = SkillDefinition {
++            parameters: &[("health_in_percent", 0.), ("all", 0.)],
++            ..flash_skill()
++        };
++        battle.execute_enemy_skill(0, 0, skill);
++        assert_eq!(battle.enemies[0].hp, 0);
++        assert_eq!(battle.enemies[0].summed_heal_per_turn, 0.);
++        assert_eq!(battle.enemies[1].hp, 9);
++        assert_eq!(battle.enemies[1].summed_heal_per_turn, 0.);
++        assert_eq!(battle.enemies[2].hp, 1);
++    }
++
++    #[test]
++    fn healing_flash_does_not_inherit_other_templates_health_bonus_or_cleanse_options() {
++        let mut battle = flash_fixture();
++        battle.enemies[1].effects.apply(
++            "curse",
++            Source::bird(0),
++            3,
++            EffectKind::HealingReduction(25.),
++        );
++        let skill = SkillDefinition {
++            parameters: &[
++                ("health_in_percent", 30.),
++                ("all", 1.),
++                ("invoker", 1.),
++                ("first_target", 1.),
++                ("additional_percent_on_target", 50.),
++                ("cleanse_chance", 100.),
++            ],
++            ..flash_skill()
++        };
++        battle.execute_enemy_skill(0, 1, skill);
++        assert_eq!(battle.enemies[1].hp, 14);
++        assert_eq!(battle.enemies[2].hp, 12);
++        assert_eq!(battle.enemies[1].effects.reduce_healing(100.), 75.);
++    }
++
++    #[test]
++    fn healing_flash_without_all_heals_only_selected_recipient() {
++        let mut battle = flash_fixture();
++        let skill = SkillDefinition {
++            parameters: &[("health_in_percent", 30.)],
++            ..flash_skill()
++        };
++        battle.execute_enemy_skill(0, 1, skill);
++        assert_eq!(battle.enemies[0].hp, 0);
++        assert_eq!(battle.enemies[1].hp, 18);
++        assert_eq!(battle.enemies[2].hp, 1);
++    }
++
++    #[test]
++    fn healing_flash_preserves_integer_health_override_fallback() {
++        let mut battle = flash_fixture();
++        battle.enemies[1].max_hp = 100;
++        battle.execute_enemy_skill(0, 0, flash_skill());
++        assert_eq!(battle.enemies[1].hp, 31);
++        assert_eq!(battle.enemies[2].hp, 12);
++    }
++
++    #[test]
++    fn charged_healing_flash_waits_then_uses_updated_recipient_health() {
++        let mut battle = flash_fixture();
++        let skill = SKILLS
++            .iter()
++            .position(|s| s.id == flash_skill().id)
++            .unwrap();
++        battle.enemies[1].max_hp = 100;
++        battle.enemies[0].ai.charge = Some(Charging {
++            skill,
++            target: 0,
++            turns: 2,
++        });
++        battle.enemy_action(0);
++        assert_eq!(battle.enemies[0].hp, 1);
++        assert_eq!(battle.enemies[1].hp, 1);
++        assert_eq!(battle.enemies[0].ai.charging_turns(), Some(1));
++        battle.enemies[1].max_hp = 55;
++        battle.enemy_action(0);
++        assert_eq!(battle.enemies[0].hp, 0);
++        assert_eq!(battle.enemies[1].hp, 18);
++        assert_eq!(battle.enemies[0].ai.charging_turns(), None);
++    }
++
+     fn charged_heal(id: &str) -> SkillDefinition {
+         *SKILLS.iter().find(|skill| skill.id == id).unwrap()
+     }
+@@ -1113,7 +1258,6 @@ impl Battle {
+         let source = Source::pig(enemy);
+         let power = self.enemies[enemy].attack_value();
+         let source_health = self.enemies[enemy].max_hp;
+-        let selected_health = self.enemies[target].max_hp;
+         let supported = matches!(
+             skill.template,
+             "BlockDamageSkill"
+@@ -1288,6 +1432,26 @@ impl Battle {
+             self.say(format!("{} uses {}.", self.enemies[enemy].name, skill.name));
+             return;
+         }
++        if skill.template == "SelfDestructAndHeal" {
++            let all = skill.has_parameter("all");
++            let percentage = skill.parameter("health_in_percent", 0.);
++            for i in 0..self.enemies.len() {
++                if !self.enemies[i].alive() || (!all && i != target) {
++                    continue;
++                }
++                // Native38765 always reads the recipient's ModifiedHealth,
++                // queues the float percentage and resolves, even at zero.
++                let health = self.enemies[i].effective_max_hp();
++                self.enemies[i].queue_healing((health * percentage) / 100.);
++                self.enemies[i].resolve_healing();
++            }
++            // Preserve the existing disappearance approximation. Native queues
++            // CurrentHealth as self-damage, resolves it, then hides the caster;
++            // full damage/perk/death/visibility ordering remains separate work.
++            self.enemies[enemy].hp = 0;
++            self.say(format!("{} uses {}.", self.enemies[enemy].name, skill.name));
++            return;
++        }
+         for i in 0..self.enemies.len() {
+             if !self.enemies[i].alive() || (i != target && !skill.has_parameter("all")) {
+                 continue;
+@@ -1390,31 +1554,12 @@ impl Battle {
+                 self.heal_and_cleanse_target(source, Source::pig(i), Source::pig(target), skill);
+                 continue;
+             }
+-            if skill.template == "SelfDestructAndHeal" {
+-                let health = if skill.has_parameter("invoker") {
+-                    source_health
+-                } else if skill.has_parameter("first_target") {
+-                    selected_health
+-                } else {
+-                    self.enemies[i].max_hp
+-                };
+-                let extra = if i == target {
+-                    skill.parameter("additional_percent_on_target", 0.)
+-                } else {
+-                    0.
+-                };
+-                self.enemies[i]
+-                    .heal_percent(health, skill.parameter("health_in_percent", 0.) + extra);
+-            }
+             if (!skill.has_parameter("cleanse_target") || i == target)
+                 && self.roll_percent(skill.parameter("cleanse_chance", 0.))
+             {
+                 self.enemies[i].effects.cleanse();
+             }
+         }
+-        if skill.template == "SelfDestructAndHeal" {
+-            self.enemies[enemy].hp = 0;
+-        }
+         self.say(format!("{} uses {}.", self.enemies[enemy].name, skill.name));
+     }
+ }

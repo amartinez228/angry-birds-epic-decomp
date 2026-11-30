@@ -27,6 +27,45 @@ from recover_loot import entry as decode_loot_entry
 
 
 class RecoveryTests(unittest.TestCase):
+    def test_self_destruct_healing_native_arithmetic_and_resolution_order(self):
+        import hashlib
+        report = json.loads((ROOT / 'analysis/native/self-destruct-healing-evidence.json').read_text())
+        native = (ROOT / 'analysis/libil2cpp-x86.so').read_bytes()
+        metadata = (ROOT / 'analysis/global-metadata.dat').read_bytes()
+        self.assertEqual(hashlib.sha256(native).hexdigest(), report['native_sha256'])
+        self.assertEqual(hashlib.sha256(metadata).hexdigest(), report['metadata_sha256'])
+        for method in report['methods']:
+            text = (ROOT / 'analysis/native' / method['disassembly']).read_text()
+            self.assertEqual(hashlib.sha256(text.encode()).hexdigest(), method['sha256'])
+        self.assertEqual(layouts([38760, 38765]), json.loads(
+            (ROOT / 'analysis/native/fields-38760-38765.json').read_text()))
+        definitions = struct.unpack_from('<I', metadata, 48)[0]
+        for index, slot in [(35296, 25), (35302, 31), (35382, 111), (35383, 112)]:
+            self.assertEqual(struct.unpack_from('<H', metadata, definitions + index * 56 + 52)[0], slot)
+        phoff = struct.unpack_from('<I', native, 28)[0]
+        phsize, phcount = struct.unpack_from('<HH', native, 42)
+        segments = [struct.unpack_from('<8I', native, phoff + i * phsize)
+                    for i in range(phcount)]
+
+        def at(address):
+            for kind, start, virtual, _, length, _, _, _ in segments:
+                if kind == 1 and virtual <= address < virtual + length:
+                    return start + address - virtual
+            self.fail('Native evidence address is outside file-backed segments')
+
+        for address, target in [(0x141bf52, 0xeba86c), (0x141c10b, 0x50a1af),
+                                (0x141c452, 0x508d21), (0x141c4e6, 0x137e9a1)]:
+            offset = at(address)
+            self.assertEqual(native[offset], 0xe8)
+            self.assertEqual(address + 5 + struct.unpack_from('<i', native, offset + 1)[0], target)
+        for address, expected in [(0x141c205, 'f30f59413c'), (0x141c20a, 'f30f5e442434')]:
+            offset = at(address)
+            self.assertEqual(native[offset:offset + len(expected) // 2].hex(), expected)
+        # The healing body returns to the resolver before advancing its index.
+        offset = at(0x141c2ba)
+        self.assertEqual(native[offset:offset + 2], b'\x0f\x85')
+        self.assertEqual(0x141c2c0 + struct.unpack_from('<i', native, offset + 2)[0], 0x141c0c2)
+
     def test_charged_healing_native_bases_zero_guard_and_resolver(self):
         import hashlib
         report = json.loads((ROOT / 'analysis/native/charged-healing-evidence.json').read_text())

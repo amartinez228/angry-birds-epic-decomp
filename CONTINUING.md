@@ -1,5 +1,20 @@
 # Continuing Epic Rust Port
 
+Latest self-destruct healing continuation (2026-11-29): Healing Flash and
+Healing Egg preserve recipient fractional maximum health, always resolve
+queued healing including zero percent, and no longer inherit other templates'
+health-base/bonus/cleanse options. Seven regressions bring the suite to362
+Rust tests (301 core,61 client);51 Python recovery tests, Clippy and Windows
+release pass. Native evidence: analysis/native/self-destruct-healing-evidence.json.
+Integration patch against f63281f: helper-work/self-destruct-healing-native.
+Caster hp=0 disappearance is still an approximation of native queued self-
+damage, death/perk resolution and GameObject hiding. Existing living-target
+filter and charge clock remain. Desktop runtime/saves are preserved.
+
+Both UI smoke suites pass:1,292 captures across24 launches. Evidence:
+analysis/smoke-client-1796006664331412700 and
+analysis/smoke-hud-1796006664296294900.
+
 Latest charged-healing continuation (2026-11-29): HealChargeSkill now uses
 fractional source/recipient maximum health, skips resolution for zero percent,
 and selects all before self by parameter presence. Seven regressions bring
