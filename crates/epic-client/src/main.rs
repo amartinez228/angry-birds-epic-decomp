@@ -14,6 +14,7 @@ mod projectiles;
 mod reward_motion;
 mod rewards;
 mod scenery;
+mod sfx;
 mod ui_motion;
 mod ui_skin;
 mod victory_stars;
@@ -70,6 +71,7 @@ enum Mode {
 struct Ui {
     pointer: Vec2,
     pressed: bool,
+    button_audio: bool,
 }
 impl Ui {
     fn button(&mut self, rect: Rect, label: &str, enabled: bool) -> bool {
@@ -84,7 +86,9 @@ impl Ui {
             size,
             INK,
         );
-        self.hit(rect, enabled)
+        let clicked = self.hit(rect, enabled);
+        self.button_audio |= clicked;
+        clicked
     }
     fn hit(&mut self, rect: Rect, enabled: bool) -> bool {
         if enabled && self.pressed && rect.contains(self.pointer) {
@@ -494,6 +498,13 @@ fn config() -> Conf {
 #[macroquad::main(config)]
 async fn main() {
     #[cfg(not(target_arch = "wasm32"))]
+    if std::env::args().any(|arg| arg == "--check-sfx") {
+        if !sfx::check_backend() {
+            std::process::exit(1);
+        }
+        return;
+    }
+    #[cfg(not(target_arch = "wasm32"))]
     if std::env::args().any(|arg| arg == "--check-audio") {
         if !music::check_backend() {
             std::process::exit(1);
@@ -565,6 +576,12 @@ async fn main() {
     #[cfg(target_arch = "wasm32")]
     let silent_capture = false;
     let mut music = music::MusicPlayer::new(silent_capture, music_muted, get_time().to_bits());
+    let sfx_muted = quad_storage::STORAGE
+        .lock()
+        .ok()
+        .and_then(|storage| storage.get("epic-rust-sfx-muted"))
+        .is_some_and(|value| value == "1");
+    let mut sound_effects = sfx::SfxPlayer::new(silent_capture, sfx_muted);
     let mut shop_bird = 0usize;
     let mut shop_page = 0usize;
     let mut camp_slot = 0usize;
@@ -1380,6 +1397,7 @@ async fn main() {
                 (vec2(mx, my) - origin) / scale
             },
             pressed: !automated_capture && is_mouse_button_pressed(MouseButton::Left),
+            button_audio: false,
         };
         #[cfg(not(target_arch = "wasm32"))]
         if hud_capture {
@@ -3410,6 +3428,30 @@ async fn main() {
                 );
             }
         }
+        if !automated_capture && is_key_pressed(KeyCode::S) {
+            sound_effects.toggle();
+            notice = if sound_effects.muted() {
+                "Sound effects: off"
+            } else if cfg!(target_os = "windows") {
+                "Sound effects: on"
+            } else {
+                "Sound effects: unavailable in this build"
+            }
+            .into();
+            if let Ok(mut storage) = quad_storage::STORAGE.lock() {
+                storage.set(
+                    "epic-rust-sfx-muted",
+                    if sound_effects.muted() { "1" } else { "0" },
+                );
+            }
+        }
+        if ui.button_audio {
+            sound_effects.press();
+        }
+        if !automated_capture && is_mouse_button_released(MouseButton::Left) {
+            sound_effects.release();
+        }
+        sound_effects.update();
         if !notice.is_empty() {
             draw_rectangle(0., H - 27., W, 27., CREAM);
             text(&notice, 15., H - 8., 16., INK);

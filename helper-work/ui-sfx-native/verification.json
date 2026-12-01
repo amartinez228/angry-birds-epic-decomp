@@ -1,0 +1,33 @@
+{
+  "rust_tests": {
+    "core": 310,
+    "client": 66,
+    "total": 376
+  },
+  "python_recovery_tests": 55,
+  "clippy": "pass",
+  "windows_release": "pass",
+  "executable_sha256": "ea516287bed0206053b00f553ddef8b5787a05ad91d518815674f3eb0f1cbd95",
+  "ui_smoke": {
+    "status": "pass",
+    "captures": 1292,
+    "launches": 24,
+    "evidence": [
+      "analysis/smoke-client-1796163002376951900",
+      "analysis/smoke-hud-1796163011821242700"
+    ]
+  },
+  "native_sfx": {
+    "status": "pass: simultaneous acceptance/completion/cleanup, no save written",
+    "evidence": "analysis/smoke-sfx-1796163184786778400"
+  },
+  "generator": "deterministic output; original compressed/PCM hashes and native gains verified",
+  "patch": "forward base-index and reverse current-tree checks passed",
+  "required_platforms": [
+    "Windows",
+    "macOS",
+    "iOS"
+  ],
+  "apple_sfx_validation": "not implemented or verified",
+  "limitations": "Initial button mapping; full original sound routing/mixer and Apple SFX backends remain unfinished. Physical audibility is not verified by API acceptance."
+}

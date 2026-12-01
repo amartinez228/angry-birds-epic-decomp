@@ -27,6 +27,50 @@ from recover_loot import entry as decode_loot_entry
 
 
 class RecoveryTests(unittest.TestCase):
+    def test_original_ui_audio_components_gate_press_release_and_click(self):
+        _, native, _, _, offset = self._native_evidence('ui-sfx-evidence.json')
+        for address, target in [(0x10551d5, 0x7617e2), (0x105529b, 0x7617e2),
+                                (0xe98c17, 0x7617e2), (0xe98cd5, 0x7617e2)]:
+            at = offset(address)
+            self.assertEqual(native[at], 0xe8)
+            self.assertEqual(address + 5 + struct.unpack_from('<i', native, at + 1)[0], target)
+        for address, expected in [(0x1055166, b'\x83\xf8\x03'), (0x105516d, b'\x83\xf8\x04')]:
+            at = offset(address)
+            self.assertEqual(native[at:at + len(expected)], expected)
+
+    def test_button_sound_runtime_preserves_original_bindings_gain_and_pcm(self):
+        import hashlib
+        import wave
+        source = ROOT / 'content/audio.json'
+        catalog = json.loads(source.read_text(encoding='utf-8'))
+        runtime = json.loads((ROOT / 'content/sfx-runtime.json').read_text(encoding='utf-8'))
+        self.assertEqual(hashlib.sha256(source.read_text(encoding='utf-8').encode('utf-8')).hexdigest(), runtime['source_sha256'])
+        original = sound_manager(Scene(Extractor()).file('level1')[0][111][1])
+        by_hash = {clip['sha256']: clip for clip in catalog['clips']}
+        decoder = AudioDecoder()
+        self.assertEqual([s['id'] for s in runtime['sounds']],
+                         ['UI_Gen_Button_Pressed', 'UI_Gen_Button_Released'])
+        for sound in runtime['sounds']:
+            native = next(s for s in original['sounds'] if s['id'] == sound['id'])
+            recovered = next(s for s in catalog['sounds'] if s['id'] == sound['id'])
+            self.assertEqual((sound['gain'], sound['channel']), (native['volume'], native['channel']))
+            self.assertEqual(native['asset_names'], recovered['asset_names'])
+            self.assertTrue(native['one_shot'] and not native['looping'] and not native['muted'])
+            self.assertEqual(recovered['clips'], [sound['clip_sha256']])
+            clip = by_hash[sound['clip_sha256']]
+            compressed = (ROOT / clip['ogg']).read_bytes()
+            self.assertEqual(hashlib.sha256(compressed).hexdigest(), sound['ogg_sha256'])
+            frames, channels, rate, pcm = decoder.decode(compressed)
+            self.assertEqual((frames, channels, rate),
+                             (sound['frames'], sound['channels'], sound['sample_rate']))
+            self.assertEqual(hashlib.sha256(pcm).hexdigest(), clip['pcm_sha256'])
+            path = ROOT / sound['wave']
+            self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), sound['wave_sha256'])
+            with wave.open(str(path), 'rb') as audio:
+                self.assertEqual((audio.getnframes(), audio.getnchannels(), audio.getframerate(), audio.getsampwidth()),
+                                 (frames, channels, rate, 2))
+                self.assertEqual(audio.readframes(frames), pcm)
+
     def _native_evidence(self, filename):
         import hashlib
         report = json.loads((ROOT / 'analysis/native' / filename).read_text())

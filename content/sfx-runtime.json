@@ -1,0 +1,39 @@
+{
+  "source_sha256": "f4463a489bd402c37072f7f219977ceb0510871a64d12c611e91c3f0d0548aa9",
+  "source_hash_format": "UTF-8 text with LF line endings",
+  "sounds": [
+    {
+      "id": "UI_Gen_Button_Pressed",
+      "gain": 0.6700000166893005,
+      "channel": 1,
+      "clip_sha256": "1e8037d7dbdc2399cb6b9621cd5dbfbd481b54de925db6cfecfe87c4223f780b",
+      "ogg": "assets/audio/1e8037d7dbdc2399cb6b9621.ogg",
+      "ogg_sha256": "f00a2fe33831cc459fb11b3b793cd8e62a13259736129e0348c453296f08790e",
+      "pcm_sha256": "a14cee8f8db7b76fd54d49958fb78bcefb98763b5fc0a3f8f8a81f5d920d149f",
+      "frames": 20588,
+      "channels": 1,
+      "sample_rate": 44100,
+      "wave": "assets/audio/1e8037d7dbdc2399cb6b9621-sfx.wav",
+      "wave_sha256": "f1ce494a406fd38c238b6c01ad1b46a5601907611c8cb2fa0fd1cf3965e1d0c6"
+    },
+    {
+      "id": "UI_Gen_Button_Released",
+      "gain": 0.5,
+      "channel": 1,
+      "clip_sha256": "94ab8b19442d1facf5c8e9c8c2cde3a185e29425decb31bd2609ad570b586268",
+      "ogg": "assets/audio/94ab8b19442d1facf5c8e9c8.ogg",
+      "ogg_sha256": "4356c61b6f0ad79c87e9dbbc0d0a6aafc6214844410838e7de85ba2be1fefafe",
+      "pcm_sha256": "fdb358d4334c145b0aaab2147c3467c352e13af56909507b149a4c54dec73cf8",
+      "frames": 15830,
+      "channels": 1,
+      "sample_rate": 44100,
+      "wave": "assets/audio/94ab8b19442d1facf5c8e9c8-sfx.wav",
+      "wave_sha256": "3764e05f679411dfac72261f9d28ef7b161740e878a37c863396d1c669754747"
+    }
+  ],
+  "limitations": [
+    "Initial generic button routing; exact authored per-control cues remain pending.",
+    "Combat/animation/character/ambient cues, native buses, pitch and priority remain pending.",
+    "Initial Windows backend; macOS/iOS sound-effect playback remains pending."
+  ]
+}

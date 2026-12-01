@@ -1,3 +1,12 @@
+UPDATE 2026-12-01: the current recovered content/audio.json contains
+Character_Red_Attack_1 with three bound original variants:
+character_red_attack_01, character_red_attack_02, character_red_attack_03.
+The historical zero-match/missing-reference conclusion below is obsolete.
+Sound effects are now authorized. Required releases: Windows, macOS and iOS.
+See helper-work/ui-sfx-native for the first UI playback milestone.
+
+HISTORICAL HELPER REPORT FOLLOWS:
+
 PROJECT: Epic Rust Audio Cue Recovery
 STATUS: Discovery and Extraction Complete
 

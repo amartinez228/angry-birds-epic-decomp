@@ -5,6 +5,16 @@ of Angry Birds Epic. A Windows release executable has been built successfully.
 The current source also builds and runs on macOS arm64. See the macOS commands
 below. Recovered original music now plays on Windows and macOS.
 
+The required release platforms are **Windows, macOS and iOS**. Linux, Android
+and browser releases are out of scope. Sound effects are now included in the
+work plan, superseding earlier exclusions in historical handoffs.
+
+The Windows preview now plays original button press/release sounds alongside
+music. Press **S** to toggle sound effects independently, or **M** for music;
+both preferences are saved. Automated capture runs remain silent. Combat and
+ambient cue routing, authored per-control sound choices, and macOS/iOS sound
+effect backends still need work.
+
 The user's final visual reference is [DarkTerraYT/EpicWeb](https://github.com/DarkTerraYT/EpicWeb),
 a WebGL build identifying its game version as 3.0.1. The first visual pass
 recovers 17 original NGUI sprites from its pinned data package: glossy normal
@@ -268,8 +278,10 @@ and uses the existing saved mute preference. Native checks accepted all nine
 buffers and verified positive decoded durations, playing state, original loop
 flags, repeated requests, mute/unmute, track changes, silent capture and cleanup.
 This verifies the native API path rather than speaker audibility or original
-FMOD mixer equivalence. Linux/mobile/browser audio, original channel gains, secondary music,
-crossfades, sound effects and exact screen/cue timing remain unfinished.
+FMOD mixer equivalence. iOS audio, macOS/iOS sound-effect backends, original
+channel gains, secondary music, crossfades and exact screen/combat cue timing
+remain unfinished. Windows button effects use separate native voices and the
+recovered per-sound gains; see `content/sfx-runtime.json` and `tools/smoke_sfx.py`.
 
 `tools/recover_audio.py` recovers all 622 bundled AudioClips and 460 serialized
 sound definitions (459 unique IDs), with five audio providers and exact resource
@@ -755,10 +767,10 @@ cargo run -p epic-client --release --locked
 ```
 
 After the dependencies have been fetched, add `--offline` to avoid network use.
-Native desktop is the initial build target. Android, iOS, and browser packaging
-are not yet configured or tested. Browser storage also needs the quad-storage
-JavaScript helpers. Cross-platform library support alone does not establish
-that this project works on those devices.
+The required targets are Windows, macOS and iOS. iOS packaging/device testing
+and distributable macOS packaging remain unfinished. Linux, Android and browser
+releases are out of scope. Library support alone does not establish a verified
+release for a device.
 
 ## Local evidence
 

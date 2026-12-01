@@ -1,3 +1,20 @@
+Latest UI sound-effect milestone (2026-12-01): Windows now plays original
+button press/release clips with recovered gains on independent native voices.
+S toggles effects separately from M/music; both preferences persist. Captures
+remain silent. Five new client regressions and two recovery checks bring the
+suite to376 Rust tests (310 core,66 client) and55 recovery tests. Clippy,
+Windows release, native audio acceptance/completion/cleanup and both UI suites
+pass (1292 captures/24 launches). Evidence: analysis/native/ui-sfx-evidence.json;
+content/sfx-runtime.json; helper-work/ui-sfx-native againstcb514c0.
+Exact authored control/combat/animation/ambient routing and macOS/iOS SFX
+backends remain unfinished. Active Desktop runtime/saves are preserved.
+
+Scope update (2026-12-01): required release platforms are Windows, macOS and
+iOS only. Linux, Android and browser releases are out of scope. Sound effects
+are now authorized and part of the remaining work. Earlier exclusions in
+historical notes are superseded by this instruction. English-only, easier
+gold and every bundled hat purchasable for gold remain in force.
+
 Latest native revival correction (2026-11-29): Reborn and Save Me! use a
 one-use wearer revival on lethal damage. Removed the incorrect ally-healing
 death-scan behavior. Native float HP basis, raw heal queue, minus-one/residual

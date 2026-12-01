@@ -1,5 +1,5 @@
 {
-  "objective": "Complete standalone Rust recreation of supplied Angry Birds Epic with easier earned gold and every bundled hat purchasable for gold",
+  "objective": "Complete standalone Rust recreation of supplied Angry Birds Epic for Windows/macOS/iOS, including sound effects, easier earned gold and every bundled hat purchasable for gold",
   "status": "in_progress",
   "completion_estimate": {
     "full_recreation_percent_range": [
@@ -7,12 +7,12 @@
       80
     ],
     "confidence": "low",
-    "basis": "Planning estimate of roughly75%, as explained to the user. Most major systems have implementations; exact combat/trigger/revival/initiative behavior, animation/scene fidelity, platform packages and original full-playthrough comparison remain unfinished. Imported80-85% estimate counted implemented systems too optimistically.362 Rust tests verify bounded behavior, not total native accuracy or measured full-game coverage."
+    "basis": "Planning estimate of roughly75%, with low confidence. Most major systems have implementations; exact combat/trigger/revival/initiative behavior, animation/scene fidelity, Windows/macOS/iOS audio/packages and original full-playthrough comparison remain unfinished. Implemented-system counts and automated tests do not measure total native fidelity."
   },
   "source_build": "com.rovio.gold 3.0.27463.4821",
   "verified_platforms": [
-    "Windows x86_64 release executable",
-    "macOS arm64 release executable and native UI/save checks (including native music backend checks)"
+    "Windows x86_64: current release, native SFX and UI/save checks passed",
+    "macOS arm64: earlier baseline music/UI/save checks reported; current SFX milestone not built or tested on macOS"
   ],
   "user_overrides": {
     "starting_gold": 500,
@@ -77,7 +77,8 @@
     "heal_and_cleanse_native": "Shared bird/pig HealAndCleanseSkill handler: float ModifiedHealth bases (invoker before first_target before recipient), native zero-base skip including bonus, selected bonus, eligible inclusive RNG draw at0/100, queue then cleanse then resolve. Seven new regressions;348 Rust and49 recovery tests, Clippy and Windows release pass in isolated branch. Evidence analysis/native/heal-cleanse-evidence.json; integration helper-work/heal-cleanse-native against313ca79. Full native buffs/trigger/initiative, float HP, banner/charge/presentation/heal-link and Unity RNG parity remain unfinished. Desktop runtime/saves and gold/hat behavior preserved.",
     "charged_healing_native": "HealChargeSkill now has dedicated pig support handling: fractional invoker/recipient health, zero-percentage queue/resolution guard, all-before-self key-presence targeting, existing queued normalization/reductions and charging clock. Seven regressions added, including original Corporal/Chieftain values, curses, queue preservation, charge release and integer overrides.355 Rust/50 recovery tests, Clippy and Windows release pass in isolated branch. Evidence analysis/native/charged-healing-evidence.json; patch helper-work/charged-healing-native againstf774f28. Existing living-target filter and Undead revival model remain; full native revive/participation, HealCurrentTurn trigger flags, float HP/caps/buffs, initiative and visuals remain unfinished. Desktop runtime/saves, gold/hat settings and unrelated healing preserved.",
     "self_destruct_healing_native": "Dedicated SelfDestructAndHeal path preserves per-recipient float maximum health, always queues/resolves healing including0%, honors all-key/selected fallback and ignores unrelated health-base/bonus/cleanse options. Seven regressions cover all three original30% variants, curses, queued contributions, targeting, integer overrides and charge release.362 Rust/51 recovery tests, Clippy and Windows release pass in isolated branch. Evidence analysis/native/self-destruct-healing-evidence.json; patch helper-work/self-destruct-healing-native againstf63281f. Current caster hp=0 remains an approximation: native queues CurrentHealth as self-damage, resolves damage/perks/death and hides its GameObject. Existing living-recipient/charge models and incomplete native heal/initiative/float-HP/visual parity remain. Desktop runtime/saves and gold/hat settings preserved.",
-    "revive_on_death_native": "Corrected HealOnDeath/Reborn/Save Me! from ally-healing post-death behavior to a consumed wearer revival on lethal damage. Uses native float ModifiedHealth*percent/100 -1, combined raw heal queue with standard effects bypass, HP1/residual damage and no one-value RNG. Nine regressions include original set skills, once-only/nonlethal behavior, float/integer bases, queue/curse bypass, guards, poison, edge cases and last-bird real attack.371 Rust/53 recovery tests, Clippy and Windows release pass. Evidence revive-on-death-evidence.json; patch helper-work/revive-on-death-native against8a1cbec. Native delayed status cleanup, ReviveTriggeredDoNotExplode, summed damage/full death and ally-death callbacks, stacked/two-value resurrection, callback hit amounts and Healing Flash caster self-damage remain unfinished. Desktop runtime/saves, gold/hat behavior preserved."
+    "revive_on_death_native": "Corrected HealOnDeath/Reborn/Save Me! from ally-healing post-death behavior to a consumed wearer revival on lethal damage. Uses native float ModifiedHealth*percent/100 -1, combined raw heal queue with standard effects bypass, HP1/residual damage and no one-value RNG. Nine regressions include original set skills, once-only/nonlethal behavior, float/integer bases, queue/curse bypass, guards, poison, edge cases and last-bird real attack.371 Rust/53 recovery tests, Clippy and Windows release pass. Evidence revive-on-death-evidence.json; patch helper-work/revive-on-death-native against8a1cbec. Native delayed status cleanup, ReviveTriggeredDoNotExplode, summed damage/full death and ally-death callbacks, stacked/two-value resurrection, callback hit amounts and Healing Flash caster self-damage remain unfinished. Desktop runtime/saves, gold/hat behavior preserved.",
+    "ui_sound_effects": "Initial Windows button press/release cues use verified original PCM and recovered0.67/0.5 gains. Independent WinMM voices coexist with music; event-owned buffers, capped polyphony and cleanup checks. SFX mute keyS and separate saved preference; captures remain silent.376 Rust/55 recovery tests, Clippy, release, native sound and UI checks pass. Evidence ui-sfx-evidence.json, sfx-runtime.json and helper-work/ui-sfx-native. Exact authored per-control/combat/ambient routing, native mixer behavior and macOS/iOS sound-effect backends remain unfinished. Required platforms Windows/macOS/iOS; Linux/Android/browser releases out of scope."
   },
   "unfinished": [
     "Original branch requirements, unlock tutorials, cutscenes, character recruitment and world map/camp/remaining battle HUD layout parity",
@@ -86,8 +87,8 @@
     "Original reward-wheel presentation/bonus modifiers/rerolls, additional story and non-wheel loot delivery, chest-opening/resource subtype caps and crafting",
     "Weighted replay encounters, power-level/difficulty modifiers, special victory rules and environments",
     "Chronicle Caves, dungeon schedules, event mini-campaigns, arena and social feature replacements",
-    "Original action animation sequencing, clip blending/mixing and automatic expression layering, exact interpolation/extrapolation, user/collider callbacks, equipment-driven character variants, injected cage material, animated/dynamic scenery, native scenery shaders/camera adjustments, effects, audio (SFX excluded) and remaining UI",
-    "Browser, Android, iOS, Linux packaging and verification; distributable macOS packaging and Linux/mobile/browser audio",
+    "Original action animation sequencing, clip blending/mixing and automatic expression layering, exact interpolation/extrapolation, user/collider callbacks, equipment-driven character variants, injected cage material, animated/dynamic scenery, native scenery shaders/camera adjustments, effects, music and sound effects and remaining UI",
+    "Windows/macOS/iOS distributable packaging, platform verification and native audio backends",
     "Full manual playthrough and behavior comparison with the original game",
     "Exact native health fill/trail coroutine order, overlapping-hit handling, following/visibility/spacers/initiative text, boss prefab and badge selection; world-event segmented health models."
   ],
@@ -98,11 +99,23 @@
     "Event Mini-Campaigns & Arena/PvP live spawning/UI complete (229 EVENT_BATTLES, 181 EVENT_PIGS, Battle::new_event_battle, Battle::new_arena_pvp with BannerItemBalancingData flag/tip/emblem passives, Screen::Arena, Screen::Events, multi-target ranged projectile flights in presentation.rs, and Event Battleground_* scenery routing in main.rs are now integrated).",
     "Extend captured-gear projectile playback with skill overrides, repeated launches, missing/animated visuals and actor weapon-art swaps; restore native focus movement/camera and SmoothMoves blending.",
     "Recover dynamic/animated scenery and native shaders/camera adjustments.",
-    "Restore original sound-effect cue routing (currently excluded per user constraint), channel gains, music fades and Linux/mobile/browser packaging.",
+    "Restore original sound-effect cue routing, independent music/effect mixing and gains; complete Windows/macOS/iOS audio, packaging and verification. Linux, Android and browser releases are out of scope.",
     "Crafting & Enchanting complete (CraftingRecipeBalancingData 148, ResourceCostPerLevelBalancingData 528, CraftingItemBalancingData 33, EnchantingBalancingData 121 rows -> crafting::enchanting_cost / Profile::enchant_gear_balanced, DailyLoginGifts 31 days -> Profile::claim_daily_login + Camp Daily Gift button, and Equipment UI balanced gold+shard enchanting now integrated).",
     "Restore exact native callback ordering across simultaneous triggers (Fighter::base_hp_f32 and base_attack_f32 now preserve fractional base stats through attack_float_value and hp_ratio before final damage normalization in lib.rs).",
     "Recover SelfDestructAndHeal caster self-damage/perk/death/visibility scheduling: native38765 queues CurrentHealth(slot31) through ReceiveDamage(slot111), calls DealDamageFromCurrentTurn40965@0x508d21, then SetActive(false). Replace current hp=0 only after damage modifiers, flags, death/Undead and presentation implications are verified. Healing arithmetic is now recovered separately; see self-destruct-healing-evidence.json.",
-    "Complete native ReviveOnDeath cleanup and death/callback integration: handler41090 schedules0.05s curse/blessing cleanup, sets ReviveTriggeredDoNotExplode and summed damage, resolves raw healing with ignore flags, removes the effect and returns residual damage. Core wearer revival is recovered; remaining status lifetime, callback amounts, other chance-based/stacked resurrection and full OnAllHealthLost/OnAllyDeath order need verification. See revive-on-death-evidence.json and self-damage-pipeline-evidence.json."
+    "Complete native ReviveOnDeath cleanup and death/callback integration: handler41090 schedules0.05s curse/blessing cleanup, sets ReviveTriggeredDoNotExplode and summed damage, resolves raw healing with ignore flags, removes the effect and returns residual damage. Core wearer revival is recovered; remaining status lifetime, callback amounts, other chance-based/stacked resurrection and full OnAllHealthLost/OnAllyDeath order need verification. See revive-on-death-evidence.json and self-damage-pipeline-evidence.json.",
+    "Continue newly authorized SFX: bind authored controls and animation/character/combat/ambient cues to original460-definition/622-clip catalog; recover7 missing bindings, original channel gain/pitch/priority behavior. Extend independent playback to macOS/iOS and test on Apple SDKs/devices. Initial Windows generic buttons and original gains are verified; see ui-sfx-evidence.json. Character_Red_Attack_1 is present with3 variants; old missing-reference helper claim is obsolete."
   ],
-  "completion_rule": "Do not mark complete while listed original systems or required build verification remain unfinished"
+  "completion_rule": "Do not mark complete while listed original systems or required build verification remain unfinished",
+  "required_platforms": [
+    "Windows",
+    "macOS",
+    "iOS"
+  ],
+  "out_of_scope_platforms": [
+    "Linux",
+    "Android",
+    "Browser"
+  ],
+  "sound_effects_scope": "Enabled by user on2026-12-01; recover original cue routing, mixing, gains and playback. Earlier SFX exclusions are superseded."
 }
