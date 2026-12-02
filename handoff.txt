@@ -1,3 +1,20 @@
+Mode-specific pause captions checkpoint (2026-12-02)
+The pause dialog now shares the battle header's mode-aware title resolver:
+cave floor/encounter, selected dungeon weekday, event battle ID and Arena PvP.
+Previously those modes displayed the first campaign stage while paused.
+Five regression tests cover all167 campaign stages,520 cave variants,7 dungeon
+days,229 events and Arena. They exercise titles on real mode constructors;
+no source asset aliases or original scene mapping are inferred by this fix.
+424 Rust tests (322 core/102 client), Clippy and Windows release pass.
+The existing148-capture campaign pause/HUD smoke suite passes with its save and
+music preference preserved across two launches. Evidence:
+analysis/smoke-hud-1796253741388389300. Extra-mode captions have automated
+constructor coverage; manual extra-mode visual comparison remains outstanding.
+Remaining mode presentation includes cave background resource/scene mapping
+and dungeon/music routing. Combat precision, progression, scene/animation/audio
+fidelity and macOS/iOS release verification remain unfinished.
+End-to-end estimate remains about75% (70-80%, low confidence).
+
 Mode-preserving retry checkpoint (2026-12-02)
 The pause Retry action now reconstructs the selected campaign/extra-mode
 encounter through Battle::retry. Cave floor/battle, dungeon day, event hotspot,

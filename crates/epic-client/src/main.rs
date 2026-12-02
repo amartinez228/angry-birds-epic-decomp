@@ -4,6 +4,7 @@ use epic_core::{
 use macroquad::prelude::*;
 mod animation;
 mod audio_timeline;
+mod battle_context;
 mod battle_exit;
 mod battle_hud;
 mod characters;
@@ -2942,24 +2943,7 @@ async fn main() {
                     });
                     battle_backdrop(125., 12., 275., 77.);
                     battle_backdrop(306., 94., 560., 34.);
-                    let battle_title: String = if let Some((floor, node)) = fight.cave {
-                        format!("Cave {}-{}", floor + 1, node + 1)
-                    } else if let Some(day) = fight.dungeon {
-                        format!(
-                            "{} Dungeon",
-                            epic_core::schedules::dungeon_for_weekday(day)
-                                .weekday
-                                .to_uppercase()
-                        )
-                    } else if fight.arena {
-                        "Arena PvP".into()
-                    } else if let Some(hid) = fight.event_hotspot {
-                        epic_core::arena_events::event_battle(hid)
-                            .map_or("Event Battle", |eb| eb.battle_id)
-                            .into()
-                    } else {
-                        STAGE_NAMES[fight.stage].into()
-                    };
+                    let battle_title = battle_context::title(fight);
                     let title_size =
                         (245. / measure_ui(&battle_title, 27).width * 27.).min(27.);
                     text(&battle_title, 140., 50., title_size, INK);
@@ -3454,9 +3438,9 @@ async fn main() {
         if screen == Screen::Battle && paused.blocks() {
             let caption = battle
                 .as_ref()
-                .map(|b| STAGE_NAMES[b.stage])
-                .unwrap_or("Battle");
-            toggle_music = paused.draw(&mut ui, vec2(W, H), ui_now, music.muted(), caption);
+                .map(battle_context::title)
+                .unwrap_or_else(|| "Battle".into());
+            toggle_music = paused.draw(&mut ui, vec2(W, H), ui_now, music.muted(), &caption);
             if paused.take_leave_cue() {
                 sound_effects.cue("ui_gen_popup_leave_01");
             }
