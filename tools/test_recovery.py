@@ -38,7 +38,7 @@ class RecoveryTests(unittest.TestCase):
             at = offset(address)
             self.assertEqual(native[at:at + len(expected)], expected)
 
-    def test_button_sound_runtime_preserves_original_bindings_gain_and_pcm(self):
+    def test_sound_runtime_preserves_original_bindings_gain_variants_and_pcm(self):
         import hashlib
         import wave
         source = ROOT / 'content/audio.json'
@@ -48,28 +48,47 @@ class RecoveryTests(unittest.TestCase):
         original = sound_manager(Scene(Extractor()).file('level1')[0][111][1])
         by_hash = {clip['sha256']: clip for clip in catalog['clips']}
         decoder = AudioDecoder()
-        self.assertEqual([s['id'] for s in runtime['sounds']],
-                         ['UI_Gen_Button_Pressed', 'UI_Gen_Button_Released'])
+        self.assertEqual(len(runtime['sounds']), 155)
+        seen = set()
         for sound in runtime['sounds']:
             native = next(s for s in original['sounds'] if s['id'] == sound['id'])
             recovered = next(s for s in catalog['sounds'] if s['id'] == sound['id'])
             self.assertEqual((sound['gain'], sound['channel']), (native['volume'], native['channel']))
             self.assertEqual(native['asset_names'], recovered['asset_names'])
             self.assertTrue(native['one_shot'] and not native['looping'] and not native['muted'])
-            self.assertEqual(recovered['clips'], [sound['clip_sha256']])
-            clip = by_hash[sound['clip_sha256']]
-            compressed = (ROOT / clip['ogg']).read_bytes()
-            self.assertEqual(hashlib.sha256(compressed).hexdigest(), sound['ogg_sha256'])
-            frames, channels, rate, pcm = decoder.decode(compressed)
-            self.assertEqual((frames, channels, rate),
-                             (sound['frames'], sound['channels'], sound['sample_rate']))
-            self.assertEqual(hashlib.sha256(pcm).hexdigest(), clip['pcm_sha256'])
-            path = ROOT / sound['wave']
-            self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), sound['wave_sha256'])
-            with wave.open(str(path), 'rb') as audio:
-                self.assertEqual((audio.getnframes(), audio.getnchannels(), audio.getframerate(), audio.getsampwidth()),
-                                 (frames, channels, rate, 2))
-                self.assertEqual(audio.readframes(frames), pcm)
+            self.assertEqual(recovered['clips'], [v['clip_sha256'] for v in sound['variants']])
+            for variant in sound['variants']:
+                if variant['clip_sha256'] in seen:
+                    continue
+                seen.add(variant['clip_sha256'])
+                clip = by_hash[variant['clip_sha256']]
+                compressed = (ROOT / clip['ogg']).read_bytes()
+                self.assertEqual(hashlib.sha256(compressed).hexdigest(), variant['ogg_sha256'])
+                frames, channels, rate, pcm = decoder.decode(compressed)
+                self.assertEqual((frames, channels, rate),
+                                 (variant['frames'], variant['channels'], variant['sample_rate']))
+                self.assertEqual(hashlib.sha256(pcm).hexdigest(), clip['pcm_sha256'])
+                path = ROOT / variant['wave']
+                self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), variant['wave_sha256'])
+                with wave.open(str(path), 'rb') as audio:
+                    self.assertEqual((audio.getnframes(), audio.getnchannels(), audio.getframerate(), audio.getsampwidth()),
+                                     (frames, channels, rate, 2))
+                    self.assertEqual(audio.readframes(frames), pcm)
+        self.assertEqual(len(seen), 249)
+
+    def test_authored_actor_sound_maps_match_original_components_and_native_callback(self):
+        from recover_sound_cues import recover
+        report, rust = recover()
+        self.assertEqual(report, json.loads((ROOT / 'content/character-sound-cues.json').read_text(encoding='utf-8')))
+        self.assertEqual(rust, (ROOT / 'crates/epic-client/src/sound_cues.rs').read_text(encoding='utf-8'))
+        self.assertEqual(len(report['actors']), 22)
+        self.assertEqual(len(report['reachable_sound_ids']), 153)
+        self.assertEqual(report['missing_sound_ids'], [])
+        _, native, _, _, offset = self._native_evidence('animation-sfx-evidence.json')
+        for address, target in [(0x1025a2e, 0xca24cf), (0x1025a9d, 0x10c6124)]:
+            at = offset(address)
+            self.assertEqual(native[at], 0xe8)
+            self.assertEqual(address + 5 + struct.unpack_from('<i', native, at + 1)[0], target)
 
     def _native_evidence(self, filename):
         import hashlib

@@ -2,6 +2,7 @@
 //! Melee Impact releases the native attack wait. Projectile travel, support
 //! timing and full native pacing remain unfinished.
 use crate::animation::{AnimationLibrary, ClipTiming};
+use crate::audio_timeline::{AudioTimeline, Layer};
 use crate::projectiles::{self, ProjectileDefinition};
 use epic_core::{
     combat_events::{BattleSnapshot, CombatEvent, SkillKind},
@@ -55,6 +56,22 @@ pub struct Presentation {
     active: Option<SkillPlayback>,
     reactions: Vec<Motion>,
     flights: Vec<Flight>,
+    audio: AudioTimeline,
+}
+
+fn schedule_audio(audio: &mut AudioTimeline, source: Source, layer: Layer,
+    actor_asset: &str, clip: &str, window: (f32, f32), animations: &AnimationLibrary) {
+    let (start, audible_from) = window;
+    if let Some(actor) = animations.actor(actor_asset) {
+        for (age, tag) in actor.user_cues(clip) {
+            let when = start + age;
+            if when >= audible_from {
+                for &id in crate::sound_cues::resolve(actor_asset, tag) {
+                    audio.schedule(source, layer, when, id);
+                }
+            }
+        }
+    }
 }
 
 fn fighter(snapshot: &BattleSnapshot, source: Source) -> Option<&Fighter> {
@@ -239,6 +256,8 @@ impl Presentation {
     pub fn enqueue(&mut self, events: Vec<CombatEvent>) {
         self.pending.extend(events);
     }
+    pub fn take_sound_cues(&mut self, now: f32) -> Vec<&'static str> { self.audio.take(now) }
+    pub fn clear_sound_cues(&mut self) { self.audio = AudioTimeline::default(); }
     pub fn busy(&self, now: f32) -> bool {
         self.active.is_some()
             || !self.pending.is_empty()
@@ -279,8 +298,10 @@ impl Presentation {
     }
 
     fn publish(&mut self, snapshot: BattleSnapshot, when: f32, animations: &AnimationLibrary) {
+        self.audio.advance(when);
         if let Some(before) = &self.view {
             if before.wave != snapshot.wave {
+                self.audio.wave_change(when);
                 self.reactions.clear();
                 self.flights.clear();
             } else {
@@ -296,6 +317,7 @@ impl Presentation {
                             continue;
                         };
                         let current = fighter(&snapshot, source).unwrap();
+                        if !current.alive() { self.audio.interrupt(source, Layer::Action, when); }
                         let name = if !previous.alive() && current.alive() {
                             if current.bird.is_some() {
                                 "KnockedOutEnd"
@@ -317,6 +339,14 @@ impl Presentation {
                             .and_then(|asset| animations.actor(asset))
                             .and_then(|actor| actor.timing(name));
                         if let Some(timing) = timing {
+                            self.audio.interrupt(source, Layer::Reaction, when);
+                            let audible_from = self.active.as_ref()
+                                .filter(|a| a.motion.source == source && current.alive())
+                                .map_or(when, |a| a.motion.started + a.motion.duration);
+                            if let Some(actor_asset) = asset(&snapshot, source) {
+                                schedule_audio(&mut self.audio, source, Layer::Reaction,
+                                    actor_asset, name, (when, audible_from), animations);
+                            }
                             self.reactions.retain(|motion| motion.source != source);
                             self.reactions.push(Motion {
                                 source,
@@ -352,6 +382,7 @@ impl Presentation {
                     return;
                 }
                 cursor = active.motion.started + active.motion.duration;
+                self.audio.advance(cursor);
                 self.active = None;
             }
             // Finish a defeated actor's original clip before replacing a wave.
@@ -421,6 +452,11 @@ impl Presentation {
                         }
                     }
                     self.publish(before, cursor, animations);
+                    self.audio.interrupt(source, Layer::Reaction, cursor);
+                    if let Some(actor_asset) = self.view.as_ref().and_then(|view| asset(view, source)) {
+                        schedule_audio(&mut self.audio, source, Layer::Action,
+                            actor_asset, clip, (cursor, cursor), animations);
+                    }
                     self.flights.extend(flights);
                     self.active = Some(SkillPlayback {
                         motion: Motion {
@@ -445,6 +481,40 @@ impl Presentation {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn red_authored_sounds_cross_exact_clip_times_once_even_after_motion_finishes() {
+        let library = AnimationLibrary::embedded();
+        let battle = Battle::new(&epic_core::Profile::default(), 0).unwrap();
+        let mut p = Presentation::default();
+        p.reset(battle.snapshot());
+        p.enqueue(vec![CombatEvent::SkillStarted {
+            source: Source::bird(0),
+            skill: epic_core::HATS[battle.heroes[0].hat].attack,
+            kind: SkillKind::Attack,
+            targets: vec![Source::pig(0)],
+            before: battle.snapshot(),
+        }]);
+        p.tick(0., &library);
+        assert!(p.take_sound_cues(0.16).is_empty());
+        p.tick(0.17, &library);
+        assert_eq!(p.take_sound_cues(0.17), vec!["Character_Red_Attack_1"]);
+        p.tick(1., &library); // Entire action has now been removed.
+        assert_eq!(p.take_sound_cues(1.), vec!["Character_Gen_Bounce_Medium"]);
+        assert!(p.take_sound_cues(1.).is_empty());
+    }
+    #[test]
+    fn resetting_presentation_discards_previous_battle_sound_queue() {
+        let library = AnimationLibrary::embedded();
+        let battle = Battle::new(&epic_core::Profile::default(), 0).unwrap();
+        let mut p = Presentation::default();
+        p.reset(battle.snapshot());
+        schedule_audio(&mut p.audio, Source::bird(0), Layer::Action,
+            "RedBird", "Action_Attack_1", (0.,0.), &library);
+        p.reset(battle.snapshot());
+        assert!(p.take_sound_cues(2.).is_empty());
+        assert!(crate::sound_cues::resolve("RedBird", "PlaySoung_Attack_1").is_empty());
+        assert!(crate::sound_cues::resolve("PigBomb", "PlaySound_Attack_1").is_empty());
+    }
     #[test]
     fn owned_bomb_selects_original_attack_three_and_level_cycled_projectile() {
         let library = AnimationLibrary::embedded();

@@ -1,0 +1,1310 @@
+{
+  "actors": [
+    {
+      "asset_id": "BirdCage_Yellow",
+      "source": "0e050bdf12d35a24d9001b88f909adb5",
+      "game_object": [
+        0,
+        18
+      ],
+      "components": [
+        {
+          "path_id": 49,
+          "sha256": "6ae51bac0068619864729c455a5177df20d531cf9d513b5bb46c02b2f7e9d0be",
+          "bindings": [
+            {
+              "tag": "PlaySound_Bounce_Small",
+              "sound_id": "Character_Gen_Bounce_Small"
+            },
+            {
+              "tag": "PlaySound_Bounce_Medium",
+              "sound_id": "Character_Gen_Bounce_Medium"
+            },
+            {
+              "tag": "PlaySound_Hit",
+              "sound_id": "Character_Yellow_Hit"
+            },
+            {
+              "tag": "PlaySound_Rage",
+              "sound_id": "Character_Yellow_Rage"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "BlackBird",
+      "source": "300f6c9753c0ab1498bdc7b4b3a3dc6b",
+      "game_object": [
+        0,
+        1
+      ],
+      "components": [
+        {
+          "path_id": 93,
+          "sha256": "cf69a7ad9971e73f42d17a6200a0815958483d076d430a8414eb020b894a5d15",
+          "bindings": [
+            {
+              "tag": "PlaySound_Bounce_Large",
+              "sound_id": "Character_Gen_Bounce_Large"
+            },
+            {
+              "tag": "PlaySound_Attack_1",
+              "sound_id": "Character_Black_Attack_1"
+            },
+            {
+              "tag": "PlaySound_Support",
+              "sound_id": "Character_Black_Support"
+            },
+            {
+              "tag": "PlaySound_RageAttack",
+              "sound_id": "Character_Black_RageAttack"
+            },
+            {
+              "tag": "PlaySound_Hit",
+              "sound_id": "Character_Black_Hit"
+            },
+            {
+              "tag": "PlaySound_Defeated",
+              "sound_id": "Character_Black_Defeated"
+            },
+            {
+              "tag": "PlaySound_Cheer",
+              "sound_id": "Character_Black_Cheer"
+            },
+            {
+              "tag": "PlaySound_Mourn",
+              "sound_id": "Character_Black_Mourn"
+            },
+            {
+              "tag": "PlaySound_Surprised",
+              "sound_id": "Character_Black_Surprised"
+            },
+            {
+              "tag": "PlaySound_Rage",
+              "sound_id": "Character_Black_Rage"
+            },
+            {
+              "tag": "PlaySound_Bounce_Medium",
+              "sound_id": "Character_Gen_Bounce_Medium"
+            },
+            {
+              "tag": "PlaySound_Bounce_Small",
+              "sound_id": "Character_Gen_Bounce_Small"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "BlueBirds",
+      "source": "e125e372b55724748ba8ba211a770639",
+      "game_object": [
+        0,
+        1
+      ],
+      "components": [
+        {
+          "path_id": 177,
+          "sha256": "b7e242b1d400b6d36dfcd73c04157406f936b62cfe775af9f22920702589fee5",
+          "bindings": [
+            {
+              "tag": "PlaySound_Bounce_Small",
+              "sound_id": "Character_Gen_Bounce_Small"
+            },
+            {
+              "tag": "PlaySound_Attack_1",
+              "sound_id": "Character_Blues_Attack_1"
+            },
+            {
+              "tag": "PlaySound_Support",
+              "sound_id": "Character_Blues_Support"
+            },
+            {
+              "tag": "PlaySound_RageAttack",
+              "sound_id": "Character_Blues_RageAttack"
+            },
+            {
+              "tag": "PlaySound_Hit",
+              "sound_id": "Character_Blues_Hit"
+            },
+            {
+              "tag": "PlaySound_Defeated",
+              "sound_id": "Character_Blues_Defeated"
+            },
+            {
+              "tag": "PlaySound_Cheer",
+              "sound_id": "Character_Blues_Cheer"
+            },
+            {
+              "tag": "PlaySound_Mourn",
+              "sound_id": "Character_Blues_Mourn"
+            },
+            {
+              "tag": "PlaySound_Surprised",
+              "sound_id": "Character_Blues_Surprised"
+            },
+            {
+              "tag": "PlaySound_Rage",
+              "sound_id": "Character_Blues_Rage"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "GhostPig",
+      "source": "6d50b1680edf5134abd01b2b4cb7a770",
+      "game_object": [
+        0,
+        1
+      ],
+      "components": [
+        {
+          "path_id": 93,
+          "sha256": "2e791c98c254b7480a8e37cbec550d604796341d23f3befb8776a2b8a0ab5ebc",
+          "bindings": [
+            {
+              "tag": "PlaySound_Attack_1",
+              "sound_id": "Character_Ghost_Attack_1"
+            },
+            {
+              "tag": "PlaySound_Attack_2",
+              "sound_id": "Character_Ghost_Attack_2"
+            },
+            {
+              "tag": "PlaySound_Hit",
+              "sound_id": "Character_Ghost_Hit"
+            },
+            {
+              "tag": "PlaySound_Defeated",
+              "sound_id": "Character_Ghost_Defeated"
+            },
+            {
+              "tag": "PlaySound_Cheer",
+              "sound_id": "Character_Ghost_Cheer"
+            },
+            {
+              "tag": "PlaySound_Mourn",
+              "sound_id": "Character_Ghost_Mourn"
+            },
+            {
+              "tag": "PlaySound_Resurrection",
+              "sound_id": "Character_Ghost_Resurrection"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "KingPig",
+      "source": "b30af804cb04b2c48b66aab3975e446e",
+      "game_object": [
+        0,
+        1
+      ],
+      "components": [
+        {
+          "path_id": 90,
+          "sha256": "0c95ae064d251b01bfb3d3e697b58b4d45acb63bff7938acc39e3ae06e5862d4",
+          "bindings": [
+            {
+              "tag": "PlaySound_Bounce_Large",
+              "sound_id": "Character_Gen_Bounce_Large"
+            },
+            {
+              "tag": "PlaySound_Attack_1",
+              "sound_id": "Character_King_Attack_1"
+            },
+            {
+              "tag": "PlaySound_Support",
+              "sound_id": "Character_King_Support"
+            },
+            {
+              "tag": "PlaySound_Bounce_VeryLarge",
+              "sound_id": "Character_Gen_Bounce_VeryLarge"
+            },
+            {
+              "tag": "PlaySound_Hit",
+              "sound_id": "Character_King_Hit"
+            },
+            {
+              "tag": "PlaySound_Defeated",
+              "sound_id": "Character_King_Defeated"
+            },
+            {
+              "tag": "PlaySound_Cheer",
+              "sound_id": "Character_King_Cheer"
+            },
+            {
+              "tag": "PlaySound_Mourn",
+              "sound_id": "Character_King_Mourn"
+            },
+            {
+              "tag": "PlaySound_Surprised",
+              "sound_id": "Character_King_Surprised"
+            },
+            {
+              "tag": "PlaySound_Taunt",
+              "sound_id": "Character_King_Taunt"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "MinionPig",
+      "source": "1c14556229090b043a4baaeab929bad4",
+      "game_object": [
+        0,
+        1
+      ],
+      "components": [
+        {
+          "path_id": 98,
+          "sha256": "6b6e1430e44ea7bfa2b1424dba486a313b4ad2ef7dd447f097dd4b52d8669684",
+          "bindings": [
+            {
+              "tag": "PlaySound_Bounce_Small",
+              "sound_id": "Character_Gen_Bounce_Small"
+            },
+            {
+              "tag": "PlaySound_Attack_1",
+              "sound_id": "Character_Minion_Attack_1"
+            },
+            {
+              "tag": "PlaySound_AttackFailed",
+              "sound_id": "Character_Minion_AttackFailed"
+            },
+            {
+              "tag": "PlaySound_Laugh",
+              "sound_id": "Character_Minion_Laugh"
+            },
+            {
+              "tag": "PlaySound_Hit",
+              "sound_id": "Character_Minion_Hit"
+            },
+            {
+              "tag": "PlaySound_Defeated",
+              "sound_id": "Character_Minion_Defeated"
+            },
+            {
+              "tag": "PlaySound_Cheer",
+              "sound_id": "Character_Minion_Cheer"
+            },
+            {
+              "tag": "PlaySound_Mourn",
+              "sound_id": "Character_Minion_Mourn"
+            },
+            {
+              "tag": "PlaySound_Surprised",
+              "sound_id": "Character_Minion_Surprised"
+            },
+            {
+              "tag": "PlaySound_Taunt",
+              "sound_id": "Character_Minion_Taunt"
+            },
+            {
+              "tag": "PlaySound_Support",
+              "sound_id": "Character_Minion_Support"
+            },
+            {
+              "tag": "PlaySound_Exhausted",
+              "sound_id": "Character_Minion_Exhausted"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "MoustachePig",
+      "source": "80efc9eb047ccc24c8ff7e75d1b8450c",
+      "game_object": [
+        0,
+        1
+      ],
+      "components": [
+        {
+          "path_id": 105,
+          "sha256": "a8fb2bee9d354ec27dc38abf3418f51b4e19a2493409000235e4ec199869cd1c",
+          "bindings": [
+            {
+              "tag": "PlaySound_Bounce_Large",
+              "sound_id": "Character_Gen_Bounce_Large"
+            },
+            {
+              "tag": "PlaySound_Attack_1",
+              "sound_id": "Character_Moustache_Attack_1"
+            },
+            {
+              "tag": "PlaySound_Support",
+              "sound_id": "Character_Moustache_Support"
+            },
+            {
+              "tag": "PlaySound_Hit",
+              "sound_id": "Character_Moustache_Hit"
+            },
+            {
+              "tag": "PlaySound_Defeated",
+              "sound_id": "Character_Moustache_Defeated"
+            },
+            {
+              "tag": "PlaySound_Cheer",
+              "sound_id": "Character_Moustache_Cheer"
+            },
+            {
+              "tag": "PlaySound_Mourn",
+              "sound_id": "Character_Moustache_Mourn"
+            },
+            {
+              "tag": "PlaySound_Taunt",
+              "sound_id": "Character_Moustache_Taunt"
+            },
+            {
+              "tag": "PlaySound_Surprised",
+              "sound_id": "Character_Moustache_Surprised"
+            },
+            {
+              "tag": "PlaySound_Bounce_Medium",
+              "sound_id": "Character_Gen_Bounce_Medium"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "NinjaPig",
+      "source": "ee8427954baa7a54884e101d3fad4607",
+      "game_object": [
+        0,
+        1
+      ],
+      "components": [
+        {
+          "path_id": 98,
+          "sha256": "175a1cb7b750d64d4c2ba365a6452659e2c1b8996f44c54442bc4c12915299c1",
+          "bindings": [
+            {
+              "tag": "PlaySound_Bounce_Small",
+              "sound_id": "Character_Gen_Bounce_Small"
+            },
+            {
+              "tag": "PlaySound_Attack_1",
+              "sound_id": "Character_Ninja_Attack_1"
+            },
+            {
+              "tag": "PlaySound_Support",
+              "sound_id": "Character_Ninja_Support"
+            },
+            {
+              "tag": "PlaySound_Hit",
+              "sound_id": "Character_Ninja_Hit"
+            },
+            {
+              "tag": "PlaySound_Defeated",
+              "sound_id": "Character_Ninja_Defeated"
+            },
+            {
+              "tag": "PlaySound_Mourn",
+              "sound_id": "Character_Ninja_Mourn"
+            },
+            {
+              "tag": "PlaySound_Cheer",
+              "sound_id": "Character_Ninja_Cheer"
+            },
+            {
+              "tag": "PlaySound_Bounce_Medium",
+              "sound_id": "Character_Gen_Bounce_Medium"
+            },
+            {
+              "tag": "PlaySound_Attack_2",
+              "sound_id": "Character_Ninja_Attack_2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PigBomb",
+      "source": "e06c9822f44f76a4eb4468c6afaf3e2f",
+      "game_object": [
+        0,
+        1
+      ],
+      "components": []
+    },
+    {
+      "asset_id": "PigBrute",
+      "source": "b4404e6db510d434597a7113931a2d24",
+      "game_object": [
+        0,
+        1
+      ],
+      "components": [
+        {
+          "path_id": 97,
+          "sha256": "1078bec4dbfff8a798b7460e1136d0bb83006cd44603d70dfe2e03ba5c2592cc",
+          "bindings": [
+            {
+              "tag": "PlaySound_Bounce_VeryLarge",
+              "sound_id": "Character_Gen_Bounce_VeryLarge"
+            },
+            {
+              "tag": "PlaySound_Attack_1",
+              "sound_id": "Character_PigBrute_Attack_1"
+            },
+            {
+              "tag": "PlaySound_Cheer",
+              "sound_id": "Character_PigBrute_Cheer"
+            },
+            {
+              "tag": "PlaySound_Hit",
+              "sound_id": "Character_PigBrute_Hit"
+            },
+            {
+              "tag": "PlaySound_Defeated",
+              "sound_id": "Character_PigBrute_Defeated"
+            },
+            {
+              "tag": "PlaySound_Mourn",
+              "sound_id": "Character_PigBrute_Mourn"
+            },
+            {
+              "tag": "PlaySound_Bounce_Large",
+              "sound_id": "Character_Gen_Bounce_Large"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PigKnight",
+      "source": "b435936b68f101347b6fe9076bc79480",
+      "game_object": [
+        0,
+        1
+      ],
+      "components": [
+        {
+          "path_id": 105,
+          "sha256": "4baa8d3e9cbeb5119c6eba7d4b78fece00e3a963ef5c7d6ba16c172dda6d0a67",
+          "bindings": [
+            {
+              "tag": "PlaySound_Bounce_Large",
+              "sound_id": "Character_Gen_Bounce_Large"
+            },
+            {
+              "tag": "PlaySound_Attack_1",
+              "sound_id": "Character_Knight_Attack_1"
+            },
+            {
+              "tag": "PlaySound_Support",
+              "sound_id": "Character_Knight_Support"
+            },
+            {
+              "tag": "PlaySound_Hit",
+              "sound_id": "Character_Knight_Hit"
+            },
+            {
+              "tag": "PlaySound_Defeated",
+              "sound_id": "Character_Knight_Defeated"
+            },
+            {
+              "tag": "PlaySound_Mourn",
+              "sound_id": "Character_Knight_Mourn"
+            },
+            {
+              "tag": "PlaySound_Cheer",
+              "sound_id": "Character_Knight_Cheer"
+            },
+            {
+              "tag": "PlaySound_Bounce_Medium",
+              "sound_id": "Character_Gen_Bounce_Medium"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PigMage",
+      "source": "a37bba5c9ffc5724a9ab672e732ce23d",
+      "game_object": [
+        0,
+        1
+      ],
+      "components": [
+        {
+          "path_id": 121,
+          "sha256": "6efabf56b16f8da68f418cae6c78c267af45cd77e6118f208255b52caf32e818",
+          "bindings": [
+            {
+              "tag": "PlaySound_Bounce_Large",
+              "sound_id": "Character_Gen_Bounce_Large"
+            },
+            {
+              "tag": "PlaySound_Attack_1",
+              "sound_id": "Character_Mage_Attack_1"
+            },
+            {
+              "tag": "PlaySound_Support",
+              "sound_id": "Character_Mage_Support"
+            },
+            {
+              "tag": "PlaySound_Hit",
+              "sound_id": "Character_Mage_Hit"
+            },
+            {
+              "tag": "PlaySound_Defeated",
+              "sound_id": "Character_Mage_Defeated"
+            },
+            {
+              "tag": "PlaySound_Mourn",
+              "sound_id": "Character_Mage_Mourn"
+            },
+            {
+              "tag": "PlaySound_Cheer",
+              "sound_id": "Character_Mage_Cheer"
+            },
+            {
+              "tag": "PlaySound_Bounce_Medium",
+              "sound_id": "Character_Gen_Bounce_Medium"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PigPirate",
+      "source": "7102bf72eab7f004a9f8adf6acd409df",
+      "game_object": [
+        0,
+        1
+      ],
+      "components": [
+        {
+          "path_id": 105,
+          "sha256": "a1bb761965cc6656e56261d2db03ae91e9d26a683a3b128c37d2f9a854ebd438",
+          "bindings": [
+            {
+              "tag": "PlaySound_Bounce_Medium",
+              "sound_id": "Character_Gen_Bounce_Medium"
+            },
+            {
+              "tag": "PlaySound_Attack_1",
+              "sound_id": "Character_Pirate_Attack_1"
+            },
+            {
+              "tag": "PlaySound_Support",
+              "sound_id": "Character_Pirate_Support"
+            },
+            {
+              "tag": "PlaySound_Hit",
+              "sound_id": "Character_Pirate_Hit"
+            },
+            {
+              "tag": "PlaySound_Defeated",
+              "sound_id": "Character_Pirate_Defeated"
+            },
+            {
+              "tag": "PlaySound_Mourn",
+              "sound_id": "Character_Pirate_Mourn"
+            },
+            {
+              "tag": "PlaySound_Cheer",
+              "sound_id": "Character_Pirate_Cheer"
+            },
+            {
+              "tag": "PlaySound_Attack_2",
+              "sound_id": "Character_Pirate_Attack_2"
+            },
+            {
+              "tag": "PlaySound_Bounce_Small",
+              "sound_id": "Character_Gen_Bounce_Small"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PigShaman",
+      "source": "069b1a3ce798e01448b71cebcd1e8f4e",
+      "game_object": [
+        0,
+        1
+      ],
+      "components": [
+        {
+          "path_id": 93,
+          "sha256": "9229efae20e243088a79b329385a92c0c999253ad56cac6c851b088a7c0fb251",
+          "bindings": [
+            {
+              "tag": "PlaySound_Bounce_Large",
+              "sound_id": "Character_Gen_Bounce_Large"
+            },
+            {
+              "tag": "PlaySound_Attack_1",
+              "sound_id": "Character_Shaman_Attack_1"
+            },
+            {
+              "tag": "PlaySound_Support",
+              "sound_id": "Character_Shaman_Support"
+            },
+            {
+              "tag": "PlaySound_Hit",
+              "sound_id": "Character_Shaman_Hit"
+            },
+            {
+              "tag": "PlaySound_Defeated",
+              "sound_id": "Character_Shaman_Defeated"
+            },
+            {
+              "tag": "PlaySound_Mourn",
+              "sound_id": "Character_Shaman_Mourn"
+            },
+            {
+              "tag": "PlaySound_Cheer",
+              "sound_id": "Character_Shaman_Cheer"
+            },
+            {
+              "tag": "PlaySound_Bounce_Medium",
+              "sound_id": "Character_Gen_Bounce_Medium"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "Pigmies",
+      "source": "b2450d4a5373c084aba12d3da27b18c8",
+      "game_object": [
+        0,
+        1
+      ],
+      "components": [
+        {
+          "path_id": 213,
+          "sha256": "58243591738a2945fb93b255319b92ee479a6aa0f86b44e7b082b53c17b65a11",
+          "bindings": [
+            {
+              "tag": "PlaySound_Bounce_Small",
+              "sound_id": "Character_Gen_Bounce_Small"
+            },
+            {
+              "tag": "PlaySound_Attack_1",
+              "sound_id": "Character_Pigmies_Attack_1"
+            },
+            {
+              "tag": "PlaySound_Attack_2",
+              "sound_id": "Character_Pigmies_Attack_2"
+            },
+            {
+              "tag": "PlaySound_Support",
+              "sound_id": "Character_Pigmies_Support"
+            },
+            {
+              "tag": "PlaySound_Hit",
+              "sound_id": "Character_Pigmies_Hit"
+            },
+            {
+              "tag": "PlaySound_Defeated",
+              "sound_id": "Character_Pigmies_Defeated"
+            },
+            {
+              "tag": "PlaySound_Cheer",
+              "sound_id": "Character_Pigmies_Cheer"
+            },
+            {
+              "tag": "PlaySound_Mourn",
+              "sound_id": "Character_Pigmies_Mourn"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PrincePorky",
+      "source": "c205857dadcda05479c4cd0f320d26b9",
+      "game_object": [
+        0,
+        1
+      ],
+      "components": [
+        {
+          "path_id": 105,
+          "sha256": "bab52518b7b19c7a88bbfef2f05404c053755296355c96960ebce64891a140a4",
+          "bindings": [
+            {
+              "tag": "PlaySound_Bounce_Small",
+              "sound_id": "Character_Gen_Bounce_Small"
+            },
+            {
+              "tag": "PlaySound_Attack_1",
+              "sound_id": "Character_Porky_Attack_1"
+            },
+            {
+              "tag": "PlaySound_Support",
+              "sound_id": "Character_Porky_Support"
+            },
+            {
+              "tag": "PlaySound_Taunt",
+              "sound_id": "Character_Porky_Taunt"
+            },
+            {
+              "tag": "PlaySound_Hit",
+              "sound_id": "Character_Porky_Hit"
+            },
+            {
+              "tag": "PlaySound_Defeated",
+              "sound_id": "Character_Porky_Defeated"
+            },
+            {
+              "tag": "PlaySound_Cheer",
+              "sound_id": "Character_Porky_Cheer"
+            },
+            {
+              "tag": "PlaySound_Mourn",
+              "sound_id": "Character_Porky_Mourn"
+            },
+            {
+              "tag": "PlaySound_Surprised",
+              "sound_id": "Character_Porky_Surprised"
+            },
+            {
+              "tag": "PlaySound_Rage",
+              "sound_id": "Character_Porky_Rage"
+            },
+            {
+              "tag": "PlaySound_RageAttack",
+              "sound_id": "Character_Porky_RageAttack"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "RedBird",
+      "source": "7da99302a35b0fb408ed27b207d1f51b",
+      "game_object": [
+        0,
+        1
+      ],
+      "components": [
+        {
+          "path_id": 89,
+          "sha256": "6554a8f8effc1c9fbea9b8840d6dbb3ebeb6013f3f984ec0803a2ba1a96f91e2",
+          "bindings": [
+            {
+              "tag": "PlaySound_Bounce_Medium",
+              "sound_id": "Character_Gen_Bounce_Medium"
+            },
+            {
+              "tag": "PlaySound_Attack_1",
+              "sound_id": "Character_Red_Attack_1"
+            },
+            {
+              "tag": "PlaySound_Support",
+              "sound_id": "Character_Red_Support"
+            },
+            {
+              "tag": "PlaySound_RageAttack",
+              "sound_id": "Character_Red_RageAttack"
+            },
+            {
+              "tag": "PlaySound_Hit",
+              "sound_id": "Character_Red_Hit"
+            },
+            {
+              "tag": "PlaySound_Defeated",
+              "sound_id": "Character_Red_Defeated"
+            },
+            {
+              "tag": "PlaySound_Cheer",
+              "sound_id": "Character_Red_Cheer"
+            },
+            {
+              "tag": "PlaySound_Mourn",
+              "sound_id": "Character_Red_Mourn"
+            },
+            {
+              "tag": "PlaySound_Surprised",
+              "sound_id": "Character_Red_Surprised"
+            },
+            {
+              "tag": "PlaySound_Rage",
+              "sound_id": "Character_Red_Rage"
+            },
+            {
+              "tag": "PlaySound_Bounce_Small",
+              "sound_id": "Character_Gen_Bounce_Small"
+            },
+            {
+              "tag": "PlaySound_Bounce_Large",
+              "sound_id": "Character_Gen_Bounce_Large"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "WhiteBird",
+      "source": "742ea12e8f55ae14a94ec7608403b9bd",
+      "game_object": [
+        0,
+        1
+      ],
+      "components": [
+        {
+          "path_id": 109,
+          "sha256": "1e395e9238a13b50a739177a799c217d9a9a5ffa35e1b5b679af8322e762b217",
+          "bindings": [
+            {
+              "tag": "PlaySound_Bounce_Large",
+              "sound_id": "Character_Gen_Bounce_Large"
+            },
+            {
+              "tag": "PlaySound_Attack_1",
+              "sound_id": "Character_White_Attack_1"
+            },
+            {
+              "tag": "PlaySound_Support",
+              "sound_id": "Character_White_Support"
+            },
+            {
+              "tag": "PlaySound_RageAttack",
+              "sound_id": "Character_White_RageAttack"
+            },
+            {
+              "tag": "PlaySound_Hit",
+              "sound_id": "Character_White_Hit"
+            },
+            {
+              "tag": "PlaySound_Defeated",
+              "sound_id": "Character_White_Defeated"
+            },
+            {
+              "tag": "PlaySound_Cheer",
+              "sound_id": "Character_White_Cheer"
+            },
+            {
+              "tag": "PlaySound_Mourn",
+              "sound_id": "Character_White_Mourn"
+            },
+            {
+              "tag": "PlaySound_Surprised",
+              "sound_id": "Character_White_Surprised"
+            },
+            {
+              "tag": "PlaySound_Rage",
+              "sound_id": "Character_White_Rage"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "WizPig",
+      "source": "ac632259829fde142982ee2ea464bb6e",
+      "game_object": [
+        0,
+        1
+      ],
+      "components": [
+        {
+          "path_id": 111,
+          "sha256": "fa22d0677f723b829c9d023590550cf679945ec11391773cec8223781d447d10",
+          "bindings": [
+            {
+              "tag": "PlaySound_Bounce_Large",
+              "sound_id": "Character_Gen_Bounce_Large"
+            },
+            {
+              "tag": "PlaySound_Attack_1",
+              "sound_id": "Character_Wiz_Attack_1"
+            },
+            {
+              "tag": "PlaySound_Support",
+              "sound_id": "Character_Wiz_Support"
+            },
+            {
+              "tag": "PlaySound_Taunt",
+              "sound_id": "Character_Wiz_Taunt"
+            },
+            {
+              "tag": "PlaySound_Hit",
+              "sound_id": "Character_Wiz_Hit"
+            },
+            {
+              "tag": "PlaySound_Defeated",
+              "sound_id": "Character_Wiz_Defeated"
+            },
+            {
+              "tag": "PlaySound_Cheer",
+              "sound_id": "Character_Wiz_Cheer"
+            },
+            {
+              "tag": "PlaySound_Mourn",
+              "sound_id": "Character_Wiz_Mourn"
+            },
+            {
+              "tag": "PlaySound_Surprised",
+              "sound_id": "Character_Wiz_Surprised"
+            },
+            {
+              "tag": "PlaySound_Rage",
+              "sound_id": "Character_Wiz_Rage"
+            },
+            {
+              "tag": "PlaySound_Bounce_Medium",
+              "sound_id": "Character_Gen_Bounce_Medium"
+            },
+            {
+              "tag": "PlaySound_Bounce_Small",
+              "sound_id": "Character_Gen_Bounce_Small"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "WizPig_Demon",
+      "source": "248b96971ae130842b3cf3bfad4f36c1",
+      "game_object": [
+        0,
+        1
+      ],
+      "components": [
+        {
+          "path_id": 111,
+          "sha256": "fa22d0677f723b829c9d023590550cf679945ec11391773cec8223781d447d10",
+          "bindings": [
+            {
+              "tag": "PlaySound_Bounce_Large",
+              "sound_id": "Character_Gen_Bounce_Large"
+            },
+            {
+              "tag": "PlaySound_Attack_1",
+              "sound_id": "Character_Wiz_Attack_1"
+            },
+            {
+              "tag": "PlaySound_Support",
+              "sound_id": "Character_Wiz_Support"
+            },
+            {
+              "tag": "PlaySound_Taunt",
+              "sound_id": "Character_Wiz_Taunt"
+            },
+            {
+              "tag": "PlaySound_Hit",
+              "sound_id": "Character_Wiz_Hit"
+            },
+            {
+              "tag": "PlaySound_Defeated",
+              "sound_id": "Character_Wiz_Defeated"
+            },
+            {
+              "tag": "PlaySound_Cheer",
+              "sound_id": "Character_Wiz_Cheer"
+            },
+            {
+              "tag": "PlaySound_Mourn",
+              "sound_id": "Character_Wiz_Mourn"
+            },
+            {
+              "tag": "PlaySound_Surprised",
+              "sound_id": "Character_Wiz_Surprised"
+            },
+            {
+              "tag": "PlaySound_Rage",
+              "sound_id": "Character_Wiz_Rage"
+            },
+            {
+              "tag": "PlaySound_Bounce_Medium",
+              "sound_id": "Character_Gen_Bounce_Medium"
+            },
+            {
+              "tag": "PlaySound_Bounce_Small",
+              "sound_id": "Character_Gen_Bounce_Small"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "YellowBird",
+      "source": "dfc2b4bda8c4f71499aa931a1ff3bd32",
+      "game_object": [
+        0,
+        1
+      ],
+      "components": [
+        {
+          "path_id": 89,
+          "sha256": "5eab3519b32ab277907ab55379b63e00282e356e0c9ace70751d6149398f7804",
+          "bindings": [
+            {
+              "tag": "PlaySound_Bounce_Medium",
+              "sound_id": "Character_Gen_Bounce_Medium"
+            },
+            {
+              "tag": "PlaySound_Attack_1",
+              "sound_id": "Character_Yellow_Attack_1"
+            },
+            {
+              "tag": "PlaySound_Support",
+              "sound_id": "Character_Yellow_Support"
+            },
+            {
+              "tag": "PlaySound_RageAttack",
+              "sound_id": "Character_Yellow_RageAttack"
+            },
+            {
+              "tag": "PlaySound_Hit",
+              "sound_id": "Character_Yellow_Hit"
+            },
+            {
+              "tag": "PlaySound_Defeated",
+              "sound_id": "Character_Yellow_Defeated"
+            },
+            {
+              "tag": "PlaySound_Cheer",
+              "sound_id": "Character_Yellow_Cheer"
+            },
+            {
+              "tag": "PlaySound_Mourn",
+              "sound_id": "Character_Yellow_Mourn"
+            },
+            {
+              "tag": "PlaySound_Surprised",
+              "sound_id": "Character_Yellow_Surprised"
+            },
+            {
+              "tag": "PlaySound_Rage",
+              "sound_id": "Character_Yellow_Rage"
+            },
+            {
+              "tag": "PlaySound_Bounce_Small",
+              "sound_id": "Character_Gen_Bounce_Small"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "ZombiePig",
+      "source": "9563116c766e9104c962859faba214a4",
+      "game_object": [
+        0,
+        1
+      ],
+      "components": [
+        {
+          "path_id": 101,
+          "sha256": "b9f96b99c9c63394756e936c8da99cfda498930d0e1a1f41d0f1430e20ad9392",
+          "bindings": [
+            {
+              "tag": "PlaySound_Bounce_Medium",
+              "sound_id": "Character_Gen_Bounce_Medium"
+            },
+            {
+              "tag": "PlaySound_Attack_1",
+              "sound_id": "Character_Zombie_Attack_1"
+            },
+            {
+              "tag": "PlaySound_Attack_2",
+              "sound_id": "Character_Zombie_Attack_2"
+            },
+            {
+              "tag": "PlaySound_Bounce_Small",
+              "sound_id": "Character_Gen_Bounce_Small"
+            },
+            {
+              "tag": "PlaySound_Defeated",
+              "sound_id": "Character_Zombie_Defeated"
+            },
+            {
+              "tag": "PlaySound_Resurrection",
+              "sound_id": "Character_Zombie_Resurrection"
+            },
+            {
+              "tag": "PlaySound_Cheer",
+              "sound_id": "Character_Zombie_Cheer"
+            },
+            {
+              "tag": "PlaySound_Mourn",
+              "sound_id": "Character_Zombie_Mourn"
+            },
+            {
+              "tag": "PlaySound_Hit",
+              "sound_id": "Character_Zombie_Hit"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "reachable_sound_ids": [
+    "Character_Black_Attack_1",
+    "Character_Black_Cheer",
+    "Character_Black_Defeated",
+    "Character_Black_Hit",
+    "Character_Black_Mourn",
+    "Character_Black_Rage",
+    "Character_Black_RageAttack",
+    "Character_Black_Support",
+    "Character_Black_Surprised",
+    "Character_Blues_Attack_1",
+    "Character_Blues_Cheer",
+    "Character_Blues_Defeated",
+    "Character_Blues_Hit",
+    "Character_Blues_Mourn",
+    "Character_Blues_Rage",
+    "Character_Blues_RageAttack",
+    "Character_Blues_Support",
+    "Character_Blues_Surprised",
+    "Character_Gen_Bounce_Large",
+    "Character_Gen_Bounce_Medium",
+    "Character_Gen_Bounce_Small",
+    "Character_Gen_Bounce_VeryLarge",
+    "Character_Ghost_Attack_1",
+    "Character_Ghost_Attack_2",
+    "Character_Ghost_Cheer",
+    "Character_Ghost_Defeated",
+    "Character_Ghost_Hit",
+    "Character_Ghost_Mourn",
+    "Character_Ghost_Resurrection",
+    "Character_King_Attack_1",
+    "Character_King_Cheer",
+    "Character_King_Defeated",
+    "Character_King_Hit",
+    "Character_King_Mourn",
+    "Character_King_Support",
+    "Character_King_Surprised",
+    "Character_King_Taunt",
+    "Character_Knight_Attack_1",
+    "Character_Knight_Cheer",
+    "Character_Knight_Defeated",
+    "Character_Knight_Hit",
+    "Character_Knight_Mourn",
+    "Character_Knight_Support",
+    "Character_Mage_Attack_1",
+    "Character_Mage_Cheer",
+    "Character_Mage_Defeated",
+    "Character_Mage_Hit",
+    "Character_Mage_Mourn",
+    "Character_Mage_Support",
+    "Character_Minion_AttackFailed",
+    "Character_Minion_Attack_1",
+    "Character_Minion_Cheer",
+    "Character_Minion_Defeated",
+    "Character_Minion_Exhausted",
+    "Character_Minion_Hit",
+    "Character_Minion_Laugh",
+    "Character_Minion_Mourn",
+    "Character_Minion_Support",
+    "Character_Minion_Surprised",
+    "Character_Minion_Taunt",
+    "Character_Moustache_Attack_1",
+    "Character_Moustache_Cheer",
+    "Character_Moustache_Defeated",
+    "Character_Moustache_Hit",
+    "Character_Moustache_Mourn",
+    "Character_Moustache_Support",
+    "Character_Moustache_Surprised",
+    "Character_Moustache_Taunt",
+    "Character_Ninja_Attack_1",
+    "Character_Ninja_Attack_2",
+    "Character_Ninja_Cheer",
+    "Character_Ninja_Defeated",
+    "Character_Ninja_Hit",
+    "Character_Ninja_Mourn",
+    "Character_Ninja_Support",
+    "Character_PigBrute_Attack_1",
+    "Character_PigBrute_Cheer",
+    "Character_PigBrute_Defeated",
+    "Character_PigBrute_Hit",
+    "Character_PigBrute_Mourn",
+    "Character_Pigmies_Attack_1",
+    "Character_Pigmies_Attack_2",
+    "Character_Pigmies_Cheer",
+    "Character_Pigmies_Defeated",
+    "Character_Pigmies_Hit",
+    "Character_Pigmies_Mourn",
+    "Character_Pigmies_Support",
+    "Character_Pirate_Attack_1",
+    "Character_Pirate_Attack_2",
+    "Character_Pirate_Cheer",
+    "Character_Pirate_Defeated",
+    "Character_Pirate_Hit",
+    "Character_Pirate_Mourn",
+    "Character_Pirate_Support",
+    "Character_Porky_Attack_1",
+    "Character_Porky_Cheer",
+    "Character_Porky_Defeated",
+    "Character_Porky_Hit",
+    "Character_Porky_Mourn",
+    "Character_Porky_Rage",
+    "Character_Porky_RageAttack",
+    "Character_Porky_Support",
+    "Character_Porky_Surprised",
+    "Character_Porky_Taunt",
+    "Character_Red_Attack_1",
+    "Character_Red_Cheer",
+    "Character_Red_Defeated",
+    "Character_Red_Hit",
+    "Character_Red_Mourn",
+    "Character_Red_Rage",
+    "Character_Red_RageAttack",
+    "Character_Red_Support",
+    "Character_Red_Surprised",
+    "Character_Shaman_Attack_1",
+    "Character_Shaman_Cheer",
+    "Character_Shaman_Defeated",
+    "Character_Shaman_Hit",
+    "Character_Shaman_Mourn",
+    "Character_Shaman_Support",
+    "Character_White_Attack_1",
+    "Character_White_Cheer",
+    "Character_White_Defeated",
+    "Character_White_Hit",
+    "Character_White_Mourn",
+    "Character_White_Rage",
+    "Character_White_RageAttack",
+    "Character_White_Support",
+    "Character_White_Surprised",
+    "Character_Wiz_Attack_1",
+    "Character_Wiz_Cheer",
+    "Character_Wiz_Defeated",
+    "Character_Wiz_Hit",
+    "Character_Wiz_Mourn",
+    "Character_Wiz_Rage",
+    "Character_Wiz_Support",
+    "Character_Wiz_Surprised",
+    "Character_Wiz_Taunt",
+    "Character_Yellow_Attack_1",
+    "Character_Yellow_Cheer",
+    "Character_Yellow_Defeated",
+    "Character_Yellow_Hit",
+    "Character_Yellow_Mourn",
+    "Character_Yellow_Rage",
+    "Character_Yellow_RageAttack",
+    "Character_Yellow_Support",
+    "Character_Yellow_Surprised",
+    "Character_Zombie_Attack_1",
+    "Character_Zombie_Attack_2",
+    "Character_Zombie_Cheer",
+    "Character_Zombie_Defeated",
+    "Character_Zombie_Hit",
+    "Character_Zombie_Mourn",
+    "Character_Zombie_Resurrection"
+  ],
+  "missing_sound_ids": [],
+  "native_callback": {
+    "method": 31837,
+    "address": 16931085,
+    "behavior": "Exact tag equality; every matching serialized entry calls SoundManager.PlaySound. No prefix stripping or typo correction."
+  },
+  "limitations": [
+    "Per-component binding order preserved; order across multiple subscriptions is not established.",
+    "Sound enable/lifetime and animation interruption semantics need platform comparison."
+  ]
+}

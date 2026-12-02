@@ -137,6 +137,13 @@ impl ActorAnimation {
         })
     }
 
+    pub fn user_cues(&self, name: &str) -> impl Iterator<Item = (f32, &str)> {
+        self.clips.get(name).into_iter().flat_map(|clip| {
+            clip.cues.iter().filter(|(time, _)| *time >= 0. && *time <= clip.end)
+                .map(|(time, tag)| (*time / clip.fps, tag.as_str()))
+        })
+    }
+
     pub fn sprite_frames(&self, name: &str, seconds: f32) -> HashMap<usize, SpriteOverrides> {
         let mut result = HashMap::new();
         let Some(clip) = self.clips.get(name) else {

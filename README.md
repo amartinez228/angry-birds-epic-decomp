@@ -2,18 +2,20 @@
 
 This is an unfinished standalone reconstruction prototype, not a complete port
 of Angry Birds Epic. A Windows release executable has been built successfully.
-The current source also builds and runs on macOS arm64. See the macOS commands
+An earlier baseline built and ran on macOS arm64; the current Apple SFX changes still need an Apple build. See the macOS commands
 below. Recovered original music now plays on Windows and macOS.
 
 The required release platforms are **Windows, macOS and iOS**. Linux, Android
 and browser releases are out of scope. Sound effects are now included in the
 work plan, superseding earlier exclusions in historical handoffs.
 
-The Windows preview now plays original button press/release sounds alongside
-music. Press **S** to toggle sound effects independently, or **M** for music;
-both preferences are saved. Automated capture runs remain silent. Combat and
-ambient cue routing, authored per-control sound choices, and macOS/iOS sound
-effect backends still need work.
+The Windows preview plays original button sounds and animation-timed combat
+sounds: exact authored maps on21 actors bind153 sound IDs with247 original clip
+variants. Press **S** to toggle effects independently, or **M** for music; both
+preferences are saved. Automated capture runs remain silent. Apple SFX backend
+source is included, but macOS/iOS SDK builds and device playback are unverified.
+Looping/ambient and full per-control routing, native mixing and complete
+animation interruption behavior remain unfinished.
 
 The user's final visual reference is [DarkTerraYT/EpicWeb](https://github.com/DarkTerraYT/EpicWeb),
 a WebGL build identifying its game version as 3.0.1. The first visual pass

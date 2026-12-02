@@ -1,8 +1,8 @@
-//! Initial original button cues. Native combat routing and Apple backends remain pending.
+//! Original button and authored animation cues; platform fidelity remains provisional.
 struct Definition {
     id: &'static str,
     gain: f32,
-    wave: &'static [u8],
+    waves: &'static [&'static [u8]],
 }
 include!("sfx_generated.rs");
 
@@ -77,10 +77,15 @@ fn pcm(wave: &[u8], gain: f32) -> Option<Pcm> {
     })
 }
 
+#[cfg(any(target_os = "macos", target_os = "ios", test))]
+#[path = "sfx_apple.rs"]
+mod apple;
 #[cfg(target_os = "windows")]
 #[path = "sfx_windows.rs"]
 mod backend;
-#[cfg(not(target_os = "windows"))]
+#[cfg(any(target_os = "macos", target_os = "ios"))]
+use apple as backend;
+#[cfg(not(any(target_os = "windows", target_os = "macos", target_os = "ios")))]
 mod backend {
     pub struct Voice;
     impl Voice {
@@ -99,6 +104,7 @@ pub struct SfxPlayer {
     muted: bool,
     pending_release: bool,
     voices: Vec<backend::Voice>,
+    random: u64,
 }
 impl SfxPlayer {
     pub fn new(silent: bool, muted: bool) -> Self {
@@ -107,6 +113,7 @@ impl SfxPlayer {
             muted,
             pending_release: false,
             voices: Vec::new(),
+            random: 0x6a09e667f3bcc909,
         }
     }
     pub fn muted(&self) -> bool {
@@ -131,6 +138,11 @@ impl SfxPlayer {
     pub fn update(&mut self) {
         self.voices.retain_mut(|voice| !voice.finished());
     }
+    pub fn cue(&mut self, id: &str) {
+        if let Some(index) = SOUNDS.iter().position(|sound| sound.id == id) {
+            self.play(index);
+        }
+    }
     fn play(&mut self, index: usize) {
         if !self.enabled || self.muted {
             return;
@@ -141,25 +153,41 @@ impl SfxPlayer {
         }
         let sound = &SOUNDS[index];
         debug_assert!(!sound.id.is_empty());
-        if let Some(voice) = pcm(sound.wave, sound.gain).and_then(backend::Voice::play) {
+        // Cosmetic selection stays separate from Battle's seeded RNG.
+        self.random = self.random.wrapping_add(0x9e3779b97f4a7c15);
+        let mut value = self.random;
+        value = (value ^ (value >> 30)).wrapping_mul(0xbf58476d1ce4e5b9);
+        value = (value ^ (value >> 27)).wrapping_mul(0x94d049bb133111eb);
+        value ^= value >> 31;
+        let variant = ((value as u128 * sound.waves.len() as u128) >> 64) as usize;
+        if let Some(voice) = pcm(sound.waves[variant], sound.gain).and_then(backend::Voice::play) {
             self.voices.push(voice);
         }
     }
 }
 
 pub fn check_backend() -> bool {
-    #[cfg(target_os = "windows")]
+    #[cfg(any(target_os = "windows", target_os = "macos", target_os = "ios"))]
     {
-        let mut music = crate::music::MusicPlayer::new(false, false, 7);
-        music.request("music_camp");
-        if music.label() != "Music: on" {
-            return false;
-        }
+        #[cfg(any(target_os = "windows", target_os = "macos"))]
+        let _music = {
+            let mut music = crate::music::MusicPlayer::new(false, false, 7);
+            music.request("music_camp");
+            if music.label() != "Music: on" {
+                return false;
+            }
+            music
+        };
         let mut voices = Vec::new();
-        for sound in SOUNDS {
+        for sound in SOUNDS.iter().filter(|s| {
+            matches!(
+                s.id,
+                "UI_Gen_Button_Pressed" | "UI_Gen_Button_Released" | "Character_Red_Attack_1"
+            )
+        }) {
             // Exercise real native buffers silently; this checks API acceptance,
             // ownership and completion, not physical speaker audibility.
-            let Some(voice) = pcm(sound.wave, 0.).and_then(backend::Voice::play) else {
+            let Some(voice) = pcm(sound.waves[0], 0.).and_then(backend::Voice::play) else {
                 return false;
             };
             println!("{}: accepted", sound.id);
@@ -173,14 +201,18 @@ pub fn check_backend() -> bool {
             std::thread::sleep(std::time::Duration::from_millis(2));
         }
         let okay = voices.iter_mut().all(backend::Voice::close);
-        println!("Music and independent SFX buffers: accepted");
+        if cfg!(target_os = "ios") {
+            println!("Independent SFX buffers: accepted; iOS music backend pending");
+        } else {
+            println!("Music and independent SFX buffers: accepted");
+        }
         println!(
             "SFX concurrent completion and cleanup: {}",
             if okay { "passed" } else { "failed" }
         );
         okay
     }
-    #[cfg(not(target_os = "windows"))]
+    #[cfg(not(any(target_os = "windows", target_os = "macos", target_os = "ios")))]
     {
         eprintln!("Sound-effect backend check is currently available on Windows.");
         false
@@ -192,13 +224,13 @@ mod tests {
     use super::*;
     #[test]
     fn original_cues_decode_and_keep_distinct_native_gains() {
-        assert_eq!(SOUNDS.len(), 2);
+        assert_eq!(SOUNDS.len(), 155);
         assert_eq!(SOUNDS[0].id, "UI_Gen_Button_Pressed");
         assert_eq!(SOUNDS[1].gain, 0.5);
         assert!((SOUNDS[0].gain - 0.67).abs() < 0.00001);
         for s in SOUNDS {
-            let original = pcm(s.wave, 1.).unwrap();
-            let scaled = pcm(s.wave, s.gain).unwrap();
+            let original = pcm(s.waves[0], 1.).unwrap();
+            let scaled = pcm(s.waves[0], s.gain).unwrap();
             assert!(!original.samples.is_empty());
             assert_eq!(original.samples.len(), scaled.samples.len());
             assert!(original
@@ -210,7 +242,7 @@ mod tests {
     }
     #[test]
     fn malformed_truncated_or_compressed_wave_is_rejected() {
-        let source = SOUNDS[0].wave;
+        let source = SOUNDS[0].waves[0];
         for end in [0, 3, 11, 16, source.len() - 1] {
             assert!(pcm(&source[..end], 1.).is_none());
         }
@@ -221,9 +253,9 @@ mod tests {
     }
     #[test]
     fn gain_clamps_without_changing_audio_frame_shape() {
-        let original = pcm(SOUNDS[0].wave, 1.).unwrap();
-        let loud = pcm(SOUNDS[0].wave, 2.).unwrap();
-        let silent = pcm(SOUNDS[0].wave, -1.).unwrap();
+        let original = pcm(SOUNDS[0].waves[0], 1.).unwrap();
+        let loud = pcm(SOUNDS[0].waves[0], 2.).unwrap();
+        let silent = pcm(SOUNDS[0].waves[0], -1.).unwrap();
         assert_eq!(original.samples, loud.samples);
         assert_eq!(silent.samples.len(), original.samples.len());
         assert!(silent.samples.iter().all(|&s| s == 0));

@@ -1,3 +1,18 @@
+Authored animation sound milestone (2026-12-01): exact original
+TriggerSoundByBoneAnimation mappings now drive presentation-timed combat sounds.
+Recovered sound components on21 of22 actors bind153 sound IDs/247 clips; with
+buttons the runtime packs155 definitions/249 verified original WAV clips.
+Raw tag equality and duplicate matches are preserved; no prefix/typo guessing.
+Ready cues survive frame jumps and wave changes; interrupted future layers are
+cancelled. Variant randomness is cosmetic and independent of combat RNG.
+385 Rust tests (310 core/75 client),56 Python recovery tests, Clippy, Windows
+release and native audio/UI checks pass. See helper-work/animation-sfx-native.
+Apple AVAudioPlayer source is included with portable WAV tests; Apple SDK
+compilation, linking, device playback, iOS music/session policy and packaging
+remain unverified. Full native mixer, looping/ambient/per-control routing and
+animation interruption parity remain unfinished. Active Desktop runtime and
+saves are preserved; only the separate Codex Preview executable is updated.
+
 # Continuing Epic Rust Port
 
 Latest UI sound-effect milestone (2026-12-01): Windows now plays original

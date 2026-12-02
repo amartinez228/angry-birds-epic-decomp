@@ -1,0 +1,28 @@
+Authored animation sound milestone (2026-12-01): exact original
+TriggerSoundByBoneAnimation mappings now drive presentation-timed combat sounds.
+Recovered sound components on21 of22 actors bind153 sound IDs/247 clips; with
+buttons the runtime packs155 definitions/249 verified original WAV clips.
+Raw tag equality and duplicate matches are preserved; no prefix/typo guessing.
+Ready cues survive frame jumps and wave changes; interrupted future layers are
+cancelled. Variant randomness is cosmetic and independent of combat RNG.
+385 Rust tests (310 core/75 client),56 Python recovery tests, Clippy, Windows
+release and native audio/UI checks pass. See helper-work/animation-sfx-native.
+Apple AVAudioPlayer source is included with portable WAV tests; Apple SDK
+compilation, linking, device playback, iOS music/session policy and packaging
+remain unverified. Full native mixer, looping/ambient/per-control routing and
+animation interruption parity remain unfinished. Active Desktop runtime and
+saves are preserved; only the separate Codex Preview executable is updated.
+
+Base commit: e3504f43df32fd3ab084c3f42979eefd4dbbdd31
+This is a code/data patch against the base, not a standalone asset package.
+animation-sfx.patch excludes WAV binaries. Obtain all assets/audio paths listed
+in content/sfx-runtime.json from the same milestone commit, or regenerate them
+with tools/build_sfx_runtime.py and the original local audio/decoder caches.
+tools/recover_sound_cues.py recovers exact serialized mappings; native31837
+proves exact tag matching and calls every match. PigBomb has no sound component.
+EPICSFX02 preserves gain, channel and ordered clip variants; the runtime uses
+independent voices and a cosmetic RNG. Native buses/pitch/priority remain pending.
+Do not edit generated sound_cues.rs or sfx_generated.rs without their generators.
+All text hashes normalize UTF-8/LF; WAV hashes cover exact bytes.
+Do not overwrite the active Desktop runtime or saves. Review changes against
+its potentially newer source before applying this patch.

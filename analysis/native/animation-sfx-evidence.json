@@ -1,0 +1,37 @@
+{
+  "native_sha256": "d2f3744be679b3cb3cae4095799225dc0d677ab8e8a30e7d67e0079cf179fe19",
+  "metadata_sha256": "a4dcf49bce8425947cc92980cefcd99cb8eb1ebfa2e865957faa7a00866934cf",
+  "disassembly_hash_format": "UTF-8 text with LF line endings",
+  "methods": [
+    {
+      "metadata_index": 31837,
+      "class": "TriggerSoundByBoneAnimation",
+      "method": "OnTriggerEventFired",
+      "address": 16931085,
+      "disassembly": "31837.asm",
+      "sha256": "104d016e3d732bb2fdcda82f77cc889d723dc81951494c662cdb7fedc91c4c34"
+    }
+  ],
+  "enums": {},
+  "findings": [
+    "Native31837 TriggerSoundByBoneAnimation.OnTriggerEventFired compares the raw trigger tag with each serialized mapping tag using String.op_Equality at0x1025a2e and calls SoundManager.PlaySound at0x1025a9d. Every matching entry is visited. There is no generic PlaySound_ prefix stripping or typo repair.",
+    "Original same-GameObject sound components were recovered for21 of22 bundled animation rigs; PigBomb has no such component. The exact component payloads bind153 distinct sound IDs with247 unique clips. With button cues,155 definitions/249 clips are packed.",
+    "EPICAN03 already preserves user cue times/tags. Presentation now schedules the matched IDs at those clip-relative times, advances ready cues before transitions, cancels future interrupted layers/waves and drains once. Actor IDs are resolved at scheduling time so reused enemy indices cannot change old ready cues.",
+    "Reaction audio hidden by a still-visible active action is gated until that action ends. Non-looping/held motions schedule one pass only. Exact original interruption and full animation-loop behavior remain pending.",
+    "Variant choice uses a separate cosmetic RNG, preserving simulation RNG state. Recovered per-sound gain is applied once to the decoded PCM. Native SoundManager random sequence, source spatialization, priorities and buses are not reproduced."
+  ],
+  "apple_backend": {
+    "implementation": "AVAudioPlayer with retained copied NSData/player per independent voice",
+    "sources": [
+      "https://developer.apple.com/documentation/avfaudio/avaudioplayer",
+      "https://developer.apple.com/documentation/avfaudio/avaudioplayer/preparetoplay()",
+      "https://developer.apple.com/documentation/avfaudio/avaudiosession"
+    ],
+    "validation": "Portable WAV encoding tested on Windows; Apple SDK compilation, device playback, session/interruption and signing are unverified."
+  },
+  "limitations": [
+    "Original animation/skill pacing, overlapping interruption edges, looping ambient/idle cues and non-SmoothMoves sound sources remain unfinished.",
+    "Apple backend source is implemented but needs actual macOS/iOS builds and device checks. Only Windows runtime verification is available here.",
+    "Full FMOD mixer/spatialization/priority/pitch and the existing7 missing catalog bindings remain unfinished."
+  ]
+}

@@ -3,6 +3,7 @@ use epic_core::{
 };
 use macroquad::prelude::*;
 mod animation;
+mod audio_timeline;
 mod battle_exit;
 mod battle_hud;
 mod characters;
@@ -15,6 +16,7 @@ mod reward_motion;
 mod rewards;
 mod scenery;
 mod sfx;
+mod sound_cues;
 mod ui_motion;
 mod ui_skin;
 mod victory_stars;
@@ -3432,7 +3434,7 @@ async fn main() {
             sound_effects.toggle();
             notice = if sound_effects.muted() {
                 "Sound effects: off"
-            } else if cfg!(target_os = "windows") {
+            } else if cfg!(any(target_os = "windows", target_os = "macos", target_os = "ios")) {
                 "Sound effects: on"
             } else {
                 "Sound effects: unavailable in this build"
@@ -3448,6 +3450,9 @@ async fn main() {
         if ui.button_audio {
             sound_effects.press();
         }
+        if screen == Screen::Battle {
+            for id in presentation.take_sound_cues(presentation_now) { sound_effects.cue(id); }
+        } else { presentation.clear_sound_cues(); }
         if !automated_capture && is_mouse_button_released(MouseButton::Left) {
             sound_effects.release();
         }
