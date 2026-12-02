@@ -3898,10 +3898,65 @@
           "wave_sha256": "d926e6d94d32cdabc5ea50c5d1ac1366c10b1760486c2286c7383dae20182344"
         }
       ]
+    },
+    {
+      "id": "UI_Star_1",
+      "gain": 1.0,
+      "channel": 1,
+      "variants": [
+        {
+          "clip_sha256": "800f999ef133e0d68b60df4d0c91bb012412729ca32fa0d51013c87aa557450b",
+          "ogg": "assets/audio/800f999ef133e0d68b60df4d.ogg",
+          "ogg_sha256": "ba2a0cb46ab844f73b661e843cbdcd95dd1198d496c7d633e1b126fe593feb86",
+          "pcm_sha256": "ac0a4190e3299fbebddef987bc813a20a94f67b1ed3e12b232be1e7a844638a9",
+          "frames": 53220,
+          "channels": 1,
+          "sample_rate": 44100,
+          "wave": "assets/audio/800f999ef133e0d68b60df4d-sfx.wav",
+          "wave_sha256": "24006e2ba99a5591fd0c0af8c441fe491cd585331f62bc28e90bf2d2df72ffff"
+        }
+      ]
+    },
+    {
+      "id": "UI_Star_2",
+      "gain": 1.0,
+      "channel": 1,
+      "variants": [
+        {
+          "clip_sha256": "b27814649f6924383f2006a5c8eef0ae9c9d6a9674bf5c5dd17e3611f188256c",
+          "ogg": "assets/audio/b27814649f6924383f2006a5.ogg",
+          "ogg_sha256": "05ce1f31200b20c25dac6da29da44588f01402dbe40b20af30ed1c54b4d2c878",
+          "pcm_sha256": "1410e3be36294f8236a923fd2aa0661365be0b97dcfb100c9a9bde14dd28057d",
+          "frames": 61377,
+          "channels": 1,
+          "sample_rate": 44100,
+          "wave": "assets/audio/b27814649f6924383f2006a5-sfx.wav",
+          "wave_sha256": "8a5b64b36052ed1d10f61358245b2318a8cbce186535bca1a79c939b662663cc"
+        }
+      ]
+    },
+    {
+      "id": "UI_Star_3",
+      "gain": 1.0,
+      "channel": 1,
+      "variants": [
+        {
+          "clip_sha256": "f9060b9d476be68bc2c3721ea7ffc4faf28292869e552f9d735dc861e3f5ab09",
+          "ogg": "assets/audio/f9060b9d476be68bc2c3721e.ogg",
+          "ogg_sha256": "51648d1baa181f523cd6988c8c4afd165e3ccae4e6d7247f517923cdb004a274",
+          "pcm_sha256": "c80b88ba0a2d77758aa28ab0ad93bb9e65e9364c3d296a869b388a365240681f",
+          "frames": 94397,
+          "channels": 1,
+          "sample_rate": 44100,
+          "wave": "assets/audio/f9060b9d476be68bc2c3721e-sfx.wav",
+          "wave_sha256": "7d79fb1f19f5311005633be4a327b5f4e1353bd9f8e0b5eda4221f2a170aa5a5"
+        }
+      ]
     }
   ],
   "actor_cues_sha256": "e7eb14bfe592ab9b1d9be0559d4c9747f241690abe06f88ebbba18b57df1be14",
   "reward_cues_sha256": "1c019b1fbe947e23e584c40ff1990b1fc2870f26d1a78dc34c88afc6a80a6157",
+  "star_cues_sha256": "cac70648eeeb010876ec236164810b2f155ff92333199ef6a847c3089f8c01c9",
   "limitations": [
     "Initial generic button routing; exact authored per-control cues remain pending.",
     "Native buses, spatialization, pitch/priority, looping ambient cues and full presentation parity remain pending.",

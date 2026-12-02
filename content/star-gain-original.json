@@ -169,7 +169,7 @@
       "clip_sha256": "800f999ef133e0d68b60df4d0c91bb012412729ca32fa0d51013c87aa557450b",
       "frames": 53220,
       "sample_rate": 44100,
-      "runtime_status": "Available source audio; playback routing remains future work."
+      "runtime_status": "Original cue configuration verified against the audio catalog."
     },
     {
       "id": "UI_Star_2",
@@ -187,7 +187,7 @@
       "clip_sha256": "b27814649f6924383f2006a5c8eef0ae9c9d6a9674bf5c5dd17e3611f188256c",
       "frames": 61377,
       "sample_rate": 44100,
-      "runtime_status": "Available source audio; playback routing remains future work."
+      "runtime_status": "Original cue configuration verified against the audio catalog."
     },
     {
       "id": "UI_Star_3",
@@ -205,7 +205,7 @@
       "clip_sha256": "f9060b9d476be68bc2c3721ea7ffc4faf28292869e552f9d735dc861e3f5ab09",
       "frames": 94397,
       "sample_rate": 44100,
-      "runtime_status": "Available source audio; playback routing remains future work."
+      "runtime_status": "Original cue configuration verified against the audio catalog."
     }
   ],
   "sound_manager": {

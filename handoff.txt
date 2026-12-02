@@ -1,3 +1,21 @@
+Victory playback and star sound checkpoint (2026-12-02)
+Frame-driven playback now records count start on the actual post-intro resume,
+awards at most one threshold star per counting update and flushes remaining
+eligible awards on completion. Stored event times drive both star gain animation
+and UI_Star_1/2/3 one-shot sounds. Reward collection waits one second after the
+actual completion update. Intro stalls postpone counting, with regression coverage.
+The native count/animation/audio event clock now replaces nominal gain sampling.
+398 Rust tests (310 core/88 client),61 recovery tests, Clippy, Windows release,
+seven concurrent native diagnostic voices and1292 captures across24 launches pass.
+The score capture advances real render/update frames and rejects early collection
+clicks before the ordinary button claims once. Save/reload reward checks pass.
+Runtime contains162 definitions/256 original WAVs. Star source manifest and packer
+regeneration reproduce their outputs. Separate DisplayScore, scoring loop, particles,
+full native frame scheduler, automatic victory/wheel choreography and Apple device
+verification remain unfinished. Renderer updates approximate coroutine resumes.
+Malformed nonpositive thresholds use bounded fallback behavior, with regression tests.
+Evidence analysis/victory-playback-checks and score-counting-evidence.json.
+
 Victory star threshold checkpoint (2026-12-02)
 Star gain timing now follows native43652 >=P,2P,3P score thresholds on the
 continuous presentation clock. With shipped pacing2.5, normal gains begin

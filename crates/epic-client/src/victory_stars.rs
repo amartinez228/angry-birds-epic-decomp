@@ -107,32 +107,10 @@ struct Pose {
     rect: Rect,
     saturation: f32,
 }
-/// Nominal threshold times on the continuous presentation clock. Native
-/// coroutine resumption can move gains to later frames, especially after stalls.
-fn gain_started(score: epic_core::scoring::ResultScore, index: usize) -> Option<f32> {
-    if index >= score.stars.min(3) as usize {
-        return None;
-    }
-    let points = score.points.max(0) as f32;
-    let threshold = score.per_star as f32;
-    if threshold <= 0. {
-        return Some(1.);
-    }
-    let required = threshold * (index + 1) as f32;
-    let pacing = original_pacing::SCORING_ANIMATION_MAX_TIME;
-    if points >= required {
-        Some(1. + pacing * (index + 1) as f32 / 4.)
-    } else if index == 0 {
-        Some(1. + pacing * (points / (threshold * 4.)))
-    } else {
-        None
-    }
-}
-
-fn pose(index: usize, score: epic_core::scoring::ResultScore, elapsed: f32, origin: Vec2, scale: f32) -> Pose {
+fn pose(index: usize, gains: &[Option<f32>; 3], elapsed: f32, origin: Vec2, scale: f32) -> Pose {
     let star = &STARS[index];
     let group = vec2(sample_keys(ENTER_X, elapsed), sample_keys(ENTER_Y, elapsed)) * scale;
-    let gain_time = gain_started(score, index).map(|start| elapsed - start);
+    let gain_time = gains[index].map(|start| elapsed - start);
     let earned = gain_time.is_some_and(|age| age >= 0.);
     let gain_time = gain_time.unwrap_or(0.);
     let (gain, saturation) = if earned {
@@ -162,11 +140,11 @@ fn pose(index: usize, score: epic_core::scoring::ResultScore, elapsed: f32, orig
     }
 }
 
-pub fn draw(score: epic_core::scoring::ResultScore, elapsed: f32, origin: Vec2, scale: f32) {
+pub fn draw(gains: &[Option<f32>; 3], elapsed: f32, origin: Vec2, scale: f32) {
     TEXTURE.with(|slot| {
         let texture = slot.get().expect("Initialized victory stars");
         for (index, star) in STARS.iter().enumerate() {
-            let p = pose(index, score, elapsed, origin, scale);
+            let p = pose(index, gains, elapsed, origin, scale);
             // Blend the two original images using the recovered saturation
             // curve. Exact original material shader equivalence is unverified.
             for (rect, alpha) in [(star.desaturated, 1.), (star.colored, p.saturation)] {
@@ -192,8 +170,8 @@ pub fn draw(score: epic_core::scoring::ResultScore, elapsed: f32, origin: Vec2, 
 #[cfg(test)]
 mod tests {
     use super::*;
-    fn result(stars: u8) -> epic_core::scoring::ResultScore {
-        epic_core::scoring::ResultScore { points: stars as i32 * 10_000, per_star: 10_000, stars }
+    fn gains(stars: u8) -> [Option<f32>; 3] {
+        [0, 1, 2].map(|index| (index < stars as usize).then_some(1.625 + index as f32 * 0.625))
     }
     fn near(a: f32, b: f32) {
         assert!((a - b).abs() < 0.0001, "{a} != {b}");
@@ -201,7 +179,7 @@ mod tests {
 
     #[test]
     fn gain_preserves_original_overshoot_and_parent_pivot() {
-        let p = pose(0, result(3), 1.625 + 1. / 12., Vec2::ZERO, 1.);
+        let p = pose(0, &gains(3), 1.625 + 1. / 12., Vec2::ZERO, 1.);
         near(p.rect.w, 178. * 1.25);
         near(p.rect.center().x, -80. - 87. * 1.25);
         near(p.rect.center().y, -(4. + 86. * 1.25));
@@ -216,26 +194,13 @@ mod tests {
     fn one_two_and_three_star_results_keep_unearned_stars_desaturated() {
         for count in 0..=3 {
             for (index, star) in STARS.iter().enumerate() {
-                let p = pose(index, result(count), 5., Vec2::ZERO, 1.);
+                let p = pose(index, &gains(count), 5., Vec2::ZERO, 1.);
                 near(p.saturation, if index < count as usize { 1. } else { 0. });
                 near(p.rect.w, star.size[0]);
             }
         }
-        near(pose(1, result(3), 2.2, Vec2::ZERO, 1.).saturation, 0.);
-        near(pose(2, result(3), 2.8, Vec2::ZERO, 1.).saturation, 0.);
-    }
-
-    #[test]
-    fn gains_follow_score_thresholds_and_minimum_star_completion() {
-        let three = result(3);
-        assert_eq!((0..3).map(|i| gain_started(three, i)).collect::<Vec<_>>(),
-            vec![Some(1.625), Some(2.25), Some(2.875)]);
-        let low = epic_core::scoring::ResultScore { points: 4_000, per_star: 10_000, stars: 1 };
-        near(gain_started(low, 0).unwrap(), 1.25);
-        assert!(gain_started(low, 1).is_none());
-        assert_eq!(gain_started(epic_core::scoring::ResultScore { points: 0, ..low }, 0), Some(1.));
-        near(pose(0, three, 1.624, Vec2::ZERO, 1.).saturation, 0.);
-        near(pose(0, three, 1.625 + 1. / 12., Vec2::ZERO, 1.).saturation, 1.);
+        near(pose(1, &gains(3), 2.2, Vec2::ZERO, 1.).saturation, 0.);
+        near(pose(2, &gains(3), 2.8, Vec2::ZERO, 1.).saturation, 0.);
     }
 
     #[test]

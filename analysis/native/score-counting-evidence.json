@@ -18,6 +18,7 @@
     "Duration now uses ScoringAnimationMaxTime2.5 times m_Score/(4*truncate(m_NeededScoreFor3Stars/3)). Core ResultScore.per_star supplies the recovered threshold.",
     "Original intro sharedassets10.assets clip16 BattleWon_Step1_Enter lasts1 second and is owned by level10 Animation651, referenced at byte144 of result controller1019.",
     "Continuous display time approximates native realtime polling and coroutine frame resumption. Star animation triggers, display-score separation and score-counting loop remain unfinished.",
-    "Native threshold branches award at >=P,2P,3P, giving continuous nominal gain times1+M/4,1+M/2,1+3M/4. A score belowP receives its minimum first star when counting completes. In-progress counting awards at most one star per resume, while completion may flush several before the one-second wait. Current rendering uses continuous nominal gain times."
+    "Native threshold branches award at >=P,2P,3P, giving continuous nominal gain times1+M/4,1+M/2,1+3M/4. A score belowP receives its minimum first star when counting completes. In-progress counting awards at most one star per resume, while completion may flush several before the one-second wait. Nominal times describe unstalled playback; current gain clocks use delivered frame events.",
+    "Frame-driven VictoryPlayback now records actual post-intro count start at the first resumed frame, emits one threshold star per in-progress update, flushes completion awards, starts gain clocks/sounds together and waits one second from actual completion before enabling collection. Captures exercise rejected early clicks through the normal UI."
   ]
 }

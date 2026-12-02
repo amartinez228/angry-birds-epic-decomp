@@ -159,4 +159,7 @@ const SOUNDS: &[Definition] = &[
     Definition { id: "ui_combat_wheeloffortune_01", gain: f32::from_bits(0x3f800000), waves: &[include_bytes!("../../../assets/audio/fabdb9b3dea5e9ff9b5b2dd3-sfx.wav")] },
     Definition { id: "ui_combat_wheeloffortune_basicprize_01", gain: f32::from_bits(0x3f400000), waves: &[include_bytes!("../../../assets/audio/c5377fbfacc949790ade3849-sfx.wav")] },
     Definition { id: "ui_combat_wheeloffortune_mainprize_01", gain: f32::from_bits(0x3f400000), waves: &[include_bytes!("../../../assets/audio/b6de94a8f03a5e406ac48024-sfx.wav")] },
+    Definition { id: "UI_Star_1", gain: f32::from_bits(0x3f800000), waves: &[include_bytes!("../../../assets/audio/800f999ef133e0d68b60df4d-sfx.wav")] },
+    Definition { id: "UI_Star_2", gain: f32::from_bits(0x3f800000), waves: &[include_bytes!("../../../assets/audio/b27814649f6924383f2006a5-sfx.wav")] },
+    Definition { id: "UI_Star_3", gain: f32::from_bits(0x3f800000), waves: &[include_bytes!("../../../assets/audio/f9060b9d476be68bc2c3721e-sfx.wav")] },
 ];

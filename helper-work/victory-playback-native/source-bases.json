@@ -1,0 +1,95 @@
+{
+  "base_commit": "60d4ed30cd74dbe4f14f77778ea41c9eb69a5f39",
+  "files": [
+    {
+      "path": "CONTINUING.md",
+      "normalization": "UTF-8/LF",
+      "base_sha256": "963f9eb954b2888de6d2b04762a7af513e8024b04f0e52773ffcb9b042cbb77e",
+      "new_sha256": "973bfb094e0277fd6f5be607acb87b2e757e80d6cd2a101cdea12f201ca2ee3e"
+    },
+    {
+      "path": "RECONSTRUCTION.json",
+      "normalization": "UTF-8/LF",
+      "base_sha256": "ec9ef87d27166d8224559310001127107caf20ead11a2cc47e216cd90f8ef258",
+      "new_sha256": "78d95ba20b0fa585ac0bf9e4a06f71cf9b8a41d50da8cb55ce71af82ba2b07af"
+    },
+    {
+      "path": "analysis/native/score-counting-evidence.json",
+      "normalization": "UTF-8/LF",
+      "base_sha256": "28c5a51c6c1c10405f735df420169a452c7e2e470accd849e7cd8c2c73bb0170",
+      "new_sha256": "476ad4c1a65b49ce1bd48e625215c4831c43442fed5270aaa4fc26b2892d6fc6"
+    },
+    {
+      "path": "content/sfx-runtime.json",
+      "normalization": "UTF-8/LF",
+      "base_sha256": "8dbfbbf79ffacd15c26384d6e181779e1a54f16c653672847cc071650a7c8da9",
+      "new_sha256": "d035bf67614cd680a81e98fa109a6109509f343dbc986b3b236b9d04ef7d04ae"
+    },
+    {
+      "path": "content/star-gain-original.json",
+      "normalization": "UTF-8/LF",
+      "base_sha256": "e9e0538f285ce6b4df422cf1aec74674c3d9c3b36e129e3022c750ca407ff4f0",
+      "new_sha256": "cac70648eeeb010876ec236164810b2f155ff92333199ef6a847c3089f8c01c9"
+    },
+    {
+      "path": "crates/epic-client/src/main.rs",
+      "normalization": "UTF-8/LF",
+      "base_sha256": "54224ed2bf3f5162c8351f1421402b723babf868030a6652aa6cd9e06c549eb1",
+      "new_sha256": "b61dd09cf883875f474c84b812ca5ea40eac007971534eb123852240eca1670f"
+    },
+    {
+      "path": "crates/epic-client/src/sfx.rs",
+      "normalization": "UTF-8/LF",
+      "base_sha256": "dc5e8fdab7681920b3c8524f200d58af8dc2e4c748a22288d9a08d61e83e0160",
+      "new_sha256": "65bc83e745ecda7d83ab9d1038a6670efcb6c4d0ac7d651f8ab9847fd3dfe0ea"
+    },
+    {
+      "path": "crates/epic-client/src/sfx_generated.rs",
+      "normalization": "UTF-8/LF",
+      "base_sha256": "0337ec0bb43568e7e955aee51f7fcbde920e4e0701c954debd398fa2af8fbcc2",
+      "new_sha256": "9efa8546a7bf190868800d788757c19ccaa88172fb0e0f26c19b79209024c523"
+    },
+    {
+      "path": "crates/epic-client/src/victory_playback.rs",
+      "normalization": "UTF-8/LF",
+      "base_sha256": null,
+      "new_sha256": "34ba20b2643efdc576af792c2f1b9ca127254432c2869de2343ce847b587ba14"
+    },
+    {
+      "path": "crates/epic-client/src/victory_stars.rs",
+      "normalization": "UTF-8/LF",
+      "base_sha256": "e2b6abfd6d2c1f340d40f13e21574379bdb4971f8195921773f85c246d6d36d1",
+      "new_sha256": "d7137577595121b8fbc7191e07d04ab7298b6106d4b778c57158a314c092a0d6"
+    },
+    {
+      "path": "handoff.txt",
+      "normalization": "UTF-8/LF",
+      "base_sha256": "ae79b195c5ef2b5d8aca7acec79677a88385c0d19521703c40584af44039c45c",
+      "new_sha256": "38d793815dfc1067c16e958c69651d58772e9a4ad7228be826542234b47449ba"
+    },
+    {
+      "path": "tools/build_sfx_runtime.py",
+      "normalization": "UTF-8/LF",
+      "base_sha256": "b194c0207f42051e47cbf8c4038825b3cc706bfca916b16978797ee1995e6e46",
+      "new_sha256": "9eda9c375ef1ee83e8d4c5ec0974f9ba52948517be5ab3a61782db7e15a8622e"
+    },
+    {
+      "path": "tools/recover_star_gain.py",
+      "normalization": "UTF-8/LF",
+      "base_sha256": "667f7f29c87dbf9fd022f0900a40c97d9d8bf0fd806b6840b797527d18acb24b",
+      "new_sha256": "187ff4736c965be0bdc7dbf60d8482378df6c60c67863bb8fd96c6a6fd7fffb7"
+    },
+    {
+      "path": "tools/smoke_sfx.py",
+      "normalization": "UTF-8/LF",
+      "base_sha256": "063ebd14832be3ba8938e148821670c8d55b15bc6fb753284f4da67bd69c9df4",
+      "new_sha256": "bf0d4714603b8d4c1cdcbe18e07353cd04beccda5000e5c46c095172f0945065"
+    },
+    {
+      "path": "tools/test_recovery.py",
+      "normalization": "UTF-8/LF",
+      "base_sha256": "c43c040196d6bb7650dec41ab4bc3aecd4cfc64f6db0f2a71ffaa4f9c83913d5",
+      "new_sha256": "9c07144789bda2afad1be3ff3690d9b9c8efca957c6c1183c8ab2d26a558fb48"
+    }
+  ]
+}

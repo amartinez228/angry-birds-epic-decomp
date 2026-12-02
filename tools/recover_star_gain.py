@@ -92,7 +92,7 @@ def recover():
                            parameters=parameters, asset_names=original['asset_names'],
                            clip_sha256=sound_clip['sha256'], frames=sound_clip['sample_count'],
                            sample_rate=sound_clip['sample_rate'],
-                           runtime_status='Available source audio; playback routing remains future work.'))
+                           runtime_status='Original cue configuration verified against the audio catalog.'))
 
     return dict(source_build='com.rovio.gold 3.0.27463.4821',
                 clip=dict(source=source, path_id=2, name=parsed['name'], duration=parsed['max_key_time'],

@@ -21,6 +21,7 @@ mod sound_cues;
 mod ui_motion;
 mod ui_skin;
 mod victory_stars;
+mod victory_playback;
 use characters::{Actor, CharacterArt};
 use epic_core::effects::{Side, Source};
 use presentation::Presentation;
@@ -596,6 +597,7 @@ async fn main() {
     let mut reward_started_at = 0.;
     let mut reward_motion = reward_motion::RewardMotion::default();
     let mut victory_clock = victory_stars::VictoryClock::default();
+    let mut victory_playback = victory_playback::VictoryPlayback::default();
     let mut mode = Mode::Attack;
     let target = render_target(W as u32, H as u32);
     target.texture.set_filter(FilterMode::Linear);
@@ -640,6 +642,8 @@ async fn main() {
     let hud_capture = false;
     #[cfg(not(target_arch = "wasm32"))]
     let mut capture_index = if hud_capture { 52usize } else { 0usize };
+    #[cfg(not(target_arch = "wasm32"))]
+    let mut capture_score_frame = 0u32;
     #[cfg(not(target_arch = "wasm32"))]
     let mut hud_target = 0usize;
     #[cfg(not(target_arch = "wasm32"))]
@@ -1559,6 +1563,7 @@ async fn main() {
         }
         if screen != Screen::Battle {
             victory_clock.observe(false, ui_now);
+            victory_playback.reset();
         }
         let mut changed = false;
         let mut toggle_music = false;
@@ -3160,7 +3165,11 @@ async fn main() {
                     );
                     #[cfg(not(target_arch = "wasm32"))]
                     let victory_elapsed = if automated_capture && !hud_capture {
-                        2.
+                        if exercise_score && capture_index == 6 {
+                            capture_score_frame as f32
+                        } else {
+                            2.
+                        }
                     } else {
                         victory_elapsed
                     };
@@ -3183,6 +3192,15 @@ async fn main() {
                     } else {
                         victory_elapsed
                     };
+                    if fight.outcome == Outcome::Won && !presentation.busy(presentation_now) {
+                        if let Some(score) = fight.result_score() {
+                            for index in victory_playback.update(score, victory_elapsed) {
+                                sound_effects.cue(["UI_Star_1", "UI_Star_2", "UI_Star_3"][index]);
+                            }
+                        }
+                    } else {
+                        victory_playback.reset();
+                    }
                     if (fight.outcome == Outcome::Won || fight.outcome == Outcome::Lost)
                         && !presentation.busy(presentation_now)
                     {
@@ -3221,7 +3239,7 @@ async fn main() {
                         if won {
                             if let Some(score) = fight.result_score() {
                                 victory_stars::draw(
-                                    score,
+                                    &victory_playback.gains(),
                                     victory_elapsed,
                                     vec2(550., 390.),
                                     0.65,
@@ -3230,11 +3248,7 @@ async fn main() {
                                     &format!(
                                         "{} / 3 stars  |  {} points",
                                         score.stars,
-                                        victory_stars::score_points(
-                                            score.points.max(0) as u32,
-                                            score.per_star,
-                                            victory_elapsed,
-                                        )
+                                        victory_playback.points()
                                     ),
                                     345.,
                                     455.,
@@ -3278,7 +3292,7 @@ async fn main() {
                             } else {
                                 "Return to camp"
                             },
-                            true,
+                            !won || victory_playback.ready(),
                         ) {
                             if won {
                                 match fight.claim(&mut profile) {
@@ -3388,8 +3402,14 @@ async fn main() {
             let score = battle.as_ref().unwrap().result_score().unwrap();
             assert_eq!(score.points, 24000);
             assert_eq!(score.stars, 3);
-            assert_eq!(profile.stars[0], 3);
-            assert_eq!(battle.as_ref().unwrap().outcome, Outcome::Claimed);
+            if victory_playback.ready() {
+                assert_eq!(profile.stars[0], 3);
+                assert_eq!(battle.as_ref().unwrap().outcome, Outcome::Claimed);
+                assert_eq!(screen, Screen::Rewards);
+            } else {
+                assert_eq!(battle.as_ref().unwrap().outcome, Outcome::Won);
+                assert_eq!(screen, Screen::Battle, "Early reward clicks must be rejected");
+            }
         }
         #[cfg(not(target_arch = "wasm32"))]
         if capture_dir.is_some() && exercise_mastery && capture_index == 5 {
@@ -3495,6 +3515,14 @@ async fn main() {
         next_frame().await;
         #[cfg(not(target_arch = "wasm32"))]
         if let Some(directory) = &capture_dir {
+            if exercise_score && capture_index == 6 && screen != Screen::Rewards {
+                // Advance through real render/update frames while repeatedly
+                // clicking the disabled claim button. Export this capture only
+                // after normal playback readiness lets the real UI claim it.
+                assert!(capture_score_frame < 16, "Victory capture must become ready");
+                capture_score_frame += 1;
+                continue;
+            }
             if capture_index == 23 && !capture_opened_resources {
                 assert!(
                     screen == Screen::Resources,

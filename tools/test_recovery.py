@@ -30,10 +30,19 @@ class RecoveryTests(unittest.TestCase):
     def test_original_star_gain_assets_and_native_threshold_branches(self):
         from recover_star_gain import recover
         report = recover()
-        self.assertEqual(report, json.loads((ROOT/'content/star-gain-original.json').read_text(encoding='utf-8')))
+        import hashlib
+        star_data = (ROOT/'content/star-gain-original.json').read_text(encoding='utf-8')
+        runtime = json.loads((ROOT/'content/sfx-runtime.json').read_text(encoding='utf-8'))
+        self.assertEqual(hashlib.sha256(star_data.encode('utf-8')).hexdigest(), runtime['star_cues_sha256'])
+        self.assertEqual(report, json.loads(star_data))
         self.assertEqual(report['clip']['duration'], 1.0)
         self.assertEqual([owner['animation_id'] for owner in report['owners']], [630, 627, 631])
         _, native, _, _, offset = self._native_evidence('score-counting-evidence.json')
+        for address, target in [(0xa48be0, 0x17755ca), (0xa49075, 0x10c6754),
+                                (0xa49399, 0x10c6754), (0xa497e4, 0x10c6754)]:
+            at = offset(address)
+            self.assertEqual(native[at], 0xe8)
+            self.assertEqual(address+5+struct.unpack_from('<i',native,at+1)[0], target)
         for address, encoded in [(0xa49537, '6b4f0803'), (0xa4953b, '394f10'),
                                  (0xa4953e, '0f8c'), (0xa49551, '3b4f08'),
                                  (0xa49554, '0f8c'), (0xa48ddd, '837f1400')]:
@@ -106,7 +115,7 @@ class RecoveryTests(unittest.TestCase):
         original = sound_manager(Scene(Extractor()).file('level1')[0][111][1])
         by_hash = {clip['sha256']: clip for clip in catalog['clips']}
         decoder = AudioDecoder()
-        self.assertEqual(len(runtime['sounds']), 159)
+        self.assertEqual(len(runtime['sounds']), 162)
         seen = set()
         for sound in runtime['sounds']:
             native = next(s for s in original['sounds'] if s['id'] == sound['id'])
@@ -132,7 +141,7 @@ class RecoveryTests(unittest.TestCase):
                     self.assertEqual((audio.getnframes(), audio.getnchannels(), audio.getframerate(), audio.getsampwidth()),
                                      (frames, channels, rate, 2))
                     self.assertEqual(audio.readframes(frames), pcm)
-        self.assertEqual(len(seen), 253)
+        self.assertEqual(len(seen), 256)
 
     def test_original_reward_sound_components_entry_event_and_native_prize_branch(self):
         import hashlib

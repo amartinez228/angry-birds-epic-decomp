@@ -32,15 +32,14 @@ def main():
     sounds = json.loads((ROOT / 'content/sfx-runtime.json').read_text(encoding='utf-8'))['sounds']
     for sound in sounds:
         if sound['id'] not in ['UI_Gen_Button_Pressed', 'UI_Gen_Button_Released', 'Character_Red_Attack_1',
-                               'UI_Combat_WheelOfFortune_Enter', 'ui_combat_wheeloffortune_01',
-                               'ui_combat_wheeloffortune_basicprize_01', 'ui_combat_wheeloffortune_mainprize_01']:
+                               'ui_combat_wheeloffortune_mainprize_01', 'UI_Star_1', 'UI_Star_2', 'UI_Star_3']:
             continue
         assert f'{sound["id"]}: accepted' in output, output
     assert 'Music and independent SFX buffers: accepted' in output, output
     assert 'SFX concurrent completion and cleanup: passed' in output, output
     assert result.returncode == 0 and not result.stderr, output
     assert not (directory / 'local.data').exists(), 'Audio check wrote player preferences'
-    print('PASS: button, Red attack and all four reward cues accepted as independent native voices beside music.')
+    print('PASS: button, Red attack, main prize and all three star cues accepted as independent native voices beside music.')
     print('PASS: buffers completed, native cleanup succeeded, and no player save was created.')
     print('Evidence:', directory)
 
