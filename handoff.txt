@@ -1,3 +1,24 @@
+Cave combat-hotspot selection and estimate checkpoint (2026-12-02)
+Playable cave selection now filters native HotspotType::Battle1. The original
+312 hotspots include260 Battle hotspots with520 battle variants and52 traversal
+Nodes. The51 placeholder battle references on entrance/exit Nodes are excluded
+from the selectable encounter list. The generated source data stays intact.
+Recovered enum values and original table counts are verified by a recovery test.
+A Rust regression checks authored combat ordering on every floor and rejects
+traversal placeholders. Live battle indices are transient; profile saves do
+not persist them. Boss-variant badges and full traversal/unlock UI remain work.
+416 Rust tests (319 core/97 client),64 Python recovery checks, Clippy, Windows
+release and52 isolated UI captures pass. Evidence:
+analysis/cave-hotspots-ui-1796234343491137800;
+analysis/native/cave-hotspots-evidence.json.
+The extra-mode sweep now covers757 combat selections, claims711 victories and
+reports46 defensive stalemates. Earlier808/571 totals included51 Node links.
+Updated end-to-end completion estimate is about75%, range70-80%, low confidence.
+It covers the full recreation and Windows/macOS/iOS release verification.
+Remaining effort includes combat/status/callback precision, cave/native spawning
+and progression rules, scene/camera/animation fidelity, audio mixing, Apple
+packages/device tests and a manual original-game playthrough comparison.
+
 Chronicle Cave wave progression checkpoint (2026-12-02)
 Imported the latest Desktop source/evidence into the Git continuation before
 making this change. Cave battles now retain their configured wave count and

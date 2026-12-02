@@ -71,6 +71,9 @@ pub fn floor_battles(floor_index: usize) -> Vec<&'static CaveBattleDefinition> {
     f.hotspots
         .iter()
         .filter_map(|hs_id| hotspot(hs_id))
+        // Native HotspotType::Battle is1. Node links may retain placeholder
+        // battle IDs, but they are entrance/exit traversal points.
+        .filter(|hs| hs.hotspot_type == 1)
         .flat_map(|hs| hs.battle_ids.iter().copied())
         .filter_map(battle)
         .collect()
@@ -252,6 +255,23 @@ impl crate::Battle {
 mod tests {
     use super::*;
     use crate::loot::SeededLoot;
+
+    #[test]
+    fn cave_selection_excludes_traversal_nodes_with_placeholder_battle_ids() {
+        let mut count = 0;
+        for floor in FLOORS {
+            let expected: Vec<_> = floor.hotspots.iter()
+                .filter_map(|id| hotspot(id))
+                .filter(|node| node.hotspot_type == 1)
+                .flat_map(|node| node.battle_ids.iter().copied()).collect();
+            let actual: Vec<_> = floor_battles(floor.index as usize).iter().map(|b| b.id).collect();
+            assert_eq!(actual, expected);
+            count += actual.len();
+        }
+        assert_eq!(count, 520);
+        assert_eq!(HOTSPOTS.iter().filter(|h| h.hotspot_type == 3).map(|h| h.battle_ids.len()).sum::<usize>(), 51);
+        assert!(floor_battles(FLOORS.len()).is_empty());
+    }
 
     #[test]
     fn every_cave_wave_uses_its_table_and_continues_the_seeded_draws() {

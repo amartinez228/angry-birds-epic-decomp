@@ -27,6 +27,17 @@ from recover_loot import entry as decode_loot_entry
 
 
 class RecoveryTests(unittest.TestCase):
+    def test_cave_hotspot_types_and_combat_variant_counts_match_original(self):
+        from recover_crafting import parse_pb
+        self._native_evidence('cave-hotspots-evidence.json')
+        tables, _ = load_tables()
+        rows = [parse_pb(r) for r in tables['ChronicleCaveHotspotBalancingData']]
+        combat = [r for r in rows if r.get(2, [0])[0] == 1]
+        nodes = [r for r in rows if r.get(2, [0])[0] == 3]
+        self.assertEqual((len(combat), len(nodes)), (260, 52))
+        self.assertEqual(sum(len(r.get(3, [])) for r in combat), 520)
+        self.assertEqual(sum(len(r.get(3, [])) for r in nodes), 51)
+
     def test_original_star_gain_assets_and_native_threshold_branches(self):
         from recover_star_gain import recover
         report = recover()
