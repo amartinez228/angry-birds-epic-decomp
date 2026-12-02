@@ -6,9 +6,11 @@ use epic_core::scoring::ResultScore;
 #[derive(Default)]
 pub struct VictoryPlayback {
     score: Option<ResultScore>,
+    display_score: Option<i32>,
     last_elapsed: Option<f32>,
     count_started: Option<f32>,
     points: u32,
+    display_points: u32,
     gains: [Option<f32>; 3],
     next_star: usize,
     ready_at: Option<f32>,
@@ -28,20 +30,42 @@ impl VictoryPlayback {
         self.ready
     }
 
+    #[cfg(test)]
     pub fn points(&self) -> u32 {
         self.points
+    }
+
+    pub fn display_points(&self) -> u32 {
+        self.display_points
+    }
+
+    pub fn counting_sound(&self) -> bool {
+        self.count_started.is_some() && self.ready_at.is_none()
     }
 
     /// Call once per presented frame. A repeated timestamp can represent a new
     /// coroutine resume, but a star index is emitted only once before reset.
     pub fn update(&mut self, score: ResultScore, elapsed: f32) -> Vec<usize> {
+        self.update_with_display(score, score.points, elapsed)
+    }
+
+    pub fn update_with_display(
+        &mut self,
+        score: ResultScore,
+        display_score: i32,
+        elapsed: f32,
+    ) -> Vec<usize> {
         let mut events = Vec::new();
         if !elapsed.is_finite() {
             return events;
         }
-        if self.score != Some(score) || self.last_elapsed.is_some_and(|last| elapsed < last) {
+        if self.score != Some(score)
+            || self.display_score != Some(display_score)
+            || self.last_elapsed.is_some_and(|last| elapsed < last)
+        {
             self.reset();
             self.score = Some(score);
+            self.display_score = Some(display_score);
         }
         self.last_elapsed = Some(elapsed);
         if let Some(ready_at) = self.ready_at {
@@ -56,6 +80,7 @@ impl VictoryPlayback {
         let count_started = *self.count_started.get_or_insert(elapsed);
 
         let total = score.points.max(0) as u32;
+        let display_total = display_score.max(0) as u32;
         let star_count = score.stars.min(3) as usize;
         // The native resume checks the PREVIOUS count before calculating the
         // current frame. Completion can therefore occur one frame after the
@@ -68,13 +93,18 @@ impl VictoryPlayback {
                 self.award(elapsed, &mut events);
             }
             self.points = total;
+            self.display_points = display_total;
             self.ready_at = Some(elapsed + 1.);
             return events;
         }
 
-        self.points = crate::victory_stars::score_points(
-            total, score.per_star, 1. + elapsed - count_started,
-        ).min(total);
+        let progress = crate::victory_stars::score_progress(
+            total,
+            score.per_star,
+            1. + elapsed - count_started,
+        );
+        self.points = ((total as f32 * progress) as u32).min(total);
+        self.display_points = ((display_total as f32 * progress) as u32).min(display_total);
         // In-progress counting awards at most one star per native resume.
         if self.next_star < star_count && self.reached_threshold(score.per_star) {
             self.award(elapsed, &mut events);
@@ -229,5 +259,36 @@ mod tests {
         assert_eq!(playback.update(malformed, 5.), vec![2]);
         assert!(playback.update(malformed, 5.).is_empty());
         assert_eq!(playback.gains(), [Some(1.), Some(5.), Some(5.)]);
+    }
+
+    #[test]
+    fn counting_sound_tracks_active_nonzero_counting_and_display_score_separately() {
+        let mut playback = VictoryPlayback::default();
+        let result = score(20_000, 2);
+        // Intro phase keeps the ticker sound silent.
+        assert!(playback.update_with_display(result, 40_000, 0.5).is_empty());
+        assert!(!playback.counting_sound());
+        // Counting begins after intro; duration follows m_Score (20_000 / 40_000 * 2.5 = 1.25s).
+        assert!(playback.update_with_display(result, 40_000, 1.0).is_empty());
+        assert!(playback.counting_sound());
+        assert_eq!(playback.points(), 0);
+        assert_eq!(playback.display_points(), 0);
+        // At 50% progress (elapsed = 1.625), points = 10_000 (1 star) and display_points = 20_000.
+        assert_eq!(playback.update_with_display(result, 40_000, 1.625), vec![0]);
+        assert!(playback.counting_sound());
+        assert_eq!(playback.points(), 10_000);
+        assert_eq!(playback.display_points(), 20_000);
+        // Reaching total completes on the following resume and stops the ticker sound.
+        assert_eq!(playback.update_with_display(result, 40_000, 2.25), vec![1]);
+        assert!(playback.counting_sound());
+        assert!(playback.update_with_display(result, 40_000, 2.26).is_empty());
+        assert!(!playback.counting_sound());
+        assert_eq!(playback.points(), 20_000);
+        assert_eq!(playback.display_points(), 40_000);
+
+        // Zero-point wins resolve on the first resume without starting a looping ticker.
+        playback.reset();
+        assert_eq!(playback.update_with_display(score(0, 1), 0, 1.0), vec![0]);
+        assert!(!playback.counting_sound());
     }
 }

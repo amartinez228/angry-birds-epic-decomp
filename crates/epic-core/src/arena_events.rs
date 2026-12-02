@@ -154,7 +154,7 @@ impl crate::Battle {
         seed: u64,
     ) -> Result<Self, &'static str> {
         let def = event_battle(hotspot_id).ok_or("Unknown Event Mini-Campaign battle")?;
-        let mut battle = Self::new_with_seed(profile, 0, seed)?;
+        let mut battle = Self::new_with_party(profile, 0, def.max_birds.max(1), seed)?;
         battle.event_hotspot = Some(def.hotspot_id);
         battle.waves = def.waves.len().max(1) as u32;
         if battle.heroes.len() > def.max_birds {
@@ -187,7 +187,7 @@ impl crate::Battle {
         banner_emblem: &str,
         seed: u64,
     ) -> Result<Self, &'static str> {
-        let mut battle = Self::new_with_seed(profile, 0, seed)?;
+        let mut battle = Self::new_with_party(profile, 0, 3, seed)?;
         battle.arena = true;
         battle.waves = 1;
         let lvl = opponent_level.max(1) as i32;
@@ -325,6 +325,7 @@ mod tests {
         )
         .unwrap();
         assert!(pvp.arena);
+        assert_eq!(pvp.heroes.len(), 3);
         assert_eq!(pvp.enemies.len(), 4);
         assert_eq!(pvp.enemies[0].name, "Arena Banner");
         pvp.heroes[0].hp = 0;

@@ -32,7 +32,8 @@ def main():
     sounds = json.loads((ROOT / 'content/sfx-runtime.json').read_text(encoding='utf-8'))['sounds']
     for sound in sounds:
         if sound['id'] not in ['UI_Gen_Button_Pressed', 'UI_Gen_Button_Released', 'Character_Red_Attack_1',
-                               'ui_combat_wheeloffortune_mainprize_01', 'UI_Star_1', 'UI_Star_2', 'UI_Star_3']:
+                               'ui_combat_wheeloffortune_mainprize_01', 'ui_combat_resultticker_01',
+                               'UI_Star_1', 'UI_Star_2', 'UI_Star_3']:
             continue
         assert f'{sound["id"]}: accepted' in output, output
     assert 'Music and independent SFX buffers: accepted' in output, output

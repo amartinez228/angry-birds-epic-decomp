@@ -74,7 +74,7 @@ impl crate::Battle {
     ) -> Result<Self, &'static str> {
         let day = weekday % 7;
         let wave = DUNGEON_WAVES[day];
-        let mut battle = Self::new_with_seed(profile, 0, seed)?;
+        let mut battle = Self::new_with_party(profile, 0, 3, seed)?;
         battle.dungeon = Some(day);
         battle.waves = 1;
         let level = profile.level().max(1) as i32;

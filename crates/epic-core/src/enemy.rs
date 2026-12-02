@@ -18,7 +18,7 @@ pub struct EnemyAi {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{effects::Effects, Profile, PIGS};
+    use crate::{effects::Effects, Profile, Side, PIGS};
     #[test]
     fn enemy_conditional_damage_uses_the_same_curse_rules_as_birds() {
         let mut battle = battle("pig_minion_rogue_bird1_1hit");
@@ -402,6 +402,91 @@ mod tests {
         assert_eq!(battle.enemies[1].hp, 9);
         assert_eq!(battle.enemies[1].summed_heal_per_turn, 0.);
         assert_eq!(battle.enemies[2].hp, 1);
+    }
+
+    #[test]
+    fn healing_flash_self_damage_arms_undead_revival_like_the_native_service() {
+        let mut battle = flash_fixture();
+        let undead = *SKILLS
+            .iter()
+            .find(|skill| skill.id == "pig_passive_undead")
+            .unwrap();
+        battle.apply_passive_skill(Side::Pigs, 0, undead);
+        battle.enemies[0].hp = 50;
+        battle.execute_enemy_skill(0, 0, flash_skill());
+        // Native38765 resolves CurrentHealth through DealDamageFromCurrentTurn,
+        // whose lethal path dispatches OnAllHealthLost (Undead/ReviveOnDeath).
+        assert_eq!(battle.enemies[0].hp, 0);
+        assert_eq!(battle.enemies[0].ai.undead_revive, Some((2, 100.)));
+    }
+
+    #[test]
+    fn healing_flash_self_damage_bypasses_attack_pipeline_damage_guards() {
+        let mut battle = flash_fixture();
+        battle.enemies[0].hp = 50;
+        battle.enemies[0].effects.apply(
+            "guard",
+            Source::bird(0),
+            -1,
+            EffectKind::IgnoreDamage {
+                threshold: 1_000,
+                ignore_higher: false,
+            },
+        );
+        battle.execute_enemy_skill(0, 0, flash_skill());
+        // ReceiveDamage34649 only evaluates DoNotGetKilledByBird effects on
+        // OnReceiveDamageImmediately; IgnoreDamage belongs to the attack
+        // pipeline and must not survive self-damage.
+        assert_eq!(battle.enemies[0].hp, 0);
+    }
+
+    #[test]
+    fn healing_flash_self_damage_still_dispatches_heal_on_death() {
+        let mut battle = flash_fixture();
+        battle.enemies[0].max_hp = 1000;
+        battle.enemies[0].base_hp_f32 = 1000.;
+        battle.enemies[0].hp = 100;
+        battle.enemies[0].effects.apply(
+            "reborn",
+            Source::pig(0),
+            -1,
+            EffectKind::HealOnDeath(50.),
+        );
+        let removed = battle.enemies[0].self_destruct_self_damage();
+        // ReviveOnDeath sets CurrentHealth to 1, queues 500-1 and returns the
+        // residual hit 1 that DealDamageFromCurrentTurn then subtracts.
+        assert_eq!(removed, 1);
+        assert_eq!(battle.enemies[0].hp, 499);
+    }
+
+    #[test]
+    fn attack_and_self_destruct_uses_the_shared_self_damage_pipeline() {
+        let mut battle = battle("pig_minion_rogue_bird1_1hit");
+        let undead = *SKILLS
+            .iter()
+            .find(|skill| skill.id == "pig_passive_undead")
+            .unwrap();
+        battle.apply_passive_skill(Side::Pigs, 0, undead);
+        battle.enemies[0].effects.apply(
+            "dodge",
+            Source::bird(0),
+            -1,
+            EffectKind::IgnoreDamage {
+                threshold: 1_000,
+                ignore_higher: false,
+            },
+        );
+        battle.enemies[0].hp = 50;
+        battle.enemies[0].max_hp = 1000;
+        let skill = *SKILLS
+            .iter()
+            .find(|skill| skill.id == "pig_attack_bomb_royal")
+            .unwrap();
+        battle.execute_enemy_skill(0, 0, skill);
+        // Native0xee2b41 resolves CurrentHealth through the damage service,
+        // which bypasses attack-pipeline guards and dispatches the lethal path.
+        assert_eq!(battle.enemies[0].hp, 0);
+        assert_eq!(battle.enemies[0].ai.undead_revive, Some((2, 100.)));
     }
 
     #[test]
@@ -857,7 +942,9 @@ impl Battle {
             return;
         }
         if skill.template == "SuicideSkill" {
-            self.enemies[enemy].hp = 0;
+            // Native MoveNext0x6b6679 resolves CurrentHealth through
+            // DealDamageFromCurrentTurn0x6b6cfb with the same self-damage flags.
+            self.enemies[enemy].self_destruct_self_damage();
             self.say(format!("{} self-destructs!", self.enemies[enemy].name));
             return;
         }
@@ -877,7 +964,9 @@ impl Battle {
                     );
                 }
             }
-            self.enemies[enemy].hp = 0;
+            // Native MoveNext0x141ace7 uses the shared self-damage call at
+            // 0x141b613 after applying the dot.
+            self.enemies[enemy].self_destruct_self_damage();
             self.say(format!("{} explodes!", self.enemies[enemy].name));
             return;
         }
@@ -1246,7 +1335,9 @@ impl Battle {
                 .saturating_sub(skill.parameter("ragereduce", 0.) as u32);
         }
         if skill.template == "AttackAndSelfDestruct" {
-            self.enemies[enemy].hp = 0;
+            // Native MoveNext0xee2237 calls DealDamageFromCurrentTurn twice:
+            // the attack target first, then the caster at0xee2b41.
+            self.enemies[enemy].self_destruct_self_damage();
         }
         self.say(format!(
             "{} uses {} for {total} damage.",
@@ -1342,7 +1433,9 @@ impl Battle {
                         .apply(skill.id, source, skill.duration, EffectKind::EvadeChance(pct));
                 }
             }
-            self.enemies[enemy].hp = 0;
+            // Native MoveNext0xed0e1a uses the shared self-damage call at
+            // 0xed148f after applying the evade blessing.
+            self.enemies[enemy].self_destruct_self_damage();
             self.say(format!("{} uses {}.", self.enemies[enemy].name, skill.name));
             return;
         }
@@ -1445,10 +1538,12 @@ impl Battle {
                 self.enemies[i].queue_healing((health * percentage) / 100.);
                 self.enemies[i].resolve_healing();
             }
-            // Preserve the existing disappearance approximation. Native queues
-            // CurrentHealth as self-damage, resolves it, then hides the caster;
-            // full damage/perk/death/visibility ordering remains separate work.
-            self.enemies[enemy].hp = 0;
+            // Native38765 queues the caster's CurrentHealth as self-damage,
+            // resolves it through DealDamageFromCurrentTurn40965 and then hides
+            // the view. Route through the shared lethal-damage tail so Undead
+            // arming and OnAllHealthLost/ReviveOnDeath run; the old hp=0 write
+            // skipped both.
+            self.enemies[enemy].self_destruct_self_damage();
             self.say(format!("{} uses {}.", self.enemies[enemy].name, skill.name));
             return;
         }

@@ -68,18 +68,26 @@ pub fn score_alpha(elapsed: f32) -> f32 {
 
 include!("pacing_generated.rs");
 
-pub fn score_points(points: u32, per_star: i32, elapsed: f32) -> u32 {
+pub fn score_progress(points: u32, per_star: i32, elapsed: f32) -> f32 {
     // Native43652 waits for BattleWon_Step1_Enter, then scales pacing by
     // score / (four star thresholds). The original intro clip lasts1 second.
     if elapsed <= 1. || points == 0 {
-        return 0;
+        return if elapsed > 1. && points == 0 { 1. } else { 0. };
     }
     if per_star <= 0 {
-        return points;
+        return 1.;
     }
     let duration = original_pacing::SCORING_ANIMATION_MAX_TIME
         * (points as f32 / (per_star as f32 * 4.));
-    let progress = ((elapsed - 1.) / duration).clamp(0., 1.);
+    ((elapsed - 1.) / duration).clamp(0., 1.)
+}
+
+#[cfg(test)]
+pub fn score_points(points: u32, per_star: i32, elapsed: f32) -> u32 {
+    if elapsed <= 1. || points == 0 {
+        return 0;
+    }
+    let progress = score_progress(points, per_star, elapsed);
     // Native cvttss2si truncates the displayed contribution toward zero.
     (points as f32 * progress) as u32
 }

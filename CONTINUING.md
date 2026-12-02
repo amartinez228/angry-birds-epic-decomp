@@ -1,3 +1,111 @@
+Extra-mode party and cave-variant checkpoint (2026-12-02)
+Fixed every extra-mode battle inheriting the tutorial encounter's single-bird
+max_birds: Battle::new_with_party now builds the recovered party size for
+Chronicle Cave (per-battle max_birds), events (per-battle max_birds), dungeons
+and Arena (three heroes). Chronicle Cave floor_battles now exposes every hotspot
+battle_id instead of only the first, and the cave screen paginates12 nodes per
+floor page;571 referenced cave battle variants across312 hotspots are selectable.
+The full-content sweep now covers808 cave/event/dungeon/arena battles and claims
+794 victories, with14 verified defensive stalemates where a direct-attack policy
+cannot express the required counterplay. 316 core/97 client Rust tests,58 Python
+recovery tests, Clippy, Windows release and the52-frame capture suite pass.
+Multi-wave cave battles still only spawn waves.first(); boss markers, remaining
+UI cues and the manual playthrough comparison remain. Evidence:
+analysis/cave-variants-and-party-fix-1796232903;
+crates/epic-core/src/campaign_sweep_tests.rs. Independent end-to-end completion
+estimate is now about73% (69-76, low confidence); repository planning estimate
+remains76%.
+
+Full self-destruct skill coverage checkpoint (2026-12-02)
+Extended the native self-damage pipeline from SelfDestructAndHeal to all four
+remaining shipped self-destruct skill coroutines: AttackAndSelfDestruct0xee2237,
+SelfDestructAndApplyDot0x141ace7, ApplyEvadeAndSuicideSkill0xed0e1a and
+SuicideSkill0x6b6679. Each calls DealDamageFromCurrentTurn with the caster as
+target and the same flags (ignoreRage=false, ignoreZeroDamage=true,
+ignoreOnDeathEffect=false, ignorePerks=false); enemy.rs now uses the shared
+self-destruct helper instead of hp=0 for all five. A regression covers Undead
+arming and guard bypass through AttackAndSelfDestruct. 315 core/97 client Rust
+tests,58 Python recovery tests, Clippy, Windows release, thirteen diagnostic
+voices and the52-frame capture suite pass. Perk-on-hit, receive-damage rage,
+ally-death trigger36, SetActive visibility and the SelfDestructOnDamageReceived
+effect remain unfinished. Evidence:
+analysis/native/self-damage-pipeline-evidence.json.
+
+Full-campaign sweep and popup cues checkpoint (2026-12-02)
+Added a full main-island integration sweep: all167 imported encounters are won
+with boosted heroes, exercising wave spawning, enemy turns, dodge-style
+IgnoreDamage passives, skills, scoring, experience/mastery settlement and the
+victory receipt claim. Added authored pause popup enter/leave cues
+(ui_gen_popup_enter_01/ui_gen_popup_leave_01) on open and Escape/Continue/Retry/
+Map leave, with a one-shot Pause leave-cue flag and regression coverage. Runtime
+packs169 definitions/263 verified WAVs; the ui-control mapping now covers6
+controls. 314 core/97 client Rust tests,58 Python recovery tests, Clippy, Windows
+release, thirteen concurrent one-shot diagnostic voices plus the result-ticker
+loop, and the52-frame capture suite pass. Select/station/gate/toaster cues,
+mixer/spatialization, Apple device playback and the manual playthrough comparison
+remain. Evidence: analysis/campaign-and-popup-audio-1796231768;
+content/ui-control-sounds.json.
+
+Battle-menu anchor checkpoint (2026-12-02)
+Battle HUD anchors now come from recovered level10 transforms: 1_Pause,
+2_BattleProgress, 1_Header, 5_RageOMeter, 3_ConsumableButton, 10_Autobattle,
+6_ReviveBirdsButton and 8_EnvironmentalEffect are recorded in reference_layout,
+with tests cross-checking the existing PROGRESS/RAGE HUD anchors and keeping the
+compact consumable row clear of the progress track, pause button and right-hand
+enemy column. Consumables moved from the bottom-right row to the native top-right
+3_ConsumableButton position using a compact16px button; the row stays limited to
+three owned consumables. 313 core/96 client Rust tests, Clippy, Windows release
+and the52-frame capture suite pass. Header/environment badge wiring, auto-battle,
+exact NGUI pivots/animation endpoints and camera framing remain unfinished.
+Independent end-to-end completion estimate is now about70% (66-73, low
+confidence); the repository's content-weighted planning estimate remains76%.
+Evidence: content/reference-layouts.json; analysis/battle-menu-anchors-1796203974.
+
+Per-control UI sound checkpoint (2026-12-02)
+Added four authored per-control cue routes from exact original catalog IDs:
+ui_gen_spend_currency_01 on successful gold/LC/FE spends (Dojo, station upgrade,
+gear reroll, enchant, unowned hat purchase, gold chest), ui_camp_item_equip_01 on
+gear/owned-hat equip, ui_camp_crafting_craft_item_01 on crafting, and
+World_TreasureChest_Opened on daily/gold chest opening. content/ui-control-sounds.json
+records the mapping and its limitation that original UIInputTrigger/UIPlaySound
+bindings are not decoded. The packer emits167 definitions/261 verified WAVs and
+records ui_cues_sha256. 313 core/93 client Rust tests,58 Python recovery tests,
+Clippy, Windows release, eleven concurrent one-shot diagnostic voices plus the
+result-ticker loop, and the52-frame UI capture suite pass. Popup/select/station/
+gate/ambient cues, mixer/spatialization and Apple device playback remain pending.
+Evidence: content/ui-control-sounds.json; content/sfx-runtime.json;
+analysis/control-sfx-check-1796202206.
+
+World Map / Camp reference-anchor checkpoint (2026-12-02)
+World Map and Camp navigation now derive from the recovered level6/level7 menu
+anchors in content/reference-layouts.json instead of ad-hoc coordinates.
+crates/epic-client/src/reference_layout.rs maps the native 1280x720 centred design
+space to the 1100x720 canvas, clamps widgets below the global header, and records
+the parent-chain anchors for 1_CampButton, 2_ChronicleCaveButton, 3_ArenaButton,
+12_EventList, Button_WorldMap and Button_Arena. The map grid uses a six-column
+145px pitch left of the right rail; the bottom row adds the native Camp button;
+Camp gains the native World Map and Arena buttons. 313 core/92 client Rust tests,
+5 reference-layout validation tests, Clippy, the Windows release build and the
+full 52-frame UI capture suite pass; map and camp captures visually inspected.
+Native pivots, widget sizes, anchoring, animations and the Options/Dojo/Cinema/
+credits anchors remain undecoded, so button widths and margins are adaptations.
+Evidence: content/reference-layouts.json; tools/test_reference_layouts.py;
+analysis/layout-check-1796201489.
+
+Self-destruct caster self-damage checkpoint (2026-12-02)
+SelfDestructAndHeal now routes the caster through the native self-damage semantics
+modelled today instead of writing hp=0. CurrentHealth is rounded through the recovered
+Mathf.RoundToInt NormalizeDamage509d43 path and resolved through the shared lethal tail
+(OnAllHealthLost/ReviveOnDeath, HP subtraction, Undead arming). ReceiveDamage34649 only
+evaluates DoNotGetKilledByBird77 on trigger24, so the attack-pipeline IgnoreDamage,
+immunity and damage-cap guards are intentionally bypassed. New regressions cover Undead
+arming, guard bypass and heal-on-death; the existing Healing Flash and zero-heal-order
+tests still pass. 313 epic-core/89 epic-client tests, Clippy and the Windows release
+build pass. DealDamageFromCurrentTurn perk-on-hit, receive-damage faction rage,
+ally-death trigger36 and SetActive(false) view hiding remain unfinished, as do the hp=0
+writes in the other self-destruct templates. DoNotGetKilledByBird has no recovered
+EffectKind. Evidence: analysis/native/self-damage-pipeline-evidence.json.
+
 Victory playback and star sound checkpoint (2026-12-02)
 Frame-driven playback now records count start on the actual post-intro resume,
 awards at most one threshold star per counting update and flushes remaining

@@ -71,7 +71,7 @@ pub fn floor_battles(floor_index: usize) -> Vec<&'static CaveBattleDefinition> {
     f.hotspots
         .iter()
         .filter_map(|hs_id| hotspot(hs_id))
-        .filter_map(|hs| hs.battle_ids.first().copied())
+        .flat_map(|hs| hs.battle_ids.iter().copied())
         .filter_map(battle)
         .collect()
 }
@@ -157,7 +157,8 @@ impl crate::Battle {
             .first()
             .copied()
             .ok_or("Chronicle Cave battle has no waves")?;
-        let mut battle = Self::new_with_seed(profile, 0, seed)?;
+        let mut battle =
+            Self::new_with_party(profile, 0, cave_battle.max_birds.max(1) as usize, seed)?;
         battle.cave = Some((floor, node));
         battle.waves = 1;
         let mut rng = crate::loot::SeededLoot::new(seed ^ 0x4341_5645_5f50_4947);

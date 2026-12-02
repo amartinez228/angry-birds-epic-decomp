@@ -12,6 +12,7 @@ mod music;
 mod pause;
 mod presentation;
 mod projectiles;
+mod reference_layout;
 mod reward_motion;
 mod reward_sound_cues;
 mod rewards;
@@ -87,6 +88,23 @@ impl Ui {
             label,
             rect.x + (rect.w - width) / 2.,
             rect.y + rect.h / 2. + 7.,
+            size,
+            INK,
+        );
+        let clicked = self.hit(rect, enabled);
+        self.button_audio |= clicked;
+        clicked
+    }
+    /// Smaller label variant for the compact native battle-menu controls.
+    fn compact_button(&mut self, rect: Rect, label: &str, enabled: bool) -> bool {
+        let hover = enabled && rect.contains(self.pointer);
+        ui_skin::button(rect, enabled, hover);
+        let size = 16.;
+        let width = measure_ui(label, size as u16).width;
+        text(
+            label,
+            rect.x + (rect.w - width) / 2.,
+            rect.y + rect.h / 2. + 5.,
             size,
             INK,
         );
@@ -550,6 +568,7 @@ async fn main() {
     };
     let mut map_page = profile.unlocked / 12;
     let mut cave_floor = 0usize;
+    let mut cave_page = 0usize;
     let mut event_campaign_idx = 1usize;
     let mut event_page = 0usize;
     let mut daily_login_day = 1usize;
@@ -1577,10 +1596,21 @@ async fn main() {
                     21.,
                     INK,
                 );
-                if ui.button(Rect::new(760., 134., 140., 40.), "Arena", true) {
+                // Right rail follows the recovered level6 anchors: 12_EventList
+                // at top, 3_ArenaButton below it. The event anchor sits behind
+                // the global header, so anchor_rect clamps it below HEADER_BOTTOM.
+                let arena_button = reference_layout::anchor_rect(
+                    reference_layout::world_map::ARENA_BUTTON,
+                    (160., 42.),
+                );
+                if ui.button(arena_button, "Arena", true) {
                     screen = Screen::Arena;
                 }
-                if ui.button(Rect::new(915., 134., 145., 40.), "Events", true) {
+                let events_button = reference_layout::anchor_rect(
+                    reference_layout::world_map::EVENT_LIST,
+                    (160., 42.),
+                );
+                if ui.button(events_button, "Events", true) {
                     screen = Screen::Events;
                 }
                 let recruited_count = profile.recruited_birds().into_iter().filter(|&b| b).count();
@@ -1600,9 +1630,12 @@ async fn main() {
                 let page_size = (ENCOUNTERS.len() - first).min(12);
                 let points: Vec<_> = (0..page_size)
                     .map(|i| {
+                        // Six columns fit left of the recovered right rail; the
+                        // shorter vertical pitch keeps row two above the bottom
+                        // navigation and below the header.
                         vec2(
-                            105. + (i % 6) as f32 * 177.,
-                            305. + (i / 6) as f32 * 195. + if i % 2 == 0 { 0. } else { 40. },
+                            105. + (i % 6) as f32 * 145.,
+                            305. + (i / 6) as f32 * 185. + if i % 2 == 0 { 0. } else { 30. },
                         )
                     })
                     .collect();
@@ -1712,12 +1745,12 @@ async fn main() {
                         }
                     }
                 }
-                if ui.button(Rect::new(40., 636., 150., 42.), "Previous", map_page > 0) {
+                if ui.button(Rect::new(40., 636., 140., 42.), "Previous", map_page > 0) {
                     map_page -= 1;
                 }
                 let frontier_page = profile.unlocked / 12;
                 if ui.button(
-                    Rect::new(205., 636., 145., 42.),
+                    Rect::new(195., 636., 140., 42.),
                     "Frontier",
                     map_page != frontier_page,
                 ) {
@@ -1727,16 +1760,41 @@ async fn main() {
                     || profile.unlocked >= ENCOUNTERS.len() - 1;
                 text(
                     &format!("Trail {} / {}", map_page + 1, page_count),
-                    365.,
+                    350.,
                     664.,
-                    20.,
+                    19.,
                     INK,
                 );
-                if ui.button(Rect::new(525., 636., 150., 42.), "Dungeons", true) {
+                if ui.button(Rect::new(450., 636., 140., 42.), "Dungeons", true) {
                     screen = Screen::DailyDungeons;
                 }
                 if ui.button(
-                    Rect::new(690., 636., 205., 42.),
+                    Rect::new(600., 636., 140., 42.),
+                    "Next",
+                    map_page + 1 < page_count,
+                ) {
+                    map_page += 1;
+                }
+                // 2_ChronicleCaveButton and 1_CampButton anchor the native
+                // bottom-right; button widths are adapted to the 21 px font.
+                let camp_button = reference_layout::anchor_rect(
+                    reference_layout::world_map::CAMP_BUTTON,
+                    (105., 42.),
+                );
+                let cave_anchor = reference_layout::native_anchor(
+                    reference_layout::world_map::CHRONICLE_CAVE_BUTTON,
+                );
+                let cave_button = Rect::new(
+                    camp_button.x - reference_layout::EDGE_MARGIN - 205.,
+                    (cave_anchor.y - 21.).clamp(
+                        reference_layout::HEADER_BOTTOM,
+                        reference_layout::CANVAS_HEIGHT - reference_layout::EDGE_MARGIN - 42.,
+                    ),
+                    205.,
+                    42.,
+                );
+                if ui.button(
+                    cave_button,
                     if cave_unlocked {
                         "Chronicle Cave"
                     } else {
@@ -1744,14 +1802,11 @@ async fn main() {
                     },
                     cave_unlocked,
                 ) {
+                    cave_page = 0;
                     screen = Screen::ChronicleCave;
                 }
-                if ui.button(
-                    Rect::new(910., 636., 150., 42.),
-                    "Next",
-                    map_page + 1 < page_count,
-                ) {
-                    map_page += 1;
+                if ui.button(camp_button, "Camp", true) {
+                    screen = Screen::Camp;
                 }
             }
             Screen::ChronicleCave => {
@@ -1781,11 +1836,16 @@ async fn main() {
                     INK,
                 );
                 let battles = epic_core::chronicle_cave::floor_battles(cave_floor);
-                for (node, cb) in battles.iter().enumerate() {
-                    let col = node % 6;
-                    let row = node / 6;
+                let page_count = battles.len().div_ceil(12).max(1);
+                cave_page = cave_page.min(page_count - 1);
+                let first = cave_page * 12;
+                for (local, (node, cb)) in
+                    battles.iter().enumerate().skip(first).take(12).enumerate()
+                {
+                    let col = local % 6;
+                    let row = local / 6;
                     let x = 105. + col as f32 * 177.;
-                    let y = 305. + row as f32 * 195. + if node % 2 == 0 { 0. } else { 40. };
+                    let y = 305. + row as f32 * 195. + if local % 2 == 0 { 0. } else { 40. };
                     let is_boss = node + 1 == battles.len();
                     draw_circle(x, y, if is_boss { 37. } else { 34. }, if is_boss { Color::new(0.75, 0.12, 0.14, 1.) } else { INK });
                     draw_circle(x, y - 3., 29., GOLD);
@@ -1812,15 +1872,34 @@ async fn main() {
                         }
                     }
                 }
-                if ui.button(Rect::new(40., 636., 160., 42.), "Prev Floor", cave_floor > 0) {
+                if ui.button(Rect::new(40., 636., 145., 42.), "Prev Floor", cave_floor > 0) {
                     cave_floor -= 1;
+                    cave_page = 0;
                 }
                 if ui.button(
-                    Rect::new(220., 636., 160., 42.),
+                    Rect::new(195., 636., 145., 42.),
                     "Next Floor",
                     cave_floor + 1 < floor_count,
                 ) {
                     cave_floor += 1;
+                    cave_page = 0;
+                }
+                if ui.button(Rect::new(380., 636., 110., 42.), "Prev Page", cave_page > 0) {
+                    cave_page -= 1;
+                }
+                text(
+                    &format!("Page {} / {}", cave_page + 1, page_count),
+                    505.,
+                    664.,
+                    18.,
+                    INK,
+                );
+                if ui.button(
+                    Rect::new(605., 636., 110., 42.),
+                    "Next Page",
+                    cave_page + 1 < page_count,
+                ) {
+                    cave_page += 1;
                 }
                 if ui.button(Rect::new(860., 636., 200., 42.), "World Map", true) {
                     screen = Screen::Map;
@@ -2169,10 +2248,37 @@ async fn main() {
                 }
                 let forge_lvl = profile.station_level("forge");
                 let cauldron_lvl = profile.station_level("cauldron");
+                // 1_BackButton/Button_WorldMap and Button_Arena anchor the native
+                // camp bottom-left; both recovered nodes share the (-570, -290)
+                // back-button animation root. The wider Rust button font pushes
+                // Arena right of its native 125 px offset.
+                let world_map_button = reference_layout::anchor_rect(
+                    reference_layout::camp::WORLD_MAP_BUTTON,
+                    (150., 42.),
+                );
+                let arena_anchor =
+                    reference_layout::native_anchor(reference_layout::camp::ARENA_BUTTON);
+                let camp_arena_button = Rect::new(
+                    (arena_anchor.x - 60.).max(
+                        world_map_button.x + world_map_button.w + reference_layout::EDGE_MARGIN,
+                    ),
+                    (arena_anchor.y - 21.).clamp(
+                        reference_layout::HEADER_BOTTOM,
+                        reference_layout::CANVAS_HEIGHT - reference_layout::EDGE_MARGIN - 42.,
+                    ),
+                    120.,
+                    42.,
+                );
+                if ui.button(world_map_button, "World Map", true) {
+                    screen = Screen::Map;
+                }
+                if ui.button(camp_arena_button, "Arena", true) {
+                    screen = Screen::Arena;
+                }
                 text(
                     &format!("Forge Lv.{forge_lvl} | Cauldron Lv.{cauldron_lvl} | * Story unlock pending"),
-                    45.,
-                    642.,
+                    350.,
+                    662.,
                     17.,
                     INK,
                 );
@@ -2204,6 +2310,7 @@ async fn main() {
                         match profile.buy_dojo_mastery(item_id) {
                             Ok(ranks) => {
                                 changed = true;
+                                sound_effects.cue("ui_gen_spend_currency_01");
                                 notice = format!(
                                     "Dojo trained {} (+500 mastery, +{ranks} rank).",
                                     HATS[profile.equipped[selected_bird]].name
@@ -2354,6 +2461,7 @@ async fn main() {
                     match profile.craft_item_rolled(recipe_id, roll) {
                         Ok((product, quality)) => {
                             changed = true;
+                            sound_effects.cue("ui_camp_crafting_craft_item_01");
                             notice = format!("Crafted {product} (Quality {quality}).");
                         }
                         Err(error) => notice = error.into(),
@@ -2386,6 +2494,7 @@ async fn main() {
                             match profile.upgrade_station(station_id) {
                                 Ok(next) => {
                                     changed = true;
+                                    sound_effects.cue("ui_gen_spend_currency_01");
                                     notice = format!("{name} upgraded to Level {next}.");
                                 }
                                 Err(error) => notice = error.into(),
@@ -2563,6 +2672,7 @@ async fn main() {
                         match profile.reroll_gear_quality(index, 1, unit) {
                             Ok(q) => {
                                 changed = true;
+                                sound_effects.cue("ui_gen_spend_currency_01");
                                 notice = format!("Rerolled quality to {q}.");
                             }
                             Err(error) => notice = error.into(),
@@ -2591,6 +2701,7 @@ async fn main() {
                             match profile.enchant_gear_balanced(index) {
                                 Ok(rank) => {
                                     changed = true;
+                                    sound_effects.cue("ui_gen_spend_currency_01");
                                     notice = format!("Enchanted to rank {rank}.");
                                 }
                                 Err(error) => notice = error.into(),
@@ -2640,6 +2751,7 @@ async fn main() {
                         match profile.equip_gear(gear_bird, index) {
                             Ok(()) => {
                                 changed = true;
+                                sound_effects.cue("ui_camp_item_equip_01");
                                 notice = format!(
                                     "{} equipped {}.",
                                     BIRD_NAMES[gear_bird],
@@ -2680,6 +2792,7 @@ async fn main() {
                     ) {
                         Ok(items) => {
                             changed = true;
+                            sound_effects.cue("World_TreasureChest_Opened");
                             let summary: Vec<String> = items
                                 .iter()
                                 .map(|it| format!("{}x {}", it.value, it.id))
@@ -2700,6 +2813,8 @@ async fn main() {
                         Ok(items) => {
                             profile = updated;
                             changed = true;
+                            sound_effects.cue("ui_gen_spend_currency_01");
+                            sound_effects.cue("World_TreasureChest_Opened");
                             let summary: Vec<String> = items
                                 .iter()
                                 .map(|it| format!("{}x {}", it.value, it.id))
@@ -2763,9 +2878,10 @@ async fn main() {
                     let kit = format!("{} / {}", SKILLS[hat.attack].name, SKILLS[hat.support].name);
                     let kit_size = (200. / measure_ui(&kit, 16).width.max(1.) * 16.).min(16.);
                     text(&kit, x + 105., y + 87., kit_size, INK);
+                    let was_owned = profile.owned[index];
                     let label = if equipped {
                         "Equipped".into()
-                    } else if profile.owned[index] {
+                    } else if was_owned {
                         "Equip".into()
                     } else {
                         format!("Buy / {} gold", hat.price)
@@ -2773,11 +2889,16 @@ async fn main() {
                     if ui.button(
                         Rect::new(x + 15., y + 107., 290., 43.),
                         &label,
-                        !equipped && (profile.owned[index] || profile.gold >= hat.price),
+                        !equipped && (was_owned || profile.gold >= hat.price),
                     ) {
                         match profile.buy_and_equip(index) {
                             Ok(()) => {
                                 changed = true;
+                                sound_effects.cue(if was_owned {
+                                    "ui_camp_item_equip_01"
+                                } else {
+                                    "ui_gen_spend_currency_01"
+                                });
                                 notice = format!("{} equipped {}.", BIRD_NAMES[hat.bird], hat.name);
                             }
                             Err(error) => notice = error.into(),
@@ -2890,6 +3011,7 @@ async fn main() {
                             && hud_pose.buttons_ready,
                     ) {
                         paused.open(ui_now);
+                        sound_effects.cue("ui_gen_popup_enter_01");
                     }
                     if !automated_capture && is_key_pressed(KeyCode::Escape) {
                         if paused.blocks() {
@@ -2899,6 +3021,7 @@ async fn main() {
                             && navigation_action.is_none()
                         {
                             paused.open(ui_now);
+                            sound_effects.cue("ui_gen_popup_enter_01");
                         }
                     }
                     let busy = presentation.busy(presentation_now)
@@ -3083,10 +3206,19 @@ async fn main() {
                             })
                             .take(3)
                             .collect();
+                        // 3_ConsumableButton anchors the compact consumable row
+                        // at the native top-right; the helper keeps it clear of
+                        // the progress track and the right-hand enemy column.
+                        let consumable_rects =
+                            reference_layout::consumable_rects(owned_consumables.len());
                         for (idx, (id, label, count)) in owned_consumables.iter().enumerate() {
-                            let short = label.split_whitespace().take(2).collect::<Vec<_>>().join(" ");
-                            if ui.button(
-                                Rect::new(720. + idx as f32 * 165., 534., 155., 46.),
+                            let short = label
+                                .split_whitespace()
+                                .take(2)
+                                .collect::<Vec<_>>()
+                                .join(" ");
+                            if ui.compact_button(
+                                consumable_rects[idx],
                                 &format!("{short} ({count})"),
                                 active,
                             ) {
@@ -3201,6 +3333,9 @@ async fn main() {
                     } else {
                         victory_playback.reset();
                     }
+                    for id in reward_sound_cues::resolve("score_counting") {
+                        sound_effects.sync_loop(id, victory_playback.counting_sound());
+                    }
                     if (fight.outcome == Outcome::Won || fight.outcome == Outcome::Lost)
                         && !presentation.busy(presentation_now)
                     {
@@ -3248,7 +3383,7 @@ async fn main() {
                                     &format!(
                                         "{} / 3 stars  |  {} points",
                                         score.stars,
-                                        victory_playback.points()
+                                        victory_playback.display_points()
                                     ),
                                     345.,
                                     455.,
@@ -3322,6 +3457,9 @@ async fn main() {
                 .map(|b| STAGE_NAMES[b.stage])
                 .unwrap_or("Battle");
             toggle_music = paused.draw(&mut ui, vec2(W, H), ui_now, music.muted(), caption);
+            if paused.take_leave_cue() {
+                sound_effects.cue("ui_gen_popup_leave_01");
+            }
             if let Some(action) = paused.departure() {
                 battle_exit.begin(
                     action,
@@ -3478,7 +3616,13 @@ async fn main() {
         }
         if screen == Screen::Battle {
             for id in presentation.take_sound_cues(presentation_now) { sound_effects.cue(id); }
-        } else { presentation.clear_sound_cues(); }
+        } else {
+            presentation.clear_sound_cues();
+            victory_playback.reset();
+            for id in reward_sound_cues::resolve("score_counting") {
+                sound_effects.sync_loop(id, false);
+            }
+        }
         if !automated_capture && is_mouse_button_released(MouseButton::Left) {
             sound_effects.release();
         }

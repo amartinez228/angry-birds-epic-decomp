@@ -1,0 +1,34 @@
+{
+  "source": "content/audio.json",
+  "mapping": [
+    {
+      "control": "gold_or_currency_spend_success",
+      "sound_id": "ui_gen_spend_currency_01"
+    },
+    {
+      "control": "equipment_equip_success",
+      "sound_id": "ui_camp_item_equip_01"
+    },
+    {
+      "control": "crafting_success",
+      "sound_id": "ui_camp_crafting_craft_item_01"
+    },
+    {
+      "control": "treasure_chest_opened",
+      "sound_id": "World_TreasureChest_Opened"
+    },
+    {
+      "control": "pause_overlay_open",
+      "sound_id": "ui_gen_popup_enter_01"
+    },
+    {
+      "control": "pause_overlay_close",
+      "sound_id": "ui_gen_popup_leave_01"
+    }
+  ],
+  "limitations": [
+    "Controls are routed by exact original sound-catalog IDs and their authored names; original UIInputTrigger/UIPlaySound component bindings have not been decoded.",
+    "Popup enter/leave, insufficient-currency, selection, station-click, gate and ambient cues remain pending.",
+    "Native buses, pitch/priority, spatialization and Apple device playback remain unverified."
+  ]
+}

@@ -49,6 +49,7 @@
   },
   "runtime_sound_ids": [
     "UI_Combat_WheelOfFortune_Enter",
+    "ui_combat_resultticker_01",
     "ui_combat_wheeloffortune_01",
     "ui_combat_wheeloffortune_basicprize_01",
     "ui_combat_wheeloffortune_mainprize_01"
@@ -58,7 +59,7 @@
   ],
   "limitations": [
     "Native UI_Wheel ID is absent from the original catalog; no alias invented.",
-    "Score-counting loop, frame-quantized coroutine resumption and camera/layout remain pending.",
+    "Frame-quantized coroutine resumption and camera/layout remain pending.",
     "Receipt uses source-derived spin/gain phase waits with an adapted layout."
   ]
 }

@@ -17,11 +17,13 @@ absolute scene/camera layout and confirmed-crafting follow-up remain unfinished.
 
 The Windows preview plays original button sounds and animation-timed combat
 sounds: exact authored maps on21 actors bind153 sound IDs with247 original clip
-variants. Press **S** to toggle effects independently, or **M** for music; both
-preferences are saved. Automated capture runs remain silent. Apple SFX backend
-source is included, but macOS/iOS SDK builds and device playback are unverified.
-Looping/ambient and full per-control routing, native mixing and complete
-animation interruption behavior remain unfinished.
+variants. Six per-control routes now use exact original catalog IDs for currency
+spend, equipment equip, crafting, chest opening and pause popup enter/leave;
+their mapping is recorded in `content/ui-control-sounds.json`. Press **S** to toggle effects independently, or
+**M** for music; both preferences are saved. Automated capture runs remain silent.
+Apple SFX backend source is included, but macOS/iOS SDK builds and device playback
+are unverified. Looping/ambient, popup/select/station/gate cues, native mixing and
+complete animation interruption behavior remain unfinished.
 
 The user's final visual reference is [DarkTerraYT/EpicWeb](https://github.com/DarkTerraYT/EpicWeb),
 a WebGL build identifying its game version as 3.0.1. The first visual pass
@@ -703,9 +705,13 @@ the bundled game data. All first-visit waves in this import use guaranteed fixed
 spawns. The map provides 14 pages, and battles support up to six enemies on screen.
 
 Unlocking is currently sequential: original branching requirements are preserved
-in `content/campaign.json` but are not yet executed. Replay weighted variants,
-Chronicle Caves, power-level scaling, custom victory conditions and environmental
-effects remain unfinished. Player XP/gear/mastery progression, remaining enemy AI and rage turn
+in `content/campaign.json` but are not yet executed. Chronicle Cave, event,
+dungeon and Arena battles now spawn their recovered party sizes instead of the
+tutorial's single bird. The cave screen exposes all 571 referenced hotspot battle
+variants across 312 hotspots with 12-per-page navigation. Replay weighted
+variants, multi-wave cave spawning (only the first recovered wave spawns today),
+custom victory conditions and the manual original-game comparison remain
+unfinished. Player XP/gear/mastery progression, remaining enemy AI and rage turn
 timing remain provisional. Original animation playback, audio, crafting,
 equipment, tutorials and remaining systems are also unfinished. This is an
 incremental reconstruction, not the full original game.
@@ -958,6 +964,7 @@ recovery tests have not been rerun here.
 - Native renderer: 414 captures across eighteen launches, including campaign/shop/camp, six-enemy battle, Brute charging, all 22 actor previews, live attack timing and original Ninja Bowman arrow launch/flight/expiry, the Equipment screen, plus v3/v4/v5/v6/v7-to-v8 migration, XP display, single/free-party/paid-party revival buttons and recovery poses. Representative captures visually inspected. Animation blending, full attachment behavior and original camera framing still require comparison.
 - `python tools/smoke_scenery.py`: all 60 campaign backgrounds rendered as distinct 1100x720 native captures without writing a play save. Representative beach, cave, snow and castle scenes visually inspected. This checks static rendering, not original-game visual equivalence.
 - `python tools/smoke_audio.py`: Windows WinMM accepted all nine embedded music WAVE buffers, each stopped immediately; no play save written. This verifies the API path, not speaker audibility or original mixer behavior.
+- Full-content sweeps win, settle and claim all 167 imported main-island encounters plus 808 cave/event/dungeon/Arena battles (794 claimed victories and 14 verified defensive stalemates against dodge-plus-healing kits), and assert the recovered extra-mode party sizes. They are not a substitute for the manual original-game playthrough comparison.
 - A full manual campaign playthrough and mobile behavior remain unverified.
 
 For native render captures, run `Epic Rust.exe --capture-ui DIRECTORY` from an

@@ -17,6 +17,8 @@ pub mod metadata;
 mod support_healing;
 use effects::{EffectKind, Effects, PeriodicApplyKind, Side, Source};
 #[cfg(test)]
+mod campaign_sweep_tests;
+#[cfg(test)]
 mod class_attack_tests;
 pub mod defeat_rewards;
 pub mod enemy;
@@ -531,6 +533,13 @@ impl Fighter {
         } else {
             amount
         };
+        self.apply_lethal_damage(amount)
+    }
+    /// Shared tail of the native damage services: the lethal `OnAllHealthLost`(21)
+    /// handler (ReviveOnDeath), CurrentHealth subtraction and post-death Undead
+    /// arming. `receive_normalized_damage` adds the pre-damage guards; native
+    /// self-damage does not evaluate those guards.
+    fn apply_lethal_damage(&mut self, amount: i32) -> i32 {
         let amount = self.revive_on_lethal_damage(amount);
         let removed = self.hp.min(amount);
         self.hp -= removed;
@@ -544,6 +553,28 @@ impl Fighter {
             }
         }
         removed
+    }
+    /// Native `SelfDestructAndHeal+<DoAction>c__Iterator0.MoveNext` (38765):
+    /// queues the caster's CurrentHealth through `ReceiveDamage` (34649), then
+    /// resolves it with `DealDamageFromCurrentTurn` (40965) using
+    /// ignoreRage=false, ignoreZeroDamage=true, ignoreOnDeathEffect=false and
+    /// ignorePerks=false, before hiding the caster's view (`SetActive(false)`).
+    ///
+    /// `ReceiveDamage` only evaluates `DoNotGetKilledByBird`(77) effects on
+    /// `OnReceiveDamageImmediately`(24); no recovered skill produces that effect
+    /// type, so the queued float stays at CurrentHealth. `NormalizeDamage` is
+    /// plain `Mathf.RoundToInt`, and the service does not re-apply the
+    /// IgnoreDamage/immunity/damage-cap guards that the attack pipeline uses.
+    /// The lethal path still dispatches `OnAllHealthLost`(21), so ReviveOnDeath
+    /// and Undead arming run. Receive-damage rage is omitted: every shipped
+    /// self-destruct skill belongs to the pig faction, which has no campaign
+    /// rage meter.
+    pub(crate) fn self_destruct_self_damage(&mut self) -> i32 {
+        if self.hp <= 0 {
+            return 0;
+        }
+        let queued = self.hp as f32;
+        self.apply_lethal_damage(combat_math::normalize(queued))
     }
     fn damage_amount(&self, amount: f32) -> i32 {
         let amount = amount * ((100. + self.effects.vulnerability()) / 100.);
@@ -692,13 +723,29 @@ impl Battle {
     }
 
     pub fn new_with_seed(profile: &Profile, stage: usize, seed: u64) -> Result<Self, &'static str> {
+        let max_birds = ENCOUNTERS
+            .get(stage)
+            .ok_or("Stage is locked")?
+            .max_birds;
+        Self::new_with_party(profile, stage, max_birds, seed)
+    }
+
+    /// Builds a battle with an explicit party size. Extra modes (Chronicle Cave,
+    /// dungeons, events and Arena) carry their own participant limits and must
+    /// not inherit the tutorial encounter's single-bird `max_birds`.
+    pub(crate) fn new_with_party(
+        profile: &Profile,
+        stage: usize,
+        max_birds: usize,
+        seed: u64,
+    ) -> Result<Self, &'static str> {
         if stage >= STAGE_NAMES.len() || stage > profile.unlocked {
             return Err("Stage is locked");
         }
         let heroes = profile
             .party
             .iter()
-            .take(ENCOUNTERS[stage].max_birds)
+            .take(max_birds)
             .map(|&bird| {
                 let hat = profile.equipped[bird];
                 let stats = profile.bird_stats(bird).expect("Valid party bird stats");

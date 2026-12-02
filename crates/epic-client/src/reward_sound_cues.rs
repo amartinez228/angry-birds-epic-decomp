@@ -4,6 +4,7 @@ pub const ENTRY_SOUND: &str = "UI_Combat_WheelOfFortune_Enter";
 pub fn resolve(tag: &str) -> &'static [&'static str] {
     match tag {
         "wheel_spinning" => &["ui_combat_wheeloffortune_01"],
+        "score_counting" => &["ui_combat_resultticker_01"],
         "reward_main" => &["ui_combat_wheeloffortune_mainprize_01"],
         "reward_base" => &["ui_combat_wheeloffortune_basicprize_01"],
         _ => &[],

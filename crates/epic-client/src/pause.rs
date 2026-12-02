@@ -19,6 +19,7 @@ enum State {
 #[derive(Default)]
 pub struct Pause {
     state: State,
+    leave_cue: bool,
 }
 
 impl Pause {
@@ -32,6 +33,11 @@ impl Pause {
     }
     pub fn reset(&mut self) {
         self.state = State::Closed;
+        self.leave_cue = false;
+    }
+    /// Takes the pending popup-leave cue (Continue, Retry, Map or Escape).
+    pub fn take_leave_cue(&mut self) -> bool {
+        std::mem::take(&mut self.leave_cue)
     }
     pub fn departure(&self) -> Option<Action> {
         match self.state {
@@ -137,6 +143,7 @@ impl Pause {
             art::placement(icon, viewport, slide, WHITE);
             if ui.hit(rect, enabled) {
                 self.state = State::Leave(now, action);
+                self.leave_cue = true;
             }
         }
         art::placement("sound_body", viewport, slide, WHITE);
@@ -159,6 +166,7 @@ impl Pause {
     pub fn close(&mut self, now: f32) {
         if matches!(self.state, State::Open) {
             self.state = State::Leave(now, Action::Resume);
+            self.leave_cue = true;
         }
     }
 }
@@ -192,6 +200,21 @@ mod tests {
         assert_eq!(clock.advance(100., true), 1.);
         assert_eq!(clock.advance(100.25, false), 1.25);
     }
+    #[test]
+    fn popup_leave_cue_is_set_once_when_leaving() {
+        let mut pause = Pause::default();
+        pause.open(0.);
+        assert!(!pause.take_leave_cue());
+        pause.advance(1.);
+        pause.close(1.);
+        assert!(pause.take_leave_cue());
+        assert!(!pause.take_leave_cue());
+        pause.reset();
+        assert!(!pause.take_leave_cue());
+        pause.open(5.);
+        assert!(!pause.take_leave_cue());
+    }
+
     #[test]
     fn sidebar_uses_original_overshoot_and_blocks_until_leave_finishes() {
         let mut pause = Pause::default();

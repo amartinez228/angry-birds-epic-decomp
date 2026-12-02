@@ -287,6 +287,18 @@ mod tests {
     use super::*;
 
     #[test]
+    fn hud_anchors_match_the_recovered_level10_transforms() {
+        let viewport = vec2(crate::W, crate::H);
+        let progress = crate::reference_layout::native_anchor(
+            crate::reference_layout::battle::BATTLE_PROGRESS,
+        );
+        let rage =
+            crate::reference_layout::native_anchor(crate::reference_layout::battle::RAGE_METER);
+        assert!((PROGRESS.point(viewport) - progress).length() < 0.001);
+        assert!((RAGE.point(viewport) - rage).length() < 0.001);
+    }
+
+    #[test]
     fn entry_replays_original_offsets_and_disables_moving_controls() {
         let mut motion = HudMotion::default();
         motion.restart(3, 1, 10.);

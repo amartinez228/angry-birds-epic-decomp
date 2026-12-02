@@ -65,7 +65,7 @@ pub struct Voice {
     prepared: bool,
 }
 impl Voice {
-    pub fn play(mut pcm: Pcm) -> Option<Self> {
+    pub fn play_with_loop(mut pcm: Pcm, looping: bool) -> Option<Self> {
         let length = u32::try_from(pcm.samples.len().checked_mul(2)?).ok()?;
         let format = Format {
             tag: 1,
@@ -76,13 +76,15 @@ impl Voice {
             bits: 16,
             extra: 0,
         };
+        // WHDR_BEGINLOOP (0x4) | WHDR_ENDLOOP (0x8) loops this single buffer via dwLoops.
+        let (flags, loops) = if looping { (0x0c, u32::MAX) } else { (0, 0) };
         let header = Box::new(UnsafeCell::new(Header {
             data: pcm.samples.as_mut_ptr().cast(),
             length,
             recorded: 0,
             user: 0,
-            flags: 0,
-            loops: 0,
+            flags,
+            loops,
             next: ptr::null_mut(),
             reserved: 0,
         }));

@@ -69,7 +69,7 @@ mod native {
     }
 
     impl Voice {
-        pub fn play(pcm: Pcm) -> Option<Self> {
+        pub fn play_with_loop(pcm: Pcm, looping: bool) -> Option<Self> {
             let bytes = wave(&pcm)?;
             autoreleasepool(|| {
                 // SAFETY: NSData's initWithBytes:length: copies bytes, so the
@@ -108,7 +108,8 @@ mod native {
                     // Source gain is already present in PCM; do not apply it a
                     // second time or change any system/global mixer volume.
                     let _: () = msg_send![*sound.player, setVolume: 1.0f32];
-                    let _: () = msg_send![*sound.player, setNumberOfLoops: 0isize];
+                    let loop_count: isize = if looping { -1 } else { 0 };
+                    let _: () = msg_send![*sound.player, setNumberOfLoops: loop_count];
                     let duration: f64 = msg_send![*sound.player, duration];
                     if !duration.is_finite() || duration <= 0. {
                         return None; // Voice::drop stops and releases the objects.

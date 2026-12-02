@@ -7,6 +7,7 @@
       "id": "UI_Gen_Button_Pressed",
       "gain": 0.6700000166893005,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "1e8037d7dbdc2399cb6b9621cd5dbfbd481b54de925db6cfecfe87c4223f780b",
@@ -25,6 +26,7 @@
       "id": "UI_Gen_Button_Released",
       "gain": 0.5,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "94ab8b19442d1facf5c8e9c8c2cde3a185e29425decb31bd2609ad570b586268",
@@ -40,9 +42,124 @@
       ]
     },
     {
+      "id": "ui_gen_spend_currency_01",
+      "gain": 1.0,
+      "channel": 1,
+      "looping": false,
+      "variants": [
+        {
+          "clip_sha256": "664803272ddea9a5060d78dd825ac08b971f8d4b6dc85274326f3fc8bfdf0760",
+          "ogg": "assets/audio/664803272ddea9a5060d78dd.ogg",
+          "ogg_sha256": "e9bfcf1b6eed157bab6c501f1f65b111c7e43465cd65c0981f1639b1ea180945",
+          "pcm_sha256": "ad696113a773af89f00837bbdc2c30156272ed6675b4fa94215eeddb03f3edb3",
+          "frames": 46520,
+          "channels": 1,
+          "sample_rate": 44100,
+          "wave": "assets/audio/664803272ddea9a5060d78dd-sfx.wav",
+          "wave_sha256": "7bc6189bb3da4c0a528bd9b7633a11e420a2b700c99d33bc7224ac12daf17090"
+        }
+      ]
+    },
+    {
+      "id": "ui_camp_item_equip_01",
+      "gain": 0.5,
+      "channel": 1,
+      "looping": false,
+      "variants": [
+        {
+          "clip_sha256": "ce050cff94091e156afa8fb644a1a75176a7f2f3a317dce023b9ace15ab9b09d",
+          "ogg": "assets/audio/ce050cff94091e156afa8fb6.ogg",
+          "ogg_sha256": "9055f8966d50def0d5bb6f09ee64a42d91701f06b40a4610616ec8fe315174ff",
+          "pcm_sha256": "b3663a1d70b2e3e2c538185a81537a3ff924f549a53a2f977fc1d51dffb7e4fa",
+          "frames": 38909,
+          "channels": 1,
+          "sample_rate": 44100,
+          "wave": "assets/audio/ce050cff94091e156afa8fb6-sfx.wav",
+          "wave_sha256": "d8083923deee459e75b006efc065d67f575aef81a1a88775684d90ad4d69d38d"
+        }
+      ]
+    },
+    {
+      "id": "ui_camp_crafting_craft_item_01",
+      "gain": 1.0,
+      "channel": 1,
+      "looping": false,
+      "variants": [
+        {
+          "clip_sha256": "b9f74b04f26fa958d544ecf543d0c593ee680d83b0db7ad07770c52f54d2c8ae",
+          "ogg": "assets/audio/b9f74b04f26fa958d544ecf5.ogg",
+          "ogg_sha256": "643328ec939b56e23db5d45ffc6762a0ac80d1237cf1ca4f3a04e774e132f275",
+          "pcm_sha256": "c69561b9c79cbee3f5f40aa0fa68ebd17bb4fac4380387e65fbdb48b99757e46",
+          "frames": 58695,
+          "channels": 1,
+          "sample_rate": 44100,
+          "wave": "assets/audio/b9f74b04f26fa958d544ecf5-sfx.wav",
+          "wave_sha256": "ff485d15e47075102a230616b0354e41a08d6107ff59b911ac2f5b90fc0134a2"
+        }
+      ]
+    },
+    {
+      "id": "World_TreasureChest_Opened",
+      "gain": 1.0,
+      "channel": 1,
+      "looping": false,
+      "variants": [
+        {
+          "clip_sha256": "bd661f7a80061d6fada90adf605ac40fc637997c24989215356d3a902320e7d5",
+          "ogg": "assets/audio/bd661f7a80061d6fada90adf.ogg",
+          "ogg_sha256": "7326a5e48d22a86c5d0f91f52fce28e6b332ba6c24b1d46f8849c1e9855a98ad",
+          "pcm_sha256": "8f13ee0c22e13883a17b7caf3f6e299db6818c673c4e8d43ed48eeff9ee4e26c",
+          "frames": 94393,
+          "channels": 1,
+          "sample_rate": 44100,
+          "wave": "assets/audio/bd661f7a80061d6fada90adf-sfx.wav",
+          "wave_sha256": "dfccbf789e8a447d8be03889181f77bad2f239c591584b7b57e688d1ae12e26d"
+        }
+      ]
+    },
+    {
+      "id": "ui_gen_popup_enter_01",
+      "gain": 0.5,
+      "channel": 1,
+      "looping": false,
+      "variants": [
+        {
+          "clip_sha256": "f053eb359707319379e9521e0535fb836da34513df8e461ad91b943aebd71ad9",
+          "ogg": "assets/audio/f053eb359707319379e9521e.ogg",
+          "ogg_sha256": "b6c36586a7e7097d72dce70f0e323017908b57045b7e8dbf27c47470900b2b8a",
+          "pcm_sha256": "c373fb7198f47e8b4595950e2e3a465cc88bcf7b4ee9be3892c6dbe28938d8ec",
+          "frames": 23573,
+          "channels": 1,
+          "sample_rate": 44100,
+          "wave": "assets/audio/f053eb359707319379e9521e-sfx.wav",
+          "wave_sha256": "66fbbb1ca0fdd837e8b0c4c724e88cb00c83689e960a445319514301aa548545"
+        }
+      ]
+    },
+    {
+      "id": "ui_gen_popup_leave_01",
+      "gain": 0.5,
+      "channel": 1,
+      "looping": false,
+      "variants": [
+        {
+          "clip_sha256": "2f6b9c5d6de5904577756269996852815a7b6916b64a7b4edade81db59462acd",
+          "ogg": "assets/audio/2f6b9c5d6de5904577756269.ogg",
+          "ogg_sha256": "f099a776f949042ec3338f7b18496103c69671ecec83369e515af982c0322063",
+          "pcm_sha256": "a6881d490d17355d33997aead57024c6ae844f1f1672a2ef49679c7a83f50973",
+          "frames": 29844,
+          "channels": 1,
+          "sample_rate": 44100,
+          "wave": "assets/audio/2f6b9c5d6de5904577756269-sfx.wav",
+          "wave_sha256": "bf44662c3556b428daff15cf6c7aaf277a067e70b32140b370dbef8c3a39922a"
+        }
+      ]
+    },
+    {
       "id": "Character_Black_Attack_1",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "eaa68f790e4ea44d467d1397d338d63b1da95cf8bcdbdfbd36a175426d528ae7",
@@ -83,6 +200,7 @@
       "id": "Character_Black_Cheer",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "7e4ea60afd0e1a1dfff5b994b35dcd1a545236d7cf9e11eec8762ddc0c75dfdb",
@@ -101,6 +219,7 @@
       "id": "Character_Black_Defeated",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "8ede57eec1deacd9cb488c321e07936d40fce2112e23e236bdd1907a5a054315",
@@ -119,6 +238,7 @@
       "id": "Character_Black_Hit",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "e08895e48ddfd3a8c6ccccdb2c1ef24d10d0ea4bab5bc2ec308f0818f4fa997a",
@@ -159,6 +279,7 @@
       "id": "Character_Black_Mourn",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "9487bc0ae3e3c906b700dd5db4a901cdf987050919084e95ac8982eb65a6c8ea",
@@ -177,6 +298,7 @@
       "id": "Character_Black_Rage",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "0e4ac50b537c40f6b0faf2c46344d0a5e1187c6002ee30b86aa7558023b9f7c4",
@@ -195,6 +317,7 @@
       "id": "Character_Black_RageAttack",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "5098a664263e99fa0d67f15f14870f71627eb54784c64aa38954dc9d5c8a7f22",
@@ -213,6 +336,7 @@
       "id": "Character_Black_Support",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "7bc5e2f6bc69583ddfebc09d11d78fc58bb597334b55509a18e663405f05e39e",
@@ -253,6 +377,7 @@
       "id": "Character_Black_Surprised",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "743baeacbad15b245472211e863fcbe07fdd090c189ca2c4f5375ccf1118847d",
@@ -271,6 +396,7 @@
       "id": "Character_Blues_Attack_1",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "fac4d50d024812fae0d139ec140fb02e2bfb765a75705ac5ffa61f045cf77310",
@@ -311,6 +437,7 @@
       "id": "Character_Blues_Cheer",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "00f91812ff4dda35255c617be380af4a011935880e68d3420db320514669fbe2",
@@ -329,6 +456,7 @@
       "id": "Character_Blues_Defeated",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "5da9a82a8a06d7852ab3c1dddb1e488e454827447d5ac8c56c15a113475a1705",
@@ -347,6 +475,7 @@
       "id": "Character_Blues_Hit",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "f0292295b60dc83784bf042723b3e2a91ef2cd37e4dc357bb11f0291bdf6dcb5",
@@ -387,6 +516,7 @@
       "id": "Character_Blues_Mourn",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "13cbb2a2668f678ad4244d34bfeedbed378458a2b72c930350dfc09faca51845",
@@ -405,6 +535,7 @@
       "id": "Character_Blues_Rage",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "3a7ffaf88093d3286ee10869fde0c93a73891de5ca8e19e5b1f4a1329f4aac13",
@@ -423,6 +554,7 @@
       "id": "Character_Blues_RageAttack",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "ae0b325bbbcc82eaadb614790f3a8c385172459daa1f0f7dbeb2195c26bbad6b",
@@ -441,6 +573,7 @@
       "id": "Character_Blues_Support",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "b3884296b4779a30aafc6335df6a75ccffd2557eff5b69056679209acf4fef88",
@@ -481,6 +614,7 @@
       "id": "Character_Blues_Surprised",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "e8f379a594bdbec25421e46cf59ec6281d63d6fc945998831de032c5d1e9b09e",
@@ -499,6 +633,7 @@
       "id": "Character_Gen_Bounce_Large",
       "gain": 0.25,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "f79c8da81c267be05064c9210821770e397ec0bed7798e8e44eaa0edf4afebd1",
@@ -539,6 +674,7 @@
       "id": "Character_Gen_Bounce_Medium",
       "gain": 0.25,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "10d6f57c846893f3c5190d3199ab15ee0e5662cc1bb37dc581a9410ce44008fc",
@@ -579,6 +715,7 @@
       "id": "Character_Gen_Bounce_Small",
       "gain": 0.25,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "1b88555f899cba9a4c02ff85a54332ecf5aacc8e97a77305b8a64f61679a1bca",
@@ -619,6 +756,7 @@
       "id": "Character_Gen_Bounce_VeryLarge",
       "gain": 0.25,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "81c5c053259d444500c997c41d2d0e39695b05ce471733b4263e0ce7dbcbb708",
@@ -659,6 +797,7 @@
       "id": "Character_Ghost_Attack_1",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "dac25368ff6176fe99d8d0dd8b41c8a442ac874df2bc488944b541eadc130eec",
@@ -688,6 +827,7 @@
       "id": "Character_Ghost_Attack_2",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "0d7172c66c7d45762c911e6001086c20f017fb03a92c881cd4b8512df29db9d0",
@@ -717,6 +857,7 @@
       "id": "Character_Ghost_Cheer",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "df39af3d4e3a9759952cfdc1f6b7679ce186f0b486c8ffc6cb78aba287dffb29",
@@ -735,6 +876,7 @@
       "id": "Character_Ghost_Defeated",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "66d19c2e2d45fc018b77ebd20b9f646e246ea4648aa8d7aa779c5498841d1c3d",
@@ -753,6 +895,7 @@
       "id": "Character_Ghost_Hit",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "412f75eb3ee56af91df461b2ce467abe4b324e33a8fb0291494cb4dcb2271439",
@@ -793,6 +936,7 @@
       "id": "Character_Ghost_Mourn",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "c31d9a33acf803474c7f6c12220df4527f404f2184a5d7b6d46e3918e0983510",
@@ -811,6 +955,7 @@
       "id": "Character_Ghost_Resurrection",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "bb298e8a84ecf65f525677a8be4e5695623c764c051330f1322ab7d3fe72cf31",
@@ -829,6 +974,7 @@
       "id": "Character_King_Attack_1",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "58d5ee833c376eff00af25a3d593a9d2bd8018172534949f859a819047ded2ce",
@@ -858,6 +1004,7 @@
       "id": "Character_King_Cheer",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "e46c4770313a5bef2d7d6a9f15cdca04ef60a433b37f99a680e87d2a7267283b",
@@ -876,6 +1023,7 @@
       "id": "Character_King_Defeated",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "d46e9cec6c087ae43ca96cb1fa2a811d5fd53009bc48525099dcd10040b837c7",
@@ -894,6 +1042,7 @@
       "id": "Character_King_Hit",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "369bdac0ce076f31dedaa670f34c27e50c78e0c5f1240f41b58fdf354facfe9f",
@@ -934,6 +1083,7 @@
       "id": "Character_King_Mourn",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "03c00440c7a7dd74fd7b253bce0c703899d86b24595324180f5d961ef484df78",
@@ -952,6 +1102,7 @@
       "id": "Character_King_Support",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "48f3ef5a3f7b3f69ffa4a3681e4af5cfcd2f0d614a229b67e35fe9c6a7142777",
@@ -981,6 +1132,7 @@
       "id": "Character_King_Surprised",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "f162d1d345b049368d97c8516b9747ba8eb4179dc1ae8342433a7bc37f36ad4d",
@@ -999,6 +1151,7 @@
       "id": "Character_King_Taunt",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "d078b9fc8526d964d069ae766c258b921efce1e306671e3ae32ac1abd0c51fba",
@@ -1017,6 +1170,7 @@
       "id": "Character_Knight_Attack_1",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "c4c8353c34678a3d66f83140d9a8b4cc19d9af889db126b8cab33153d5a6a22d",
@@ -1057,6 +1211,7 @@
       "id": "Character_Knight_Cheer",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "a327ce3ca824ba65b9c9dde6fd163f0438540c82a832b8018ac91f59f9e61c22",
@@ -1075,6 +1230,7 @@
       "id": "Character_Knight_Defeated",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "8fc861481da20be068510f130599b982f6a9d1f42abfc889a2ec8c9ba281b7fe",
@@ -1093,6 +1249,7 @@
       "id": "Character_Knight_Hit",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "ed1d071b8a3fc08693a47ba2c266450da6198880f9fae8948a42b357d194c224",
@@ -1133,6 +1290,7 @@
       "id": "Character_Knight_Mourn",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "cde64fdc2417da49dada1c65cdfc0eaa7a9e6c95472f1c1f57dc7dca62295099",
@@ -1151,6 +1309,7 @@
       "id": "Character_Knight_Support",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "d89ee9ff59393573d1b2ecc3c7c57d4c05308af53028056fe56ccb634260c404",
@@ -1169,6 +1328,7 @@
       "id": "Character_Mage_Attack_1",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "408b7a0751ca17bff3a187ab1484b178fb55fea47aac1599377d70bc684c75c6",
@@ -1198,6 +1358,7 @@
       "id": "Character_Mage_Cheer",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "1a43dd7350fe216ea889ba6702234016910ca82c07cf255613605597b9a49fc8",
@@ -1216,6 +1377,7 @@
       "id": "Character_Mage_Defeated",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "8ee6b752274f87f542a60f9d8642cad9c849d62da9e0548ffd7ce2b5d4953357",
@@ -1234,6 +1396,7 @@
       "id": "Character_Mage_Hit",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "b29275ea8ba19f392bcecb4bc685c397e046094786fafa707b41158157e223ce",
@@ -1274,6 +1437,7 @@
       "id": "Character_Mage_Mourn",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "0632534bfa086a02fb8f5e4b999a5fe9f6f0e4d2ec32296888979775f9bfa9e6",
@@ -1292,6 +1456,7 @@
       "id": "Character_Mage_Support",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "d5121cbf13d304a3c1f1e891f5aec501e0dfbacaef8b70e082f20a23825a050e",
@@ -1321,6 +1486,7 @@
       "id": "Character_Minion_AttackFailed",
       "gain": 0.75,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "a802fa5cb85e3f6ea055688446ff79018aca16d93d7f7c68fea891b0258817d3",
@@ -1339,6 +1505,7 @@
       "id": "Character_Minion_Attack_1",
       "gain": 0.75,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "27b4f1b8c138025287029df5a3a9d0d9dbf3cc00c6889942657a7eeb80c3c6ed",
@@ -1379,6 +1546,7 @@
       "id": "Character_Minion_Cheer",
       "gain": 0.75,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "2c5651a2c4057ff8cdc64a90c19e1bc116a9fa1473fa6b3676af878c23cb639a",
@@ -1397,6 +1565,7 @@
       "id": "Character_Minion_Defeated",
       "gain": 0.75,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "4c29ffc7e3a2618ac375dcae35df69394a536a9cb2b2109e6f9f2988e248870b",
@@ -1415,6 +1584,7 @@
       "id": "Character_Minion_Exhausted",
       "gain": 0.25,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "df3ba66d1b5fac0d4e59cf7630d102ae20cfb613cf2398cea8539c8fbe905c8c",
@@ -1444,6 +1614,7 @@
       "id": "Character_Minion_Hit",
       "gain": 0.75,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "ebc98b0590129409d675d8b1375ddd812fb90d3db0c54a6f0834cb143e340eda",
@@ -1484,6 +1655,7 @@
       "id": "Character_Minion_Laugh",
       "gain": 0.75,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "644e75584e3517978f64532e43ae73d5d088efdfdbf3ccb936c1179480bbf097",
@@ -1502,6 +1674,7 @@
       "id": "Character_Minion_Mourn",
       "gain": 0.75,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "659c2ccb37572dc143afe3e65bb13ce2f6e31411b2080e3177dbf0bcad90b4b4",
@@ -1520,6 +1693,7 @@
       "id": "Character_Minion_Support",
       "gain": 0.75,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "6c59e8dffa8e2c317b3161955c7600900afedf7fae8c84bd9dfc785ca953bc0b",
@@ -1538,6 +1712,7 @@
       "id": "Character_Minion_Surprised",
       "gain": 0.75,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "c0b99b44addea9ae76f729654f26d0aca239b45d9427459ad21d51971e0022c9",
@@ -1556,6 +1731,7 @@
       "id": "Character_Minion_Taunt",
       "gain": 0.75,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "c09d07c4525d7d2379c75d2abe6f324b7710d9d9b1cc9d20df3feef054343996",
@@ -1574,6 +1750,7 @@
       "id": "Character_Moustache_Attack_1",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "8b38d2d3680a05af4dcc04ca9a65b31a2f7702563c08723ad0813357260d5237",
@@ -1614,6 +1791,7 @@
       "id": "Character_Moustache_Cheer",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "859978e87d1ad49c1c1f9f8746d96417835a9e38d28ed96f45e27f4bbbd54029",
@@ -1632,6 +1810,7 @@
       "id": "Character_Moustache_Defeated",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "5785b78f577f635f8c79e9a3ebaba2ebc3158e2218793a546c871d88a03c2784",
@@ -1650,6 +1829,7 @@
       "id": "Character_Moustache_Hit",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "6350dd74d88a2b4e0d3d5a272b0547af2780a69533ffcfa017be31e419de3cc6",
@@ -1690,6 +1870,7 @@
       "id": "Character_Moustache_Mourn",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "1bfdda711c9503fae37e8f8aeffd289a49ebfa64a207b1d1731cdefad71c5944",
@@ -1708,6 +1889,7 @@
       "id": "Character_Moustache_Support",
       "gain": 1.0,
       "channel": 0,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "02be369156749ef0fd8059347eb36b7cfb359d58da7a905cc1a91414ee573339",
@@ -1726,6 +1908,7 @@
       "id": "Character_Moustache_Surprised",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "593aa9b69f5747c5642147932483e27ea7357f0f88d57c90876cfa0b9a77d501",
@@ -1744,6 +1927,7 @@
       "id": "Character_Moustache_Taunt",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "a812129d5e1804b9799580beb9e33a69ca28f79cf5b63195272a0de58a5c5afd",
@@ -1762,6 +1946,7 @@
       "id": "Character_Ninja_Attack_1",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "791cb564b6711d011129e5801adc1d59255a2b995827cc481d97ead6e0de2774",
@@ -1791,6 +1976,7 @@
       "id": "Character_Ninja_Attack_2",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "cf7631219bdbf1d113cc2315c4955769e91a6f360cb10d16c8a34b25cf5c4853",
@@ -1820,6 +2006,7 @@
       "id": "Character_Ninja_Cheer",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "8347181be1f5b2ab5de36513f760ad2d344697838a2c067b091147a227e45d46",
@@ -1838,6 +2025,7 @@
       "id": "Character_Ninja_Defeated",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "e1c7eec3f98f254f1b7adb5a2aaf742551181445d50a2c4680e094af32625b3b",
@@ -1856,6 +2044,7 @@
       "id": "Character_Ninja_Hit",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "a4c0ad5ffc5e78fd49f5132582c2bac9b14d003758b6691a8226cf2ee5c260f4",
@@ -1896,6 +2085,7 @@
       "id": "Character_Ninja_Mourn",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "4e21d768631570f4cccf2c7f64792a5dc31eb12c9e02a0dcb07b2ac84a5bd973",
@@ -1914,6 +2104,7 @@
       "id": "Character_Ninja_Support",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "4fde3efc374bd9e6e45f967a32475d757dd447376494411cb13c781d9ca6bc7f",
@@ -1932,6 +2123,7 @@
       "id": "Character_PigBrute_Attack_1",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "2328c904a87d2215020d2acd9e78fc50568a62e7ce8c97aa79e1889917dd902c",
@@ -1950,6 +2142,7 @@
       "id": "Character_PigBrute_Cheer",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "42346524d7ca3620e906af03b72d90d9dcb16957d9a145b0b4f02d1218db6c20",
@@ -1968,6 +2161,7 @@
       "id": "Character_PigBrute_Defeated",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "fd13cb8485e1a18cee2969b8e686f13fb1bfb0674174c4c2333ee6b0e3be7cee",
@@ -1986,6 +2180,7 @@
       "id": "Character_PigBrute_Hit",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "5f3c56275b3eb586514fbdf6d48a053892d60baf347c9ee59eaca10d75bb628c",
@@ -2026,6 +2221,7 @@
       "id": "Character_PigBrute_Mourn",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "09e9d682203601a25008ea984030f2f6f25d4bc0a6b48213435c9f909b8ed5b1",
@@ -2044,6 +2240,7 @@
       "id": "Character_Pigmies_Attack_1",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "9fc074013fc1ec6f30a7661c940687983a81e2fab44bed36dfabd3ae8b61ca13",
@@ -2073,6 +2270,7 @@
       "id": "Character_Pigmies_Attack_2",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "610d69db983f622f4f50c6ec523695212ce6aeb4586b6c5cdac72b9371b3bb7b",
@@ -2102,6 +2300,7 @@
       "id": "Character_Pigmies_Cheer",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "fa6ca7609ac81a83c0dbdad9aa5a34118de3c20df5bddb5fd05933b52184153e",
@@ -2120,6 +2319,7 @@
       "id": "Character_Pigmies_Defeated",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "cd5841d34c6590f1f785dd14a3d3b0fc9d6017e65820807e1bfab1ff2e92b3af",
@@ -2138,6 +2338,7 @@
       "id": "Character_Pigmies_Hit",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "65c99e57750266e3242b036486c651e1258f386f1d10d4db92f0b23da7267b85",
@@ -2178,6 +2379,7 @@
       "id": "Character_Pigmies_Mourn",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "ba9809d640727339e01df485df71b24ed5583229b6e9feb477792a1a7140544f",
@@ -2196,6 +2398,7 @@
       "id": "Character_Pigmies_Support",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "0edffa23302ec2ab4f45034c84a05bc43d74ef44b08c81c5695d5d81f7da5f19",
@@ -2214,6 +2417,7 @@
       "id": "Character_Pirate_Attack_1",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "637547a0834a03bf1ae4497d267b4e361cb7674e3ce32ee5c05d4089ad032ac6",
@@ -2243,6 +2447,7 @@
       "id": "Character_Pirate_Attack_2",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "5cb34348743a1dcc1305c0407261e4fa9471a86c319c658c3804cf3832e87c85",
@@ -2272,6 +2477,7 @@
       "id": "Character_Pirate_Cheer",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "ac9f56b5e74497b18f3843315cc91b93c44efd18ab76c1080b256f28019d0e14",
@@ -2290,6 +2496,7 @@
       "id": "Character_Pirate_Defeated",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "d7a1a3508e6110083737352d48b7f7aba2b7dd20b2b4312bcbec11e5d540b48e",
@@ -2308,6 +2515,7 @@
       "id": "Character_Pirate_Hit",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "9df97ded7e32dd5630f16d27eb5ed505c8040efa4fc07964d338c36a7408b09d",
@@ -2348,6 +2556,7 @@
       "id": "Character_Pirate_Mourn",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "ce9ca4eaf07f9a1bd1c03aee542127d9a01ace123f7fcf3324114002002ae8d3",
@@ -2366,6 +2575,7 @@
       "id": "Character_Pirate_Support",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "81829ca4c53dcb6ea652ab9990e943b825254674adcc857d55ada885b411c5ae",
@@ -2384,6 +2594,7 @@
       "id": "Character_Porky_Attack_1",
       "gain": 0.75,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "813fb0d74267b77d746daf59575439e8fac368f7968648a0ce565df1224a55a2",
@@ -2424,6 +2635,7 @@
       "id": "Character_Porky_Cheer",
       "gain": 0.75,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "0dfae96753b5fe063e86583ad2ead1a4fdc3d0385b21564f4bc24cd038bc84f7",
@@ -2442,6 +2654,7 @@
       "id": "Character_Porky_Defeated",
       "gain": 0.75,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "e43891eb6633a4729e84efa07d7baf933713991a0f876168d7be430bd096ef49",
@@ -2460,6 +2673,7 @@
       "id": "Character_Porky_Hit",
       "gain": 0.75,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "83c82f811cdd1f7c1e011a0676eda1f69a06f9e72ac39e66fb23e78ddefce8ec",
@@ -2500,6 +2714,7 @@
       "id": "Character_Porky_Mourn",
       "gain": 0.75,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "b50bde4a896af6b270c65efcfd107f4e46d8a2166c051dbf5c3449049f7030de",
@@ -2518,6 +2733,7 @@
       "id": "Character_Porky_Rage",
       "gain": 0.75,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "a0d30bfedfed417ff39c8a65f0896a2b2647e387912e7f517c78c5fb376d6037",
@@ -2536,6 +2752,7 @@
       "id": "Character_Porky_RageAttack",
       "gain": 0.75,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "d6d24af036b42747d368c1440b0afb4d7f994ce077e23db24bd30198fe0280be",
@@ -2554,6 +2771,7 @@
       "id": "Character_Porky_Support",
       "gain": 0.5,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "e2d99e0ba44318b1159310b2968c195ba8a8e8853da0345782365a7d06b9b67d",
@@ -2572,6 +2790,7 @@
       "id": "Character_Porky_Surprised",
       "gain": 0.75,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "20248c507f2d201e31e10f305da3786d561a7c5b852fdf4c188c2730dd706941",
@@ -2590,6 +2809,7 @@
       "id": "Character_Porky_Taunt",
       "gain": 0.75,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "80c3526e2232da49fcbf675100c9c66507623f6ecbd8aa3a3373a3c9f808021e",
@@ -2608,6 +2828,7 @@
       "id": "Character_Red_Attack_1",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "e474cc2f06fa577c23e8f3d598c981de764a2e391afaef3c98ce066053df12b8",
@@ -2648,6 +2869,7 @@
       "id": "Character_Red_Cheer",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "0886a51a27572d4cdde8143adf626f968252be61594cd225a03d39519513db44",
@@ -2666,6 +2888,7 @@
       "id": "Character_Red_Defeated",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "90732ecb792378178b23edc0b99271419ec83afa90105a0deec3de17e87d011f",
@@ -2684,6 +2907,7 @@
       "id": "Character_Red_Hit",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "23ac205d65cdce0cce602d0947f7759a2fb0bf284a0b381fb57c5fbedda9a102",
@@ -2724,6 +2948,7 @@
       "id": "Character_Red_Mourn",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "36eb2821315dfb79f1b16737ec31daf8b330a2c0d8b4a1a118da9c5f6a193087",
@@ -2742,6 +2967,7 @@
       "id": "Character_Red_Rage",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "a2425bf3c562d726f2d3998a9528d1514bbdcd74b73f0b4e2840c3dd7bb88792",
@@ -2760,6 +2986,7 @@
       "id": "Character_Red_RageAttack",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "e6335597d32b59c2c9e1f9349e282fbddfe7f575cd823146d525c243c407ceda",
@@ -2778,6 +3005,7 @@
       "id": "Character_Red_Support",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "253194c2db91069fecd358ec0b3185db22bf71e22edd0fa7315a5c8f146993c7",
@@ -2818,6 +3046,7 @@
       "id": "Character_Red_Surprised",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "7ac0b36631d0445da4b7b877869fb06102cb9e6e7fcefdf5068ef861922b4980",
@@ -2836,6 +3065,7 @@
       "id": "Character_Shaman_Attack_1",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "a8db87ccc58a8bcc26c1f54d9f4f158f649e388041739c6e5aae623917c4a477",
@@ -2865,6 +3095,7 @@
       "id": "Character_Shaman_Cheer",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "cdc88e3363d25574ac45cd9ad362b7ec75be75f2368883885267e6e08c2d0688",
@@ -2883,6 +3114,7 @@
       "id": "Character_Shaman_Defeated",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "b25a42f5e8046016f4d29731a76a883af116b5ef3a36839480b673cfbb37f100",
@@ -2901,6 +3133,7 @@
       "id": "Character_Shaman_Hit",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "e8fa2ea58101bef71d43071cf5a5554c9d8d0e1dd8d206ac09b99e813ec5a539",
@@ -2941,6 +3174,7 @@
       "id": "Character_Shaman_Mourn",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "d45244131c9da9338dacfd65e8c121da6f3d5678132c72ed30436526dfdd85fa",
@@ -2959,6 +3193,7 @@
       "id": "Character_Shaman_Support",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "596215acc9d66b678a7a9d00a1502355916f8c871917c7736d127129ddd9cb23",
@@ -2988,6 +3223,7 @@
       "id": "Character_White_Attack_1",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "b26c060d5207a464f3693aa4eda99d6f9d8ae47691621541edbb46b7f44aa183",
@@ -3028,6 +3264,7 @@
       "id": "Character_White_Cheer",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "cd56a3b4073df31bde21403688fc43118954ec06a0fb04c6ef6ef57ec46b8c12",
@@ -3046,6 +3283,7 @@
       "id": "Character_White_Defeated",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "bcf37bd23eefbdef8258a5cd460ae6a457c1c19f970188071f2c676f80d418fc",
@@ -3064,6 +3302,7 @@
       "id": "Character_White_Hit",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "3f7fd71c4ea6e9cff40eb416a12339e069cf265222c8a34939003038e9ceb8df",
@@ -3104,6 +3343,7 @@
       "id": "Character_White_Mourn",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "9dc21c87c2003a877e11479e3a3f93b83e5d4ca5ec219fe7a9bd565d1ba50892",
@@ -3122,6 +3362,7 @@
       "id": "Character_White_Rage",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "c9ebc65b5ffd33524c423d2cc44f07ad9eab141c7493eaaf1b4d833c06bb865e",
@@ -3140,6 +3381,7 @@
       "id": "Character_White_RageAttack",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "3481824ab15d70b497dcbe8ffb4915d4e26b316abf777a34a215fb170535f1d5",
@@ -3158,6 +3400,7 @@
       "id": "Character_White_Support",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "6cd1fe608f0bb373fcace57b7595e3d1f15c33e2689903015410cd7a6b56531e",
@@ -3198,6 +3441,7 @@
       "id": "Character_White_Surprised",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "65195deea4358784611aa5e446a9077eb7411b830431ddba93f1d88667d00a15",
@@ -3216,6 +3460,7 @@
       "id": "Character_Wiz_Attack_1",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "f65e4fa59910ba72de761ae8611ac5445c90998f02a93d6a3723646a633da6ea",
@@ -3256,6 +3501,7 @@
       "id": "Character_Wiz_Cheer",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "360b3168e3173cc171c2e727300d57add58fe6c07308092fa194da5daf43d36a",
@@ -3274,6 +3520,7 @@
       "id": "Character_Wiz_Defeated",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "6275f75a2c89ad1bc24b16143fb42c05ce2c83dc921bf5ff61aa64526037ca28",
@@ -3292,6 +3539,7 @@
       "id": "Character_Wiz_Hit",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "1156981afefd7be390a950d00b4cf63ea350d929b0b3601a0e670e38a0430632",
@@ -3332,6 +3580,7 @@
       "id": "Character_Wiz_Mourn",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "41dff6e7012c8882b30d1e83b4f05de9051cd234ff5d6f6a0425939582e85843",
@@ -3350,6 +3599,7 @@
       "id": "Character_Wiz_Rage",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "69a6cde5464f72524215e801b3fd00d14749006bfd775b4924ec236b867c2156",
@@ -3368,6 +3618,7 @@
       "id": "Character_Wiz_Support",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "423a42a2f150c4a7b85aab2857877f84d812ff018e873468a001a4b394ac3560",
@@ -3397,6 +3648,7 @@
       "id": "Character_Wiz_Surprised",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "e37540c8fc4fddf05f2b07669a7953047bc71809302e9f435e02669f989388d0",
@@ -3415,6 +3667,7 @@
       "id": "Character_Wiz_Taunt",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "6315556f46c20061f6bc7d9fac3d366f0e27f9dfd8e73f3aa87b0d5e15a43bf1",
@@ -3433,6 +3686,7 @@
       "id": "Character_Yellow_Attack_1",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "c45ab84374a177c172c86aa3250787e9401e0ad40abe40ae66ccfaabd6aa3268",
@@ -3473,6 +3727,7 @@
       "id": "Character_Yellow_Cheer",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "89a9bec15e48fbdcdc43972b480a069f8bf2ff00461db0da8287b88952889c21",
@@ -3491,6 +3746,7 @@
       "id": "Character_Yellow_Defeated",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "b8bd78400f994453f88983ded2969ab0d2f41adb86aecb625535505281cf20f9",
@@ -3509,6 +3765,7 @@
       "id": "Character_Yellow_Hit",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "8bcf5f9583cde0dbb90acb1882e233ddf462492a93ac3c4d029d1e9aa8cf46ff",
@@ -3549,6 +3806,7 @@
       "id": "Character_Yellow_Mourn",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "ecdca7c8ded250494c3e4e287a61929460f506636eb3d5b85108f00515088622",
@@ -3567,6 +3825,7 @@
       "id": "Character_Yellow_Rage",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "fd7d6e48cda1174572ce12b31622da6dcbd8de44af03c98e628468e44b868273",
@@ -3585,6 +3844,7 @@
       "id": "Character_Yellow_RageAttack",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "f678b6631b383a1b9994b50cf2464b35dc56fcbaab9c70a257e4158c86542efe",
@@ -3603,6 +3863,7 @@
       "id": "Character_Yellow_Support",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "b9bad835b2c2ecf78c78f6f7a0205b3f51ff448f564f3cf052816b79450fd1b1",
@@ -3643,6 +3904,7 @@
       "id": "Character_Yellow_Surprised",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "42a910e45682ae601fb87d91723fb07977ad0cd688296c623d072b4052c31924",
@@ -3661,6 +3923,7 @@
       "id": "Character_Zombie_Attack_1",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "901f085aee0582c7f77d65341dc93ca8144d0725eb57e42e09cd7dabd5f41bf8",
@@ -3690,6 +3953,7 @@
       "id": "Character_Zombie_Attack_2",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "7812d586d071b57103f145882f3f3829f98638af998a2a3bba3fd32840dd02b2",
@@ -3719,6 +3983,7 @@
       "id": "Character_Zombie_Cheer",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "1955300fe2a31e57af1e2b1f4f3ec3b8d10afe5a3c649bbe0975015811152bd8",
@@ -3737,6 +4002,7 @@
       "id": "Character_Zombie_Defeated",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "54e158aba70b3373b8e7b5257ba24e1803ffd9de49402f34c26d633dda49c280",
@@ -3755,6 +4021,7 @@
       "id": "Character_Zombie_Hit",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "e4dbf57ed362e70d46dc0159671495aeb1cac23e2fc2ec0905f8c018d2620b92",
@@ -3795,6 +4062,7 @@
       "id": "Character_Zombie_Mourn",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "62590b007c0cef8f6bb1681c770b714de4eca6ce0f11bfb56b062342af092923",
@@ -3813,6 +4081,7 @@
       "id": "Character_Zombie_Resurrection",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "1252f7d18280b102a9fdac698bd4046f2dee93d61a87a8c5ba8a0466080b2df7",
@@ -3831,6 +4100,7 @@
       "id": "UI_Combat_WheelOfFortune_Enter",
       "gain": 0.5,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "4bf313305496b7612c0f66bc0cd130671616de8161638a5f1ec766744a4c28ca",
@@ -3846,9 +4116,29 @@
       ]
     },
     {
+      "id": "ui_combat_resultticker_01",
+      "gain": 1.0,
+      "channel": 1,
+      "looping": true,
+      "variants": [
+        {
+          "clip_sha256": "ac395503af04aad3a8deab2c4f5f6e3528a265025222b25c8e88c40cf03bd6a1",
+          "ogg": "assets/audio/ac395503af04aad3a8deab2c.ogg",
+          "ogg_sha256": "275f5c90de6e438294f764b6825d76ed5731358f181a4ae7fec3b3ae5b6739cb",
+          "pcm_sha256": "60267dc7f5c41a5c9ee64aa1e9458f24d6e850789031973d5c23c20fbb1c9ea9",
+          "frames": 61639,
+          "channels": 1,
+          "sample_rate": 44100,
+          "wave": "assets/audio/ac395503af04aad3a8deab2c-sfx.wav",
+          "wave_sha256": "502dd5faa4e19c0f7081dc4f93431e3df6234d14f84c6cf43ebc40dc434d967f"
+        }
+      ]
+    },
+    {
       "id": "ui_combat_wheeloffortune_01",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "fabdb9b3dea5e9ff9b5b2dd38b76ab8d49d874462e24ceb844b52189bfbbcfe5",
@@ -3867,6 +4157,7 @@
       "id": "ui_combat_wheeloffortune_basicprize_01",
       "gain": 0.75,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "c5377fbfacc949790ade384943d55ba024125d2cb2e46b42c7530b944386e982",
@@ -3885,6 +4176,7 @@
       "id": "ui_combat_wheeloffortune_mainprize_01",
       "gain": 0.75,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "b6de94a8f03a5e406ac48024b5100916333deaf192193aa980e87b8cc780bd92",
@@ -3903,6 +4195,7 @@
       "id": "UI_Star_1",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "800f999ef133e0d68b60df4d0c91bb012412729ca32fa0d51013c87aa557450b",
@@ -3921,6 +4214,7 @@
       "id": "UI_Star_2",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "b27814649f6924383f2006a5c8eef0ae9c9d6a9674bf5c5dd17e3611f188256c",
@@ -3939,6 +4233,7 @@
       "id": "UI_Star_3",
       "gain": 1.0,
       "channel": 1,
+      "looping": false,
       "variants": [
         {
           "clip_sha256": "f9060b9d476be68bc2c3721ea7ffc4faf28292869e552f9d735dc861e3f5ab09",
@@ -3955,10 +4250,11 @@
     }
   ],
   "actor_cues_sha256": "e7eb14bfe592ab9b1d9be0559d4c9747f241690abe06f88ebbba18b57df1be14",
-  "reward_cues_sha256": "1c019b1fbe947e23e584c40ff1990b1fc2870f26d1a78dc34c88afc6a80a6157",
+  "reward_cues_sha256": "3d8e3892352e7ef5231974b1351c9935dfaadca54a611e0c9773b1b73a69c55d",
   "star_cues_sha256": "cac70648eeeb010876ec236164810b2f155ff92333199ef6a847c3089f8c01c9",
+  "ui_cues_sha256": "bb0c406fe3d911a486e360427490f4031c97c82b1fa3ceb82750f08785e363e1",
   "limitations": [
-    "Initial generic button routing; exact authored per-control cues remain pending.",
+    "Generic button routing plus spend/equip/craft/chest/popup per-control cues; exact authored select/station/gate bindings remain pending.",
     "Native buses, spatialization, pitch/priority, looping ambient cues and full presentation parity remain pending.",
     "Apple AVAudioPlayer implementation needs Apple SDK/device verification."
   ]

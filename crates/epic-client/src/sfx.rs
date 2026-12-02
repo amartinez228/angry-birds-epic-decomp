@@ -2,6 +2,7 @@
 struct Definition {
     id: &'static str,
     gain: f32,
+    looping: bool,
     waves: &'static [&'static [u8]],
 }
 include!("sfx_generated.rs");
@@ -89,7 +90,7 @@ use apple as backend;
 mod backend {
     pub struct Voice;
     impl Voice {
-        pub fn play(pcm: super::Pcm) -> Option<Self> {
+        pub fn play_with_loop(pcm: super::Pcm, _looping: bool) -> Option<Self> {
             let _ = (pcm.rate, pcm.channels, pcm.samples);
             None
         }
@@ -104,6 +105,7 @@ pub struct SfxPlayer {
     muted: bool,
     pending_release: bool,
     voices: Vec<backend::Voice>,
+    loops: Vec<(&'static str, backend::Voice)>,
     random: u64,
 }
 impl SfxPlayer {
@@ -113,6 +115,7 @@ impl SfxPlayer {
             muted,
             pending_release: false,
             voices: Vec::new(),
+            loops: Vec::new(),
             random: 0x6a09e667f3bcc909,
         }
     }
@@ -123,6 +126,7 @@ impl SfxPlayer {
         self.muted = !self.muted;
         self.pending_release = false;
         self.voices.clear();
+        self.loops.clear();
     }
     pub fn press(&mut self) {
         if self.enabled && !self.muted {
@@ -137,11 +141,44 @@ impl SfxPlayer {
     }
     pub fn update(&mut self) {
         self.voices.retain_mut(|voice| !voice.finished());
+        self.loops.retain_mut(|(_, voice)| !voice.finished());
     }
     pub fn cue(&mut self, id: &str) {
-        if let Some(index) = SOUNDS.iter().position(|sound| sound.id == id) {
+        if let Some(index) = SOUNDS
+            .iter()
+            .position(|sound| sound.id == id && !sound.looping)
+        {
             self.play(index);
         }
+    }
+    pub fn sync_loop(&mut self, id: &str, active: bool) {
+        self.update();
+        if !active || !self.enabled || self.muted {
+            self.loops.retain(|(name, _)| *name != id);
+            return;
+        }
+        if self.loops.iter().any(|(name, _)| *name == id) {
+            return;
+        }
+        let Some(index) = SOUNDS.iter().position(|sound| sound.id == id) else {
+            return;
+        };
+        let sound = &SOUNDS[index];
+        if let Some(voice) = self.spawn_voice(sound, sound.looping) {
+            self.loops.push((sound.id, voice));
+        }
+    }
+    fn spawn_voice(&mut self, sound: &Definition, looping: bool) -> Option<backend::Voice> {
+        debug_assert!(!sound.id.is_empty());
+        // Cosmetic selection stays separate from Battle's seeded RNG.
+        self.random = self.random.wrapping_add(0x9e3779b97f4a7c15);
+        let mut value = self.random;
+        value = (value ^ (value >> 30)).wrapping_mul(0xbf58476d1ce4e5b9);
+        value = (value ^ (value >> 27)).wrapping_mul(0x94d049bb133111eb);
+        value ^= value >> 31;
+        let variant = ((value as u128 * sound.waves.len() as u128) >> 64) as usize;
+        pcm(sound.waves[variant], sound.gain)
+            .and_then(|audio| backend::Voice::play_with_loop(audio, looping))
     }
     fn play(&mut self, index: usize) {
         if !self.enabled || self.muted {
@@ -152,15 +189,7 @@ impl SfxPlayer {
             self.voices.remove(0);
         }
         let sound = &SOUNDS[index];
-        debug_assert!(!sound.id.is_empty());
-        // Cosmetic selection stays separate from Battle's seeded RNG.
-        self.random = self.random.wrapping_add(0x9e3779b97f4a7c15);
-        let mut value = self.random;
-        value = (value ^ (value >> 30)).wrapping_mul(0xbf58476d1ce4e5b9);
-        value = (value ^ (value >> 27)).wrapping_mul(0x94d049bb133111eb);
-        value ^= value >> 31;
-        let variant = ((value as u128 * sound.waves.len() as u128) >> 64) as usize;
-        if let Some(voice) = pcm(sound.waves[variant], sound.gain).and_then(backend::Voice::play) {
+        if let Some(voice) = self.spawn_voice(sound, false) {
             self.voices.push(voice);
         }
     }
@@ -182,19 +211,43 @@ pub fn check_backend() -> bool {
         for sound in SOUNDS.iter().filter(|s| {
             matches!(
                 s.id,
-                "UI_Gen_Button_Pressed" | "UI_Gen_Button_Released" | "Character_Red_Attack_1"
+                "UI_Gen_Button_Pressed"
+                    | "UI_Gen_Button_Released"
+                    | "Character_Red_Attack_1"
                     | "ui_combat_wheeloffortune_mainprize_01"
-                    | "UI_Star_1" | "UI_Star_2" | "UI_Star_3"
+                    | "UI_Star_1"
+                    | "UI_Star_2"
+                    | "UI_Star_3"
+                    | "ui_gen_spend_currency_01"
+                    | "ui_camp_item_equip_01"
+                    | "ui_camp_crafting_craft_item_01"
+                    | "World_TreasureChest_Opened"
+                    | "ui_gen_popup_enter_01"
+                    | "ui_gen_popup_leave_01"
             )
         }) {
             // Exercise real native buffers silently; this checks API acceptance,
             // ownership and completion, not physical speaker audibility.
-            let Some(voice) = pcm(sound.waves[0], 0.).and_then(backend::Voice::play) else {
+            let Some(voice) =
+                pcm(sound.waves[0], 0.).and_then(|audio| backend::Voice::play_with_loop(audio, false))
+            else {
                 return false;
             };
             println!("{}: accepted", sound.id);
             voices.push(voice);
         }
+        let Some(ticker) = SOUNDS
+            .iter()
+            .find(|s| s.id == "ui_combat_resultticker_01" && s.looping)
+        else {
+            return false;
+        };
+        let Some(mut ticker_voice) =
+            pcm(ticker.waves[0], 0.).and_then(|audio| backend::Voice::play_with_loop(audio, true))
+        else {
+            return false;
+        };
+        println!("{}: accepted", ticker.id);
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(3);
         while !voices.iter_mut().all(backend::Voice::finished) {
             if std::time::Instant::now() >= deadline {
@@ -202,7 +255,10 @@ pub fn check_backend() -> bool {
             }
             std::thread::sleep(std::time::Duration::from_millis(2));
         }
-        let okay = voices.iter_mut().all(backend::Voice::close);
+        if ticker_voice.finished() {
+            return false;
+        }
+        let okay = voices.iter_mut().all(backend::Voice::close) && ticker_voice.close();
         if cfg!(target_os = "ios") {
             println!("Independent SFX buffers: accepted; iOS music backend pending");
         } else {
@@ -226,10 +282,17 @@ mod tests {
     use super::*;
     #[test]
     fn original_cues_decode_and_keep_distinct_native_gains() {
-        assert_eq!(SOUNDS.len(), 162);
+        assert_eq!(SOUNDS.len(), 169);
         assert_eq!(SOUNDS[0].id, "UI_Gen_Button_Pressed");
+        assert!(!SOUNDS[0].looping);
         assert_eq!(SOUNDS[1].gain, 0.5);
         assert!((SOUNDS[0].gain - 0.67).abs() < 0.00001);
+        let ticker = SOUNDS
+            .iter()
+            .find(|s| s.id == "ui_combat_resultticker_01")
+            .expect("ticker loop sound");
+        assert!(ticker.looping);
+        assert_eq!(ticker.gain, 1.0);
         for s in SOUNDS {
             let original = pcm(s.waves[0], 1.).unwrap();
             let scaled = pcm(s.waves[0], s.gain).unwrap();
@@ -242,6 +305,25 @@ mod tests {
                 .all(|(&a, &b)| b == (a as f32 * s.gain).round_ties_even() as i16));
         }
     }
+    #[test]
+    fn per_control_ui_cues_are_packed_as_one_shots() {
+        for id in [
+            "ui_gen_spend_currency_01",
+            "ui_camp_item_equip_01",
+            "ui_camp_crafting_craft_item_01",
+            "World_TreasureChest_Opened",
+            "ui_gen_popup_enter_01",
+            "ui_gen_popup_leave_01",
+        ] {
+            let sound = SOUNDS
+                .iter()
+                .find(|sound| sound.id == id)
+                .unwrap_or_else(|| panic!("missing per-control cue {id}"));
+            assert!(!sound.looping, "{id}");
+            assert!(!sound.waves.is_empty(), "{id}");
+        }
+    }
+
     #[test]
     fn malformed_truncated_or_compressed_wave_is_rejected() {
         let source = SOUNDS[0].waves[0];
@@ -263,19 +345,22 @@ mod tests {
         assert!(silent.samples.iter().all(|&s| s == 0));
     }
     #[test]
-    fn silent_capture_and_mute_do_not_arm_or_play_button_sounds() {
+    fn silent_capture_and_mute_do_not_arm_or_play_button_or_loop_sounds() {
         let mut capture = SfxPlayer::new(true, false);
         capture.press();
         capture.release();
-        assert!(!capture.pending_release && capture.voices.is_empty());
+        capture.sync_loop("ui_combat_resultticker_01", true);
+        assert!(!capture.pending_release && capture.voices.is_empty() && capture.loops.is_empty());
         let mut muted = SfxPlayer::new(false, true);
         muted.press();
-        assert!(!muted.pending_release && muted.voices.is_empty());
+        muted.cue("ui_combat_resultticker_01");
+        muted.sync_loop("ui_combat_resultticker_01", true);
+        assert!(!muted.pending_release && muted.voices.is_empty() && muted.loops.is_empty());
         muted.toggle();
         assert!(!muted.muted());
         muted.pending_release = true;
         muted.toggle();
         muted.release();
-        assert!(!muted.pending_release && muted.voices.is_empty());
+        assert!(!muted.pending_release && muted.voices.is_empty() && muted.loops.is_empty());
     }
 }
