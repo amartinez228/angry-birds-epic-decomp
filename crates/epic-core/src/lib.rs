@@ -19,6 +19,8 @@ use effects::{EffectKind, Effects, PeriodicApplyKind, Side, Source};
 #[cfg(test)]
 mod campaign_sweep_tests;
 #[cfg(test)]
+mod retry_tests;
+#[cfg(test)]
 mod class_attack_tests;
 pub mod defeat_rewards;
 pub mod enemy;
@@ -673,6 +675,7 @@ pub struct Battle {
     pub dungeon: Option<usize>,
     pub event_hotspot: Option<&'static str>,
     pub arena: bool,
+    arena_setup: Option<arena_events::ArenaSetup>,
     pub round: u32,
     pub wave: u32,
     pub waves: u32,
@@ -693,6 +696,25 @@ pub struct Battle {
 }
 
 impl Battle {
+    /// Rebuild the selected campaign or extra-mode encounter with the current
+    /// player profile. Mode-specific constructors reset transient combat state.
+    pub fn retry(&self, profile: &Profile, seed: u64) -> Result<Self, &'static str> {
+        if let Some((floor, node)) = self.cave {
+            return Self::new_chronicle_cave(profile, floor, node, seed);
+        }
+        if let Some(day) = self.dungeon {
+            return Self::new_daily_dungeon(profile, day, seed);
+        }
+        if let Some(hotspot) = self.event_hotspot {
+            return Self::new_event_battle(profile, hotspot, seed);
+        }
+        if self.arena {
+            let setup = self.arena_setup.as_ref().ok_or("Missing Arena retry configuration")?;
+            return Self::new_arena_pvp(profile, setup.level, setup.flag, setup.frame, setup.emblem, seed);
+        }
+        Self::new_with_seed(profile, self.stage, seed)
+    }
+
     pub fn new(profile: &Profile, stage: usize) -> Result<Self, &'static str> {
         Self::new_with_seed(profile, stage, stage as u64 ^ 0x4550494352555354)
     }
@@ -794,6 +816,7 @@ impl Battle {
             dungeon: None,
             event_hotspot: None,
             arena: false,
+            arena_setup: None,
             round: 1,
             wave: 1,
             waves: ENCOUNTERS[stage].waves.len() as u32,

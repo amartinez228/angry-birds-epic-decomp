@@ -145,6 +145,14 @@ pub fn spawn_event_wave(
     Ok(enemies)
 }
 
+#[derive(Clone, Debug)]
+pub(crate) struct ArenaSetup {
+    pub level: u32,
+    pub flag: &'static str,
+    pub frame: &'static str,
+    pub emblem: &'static str,
+}
+
 impl crate::Battle {
     /// Spawns an Event Mini-Campaign battle by hotspot ID, scaled to the player's
     /// current level via `PowerLevelBalancingData`.
@@ -197,6 +205,12 @@ impl crate::Battle {
         let flag = banner_item(banner_flag).ok_or("Unknown banner flag")?;
         let frame = banner_item(banner_frame).ok_or("Unknown banner frame")?;
         let emblem = banner_item(banner_emblem).ok_or("Unknown banner emblem")?;
+        battle.arena_setup = Some(ArenaSetup {
+            level: opponent_level,
+            flag: flag.id,
+            frame: frame.id,
+            emblem: emblem.id,
+        });
         let banner_hp =
             (flag.health_at_level(lvl) + frame.health_at_level(lvl) + emblem.health_at_level(lvl))
                 .max(100);

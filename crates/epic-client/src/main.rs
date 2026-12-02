@@ -3480,8 +3480,8 @@ async fn main() {
                     screen = Screen::Map;
                 }
                 pause::Action::Retry => {
-                    if let Some(stage) = battle.as_ref().map(|b| b.stage) {
-                        match Battle::new_with_seed(&profile, stage, get_time().to_bits()) {
+                    if let Some(current) = battle.as_ref() {
+                        match current.retry(&profile, get_time().to_bits()) {
                             Ok(mut fight) => {
                                 fight.apply_equipment_perks();
                                 presentation.reset(fight.snapshot());

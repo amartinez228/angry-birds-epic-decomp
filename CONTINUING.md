@@ -1,3 +1,23 @@
+Mode-preserving retry checkpoint (2026-12-02)
+The pause Retry action now reconstructs the selected campaign/extra-mode
+encounter through Battle::retry. Cave floor/battle, dungeon day, event hotspot,
+and Arena opponent level plus all three banner components are retained.
+Arena setup is captured at construction, independently of damaged enemy state.
+Fresh constructors reset wave/round/rage, fighters and result/reward state and
+read the current player profile; the existing client equipment-perk pass runs.
+Three regressions cover campaign retry, all520 cave variants/7 dungeons/229 event
+selections and multiple Arena banner configurations. Each fresh battle is checked
+against its intended mode constructor and accepts a normal attack. Profile data
+and the prior battle are checked through the retry operation.
+419 Rust tests (322 core/97 client),64 Python recovery checks, Clippy and Windows
+release pass. The148-capture pause/HUD suite passes through the normal Retry UI.
+Evidence analysis/smoke-hud-1796234826570407800. New Arena setup lives only in
+transient battle state and does not add profile serialization fields.
+Remaining mode presentation includes cave background resource/scene mapping,
+dungeon/music routing and pause captions; original combat precision, progression,
+scene/animation parity and Apple release verification remain unfinished.
+End-to-end completion estimate remains about75% (70-80%, low confidence).
+
 Cave combat-hotspot selection and estimate checkpoint (2026-12-02)
 Playable cave selection now filters native HotspotType::Battle1. The original
 312 hotspots include260 Battle hotspots with520 battle variants and52 traversal
