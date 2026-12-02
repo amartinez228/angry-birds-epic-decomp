@@ -15,6 +15,8 @@
   "findings": [
     "At0xa48d4f and0xa48d6d cvttss2si truncates interpolated score contributions toward zero.",
     "Current score_points display now truncates fractional positive values.",
-    "Native duration depends on source score ratios and ScoringAnimationMaxTime2.5. The existing fixed presentation duration remains provisional and requires separate recovery."
+    "Duration now uses ScoringAnimationMaxTime2.5 times m_Score/(4*truncate(m_NeededScoreFor3Stars/3)). Core ResultScore.per_star supplies the recovered threshold.",
+    "Original intro sharedassets10.assets clip16 BattleWon_Step1_Enter lasts1 second and is owned by level10 Animation651, referenced at byte144 of result controller1019.",
+    "Continuous display time approximates native realtime polling and coroutine frame resumption. Star animation triggers, display-score separation and score-counting loop remain unfinished."
   ]
 }

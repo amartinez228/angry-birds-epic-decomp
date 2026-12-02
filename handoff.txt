@@ -1,3 +1,18 @@
+Score duration checkpoint (2026-12-02)
+Victory counting starts after the original one-second entrance and now uses
+ScoringAnimationMaxTime * score / (4 * points_per_star). The shipped pacing
+value is2.5 seconds. Native43652 truncates needed-three-star-score/3 to obtain
+the threshold, then multiplies that threshold by4. ResultScore.per_star feeds
+the live display. Regression cases cover score-dependent and threshold-dependent
+durations, fractional truncation, zero score and an invalid-threshold fallback.
+391 Rust tests,60 recovery tests, Clippy, Windows release and148 HUD captures
+across two launches pass. Evidence analysis/smoke-hud-1796198640457288400.
+Native fields and instructions are checked in score-counting-evidence.json,
+43652.asm and fields-43592-34763.json. The earlier fixed timing is superseded.
+Unity frame quantization, star trigger timing, separate native DisplayScore,
+and the scoring sound loop remain unfinished. Invalid nonpositive thresholds
+show the final score after entrance to avoid division by zero.
+
 Score counter precision checkpoint (2026-12-01)
 The displayed victory score now truncates fractional contributions, matching
 native43652 cvttss2si at0xa48d4f/0xa48d6d. A regression covers3 points at25%

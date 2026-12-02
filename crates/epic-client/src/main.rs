@@ -3231,6 +3231,7 @@ async fn main() {
                                         score.stars,
                                         victory_stars::score_points(
                                             score.points.max(0) as u32,
+                                            score.per_star,
                                             victory_elapsed,
                                         )
                                     ),

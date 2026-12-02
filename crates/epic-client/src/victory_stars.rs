@@ -66,10 +66,22 @@ pub fn score_alpha(elapsed: f32) -> f32 {
     sample_keys(SCORE_ALPHA, elapsed).clamp(0., 1.)
 }
 
-pub fn score_points(points: u32, elapsed: f32) -> u32 {
-    let t = ((elapsed - 0.75) / 0.5).clamp(0., 1.);
-    // Native43652 uses cvttss2si for the displayed score contribution.
-    (points as f32 * t) as u32
+include!("pacing_generated.rs");
+
+pub fn score_points(points: u32, per_star: i32, elapsed: f32) -> u32 {
+    // Native43652 waits for BattleWon_Step1_Enter, then scales pacing by
+    // score / (four star thresholds). The original intro clip lasts1 second.
+    if elapsed <= 1. || points == 0 {
+        return 0;
+    }
+    if per_star <= 0 {
+        return points;
+    }
+    let duration = original_pacing::SCORING_ANIMATION_MAX_TIME
+        * (points as f32 / (per_star as f32 * 4.));
+    let progress = ((elapsed - 1.) / duration).clamp(0., 1.);
+    // Native cvttss2si truncates the displayed contribution toward zero.
+    (points as f32 * progress) as u32
 }
 
 pub fn draw_header(elapsed: f32) {
@@ -232,12 +244,16 @@ mod tests {
     }
 
     #[test]
-    fn score_counting_interpolates_from_zero_to_final_over_reveal_window() {
-        assert_eq!(score_points(3, 0.875), 0); // 0.75 truncates instead of rounding up.
-        assert_eq!(score_points(12_000, 0.0), 0);
-        assert_eq!(score_points(12_000, 0.75), 0);
-        assert_eq!(score_points(12_000, 1.0), 6_000);
-        assert_eq!(score_points(12_000, 1.25), 12_000);
-        assert_eq!(score_points(12_000, 5.0), 12_000);
+    fn score_counting_uses_original_intro_and_score_scaled_duration() {
+        assert_eq!(score_points(12_000, 10_000, 0.75), 0);
+        assert_eq!(score_points(12_000, 10_000, 1.0), 0);
+        assert_eq!(score_points(12_000, 10_000, 1.25), 4_000);
+        assert_eq!(score_points(12_000, 10_000, 1.75), 12_000);
+        assert_eq!(score_points(24_000, 10_000, 1.25), 4_000);
+        assert_eq!(score_points(24_000, 10_000, 2.5), 24_000);
+        assert_eq!(score_points(12_000, 20_000, 1.25), 8_000);
+        assert_eq!(score_points(3, 10_000, 1.00004), 0);
+        assert_eq!(score_points(0, 10_000, 2.), 0);
+        assert_eq!(score_points(3, 0, 2.), 3);
     }
 }

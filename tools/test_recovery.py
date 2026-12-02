@@ -33,6 +33,24 @@ class RecoveryTests(unittest.TestCase):
             at = offset(address)
             self.assertEqual(native[at:at+len(instruction)], instruction)
 
+    def test_native_score_duration_ratio_and_intro(self):
+        from native_field_layout import layouts
+        field_map = {f['name']: f['offset'] for f in layouts([34763])['layouts'][0]['fields']}
+        self.assertEqual([field_map[k] for k in ['m_NeededScoreFor3Stars', 'm_Score', 'm_DisplayScore']], [36, 48, 52])
+        scene = Scene(Extractor())
+        intro = clip(scene.file('sharedassets10.assets')[0][16][1])
+        self.assertEqual((intro['name'], intro['max_key_time']), ('BattleWon_Step1_Enter', 1.0))
+        self.assertEqual(struct.unpack_from('<iq', scene.file('level10')[0][1019][1], 144), (0, 651))
+        _, native, _, _, offset = self._native_evidence('score-counting-evidence.json')
+        for address, encoded in [(0xa48b44, 'f30f2a4124'), (0xa48b51, 'f30f2cc8'),
+                                 (0xa48b58, 'c1e102'), (0xa48b7a, 'f30f2a4030'),
+                                 (0xa48b83, 'f30f5ec1'), (0xa48bc7, 'f30f594718')]:
+            value = bytes.fromhex(encoded)
+            self.assertEqual(native[offset(address):offset(address)+len(value)], value)
+        self.assertEqual(struct.unpack_from('<f', native, offset(0x1f11f44-0x628cc8))[0], 3.)
+        pacing = json.loads((ROOT/'content/pacing.json').read_text(encoding='utf-8'))
+        self.assertEqual(pacing['values']['m_ScoringAnimationMaxTime'], 2.5)
+
     def test_original_reward_sequence_curves_owners_and_native_phase_waits(self):
         from recover_reward_sequence import recover
         report, rust = recover()
