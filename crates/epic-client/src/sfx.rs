@@ -183,6 +183,8 @@ pub fn check_backend() -> bool {
             matches!(
                 s.id,
                 "UI_Gen_Button_Pressed" | "UI_Gen_Button_Released" | "Character_Red_Attack_1"
+                    | "UI_Combat_WheelOfFortune_Enter" | "ui_combat_wheeloffortune_01"
+                    | "ui_combat_wheeloffortune_basicprize_01" | "ui_combat_wheeloffortune_mainprize_01"
             )
         }) {
             // Exercise real native buffers silently; this checks API acceptance,
@@ -224,7 +226,7 @@ mod tests {
     use super::*;
     #[test]
     fn original_cues_decode_and_keep_distinct_native_gains() {
-        assert_eq!(SOUNDS.len(), 155);
+        assert_eq!(SOUNDS.len(), 159);
         assert_eq!(SOUNDS[0].id, "UI_Gen_Button_Pressed");
         assert_eq!(SOUNDS[1].gain, 0.5);
         assert!((SOUNDS[0].gain - 0.67).abs() < 0.00001);

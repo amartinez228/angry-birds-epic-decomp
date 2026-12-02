@@ -48,7 +48,7 @@ class RecoveryTests(unittest.TestCase):
         original = sound_manager(Scene(Extractor()).file('level1')[0][111][1])
         by_hash = {clip['sha256']: clip for clip in catalog['clips']}
         decoder = AudioDecoder()
-        self.assertEqual(len(runtime['sounds']), 155)
+        self.assertEqual(len(runtime['sounds']), 159)
         seen = set()
         for sound in runtime['sounds']:
             native = next(s for s in original['sounds'] if s['id'] == sound['id'])
@@ -74,7 +74,30 @@ class RecoveryTests(unittest.TestCase):
                     self.assertEqual((audio.getnframes(), audio.getnchannels(), audio.getframerate(), audio.getsampwidth()),
                                      (frames, channels, rate, 2))
                     self.assertEqual(audio.readframes(frames), pcm)
-        self.assertEqual(len(seen), 249)
+        self.assertEqual(len(seen), 253)
+
+    def test_original_reward_sound_components_entry_event_and_native_prize_branch(self):
+        import hashlib
+        from recover_reward_sound_cues import recover
+        report, rust = recover()
+        self.assertEqual(report, json.loads((ROOT/'content/reward-sound-cues.json').read_text(encoding='utf-8')))
+        self.assertEqual(rust, (ROOT/'crates/epic-client/src/reward_sound_cues.rs').read_text(encoding='utf-8'))
+        runtime = json.loads((ROOT/'content/sfx-runtime.json').read_text(encoding='utf-8'))
+        self.assertEqual(hashlib.sha256((ROOT/'content/reward-sound-cues.json').read_text(encoding='utf-8').encode('utf-8')).hexdigest(), runtime['reward_cues_sha256'])
+        self.assertTrue(set(report['runtime_sound_ids']) <= {s['id'] for s in runtime['sounds']})
+        self.assertEqual((report['animation_component'], report['entry_game_object'], report['entry_sound_component']), (632, 50, 851))
+        catalog = json.loads((ROOT/'content/audio.json').read_text(encoding='utf-8'))
+        self.assertNotIn('UI_Wheel', {s['id'] for s in catalog['sounds']})
+        _, native, _, _, offset = self._native_evidence('reward-sfx-evidence.json')
+        for address, target in [(0xa47f87, 0x10c80e8), (0xa482fc, 0x10c80e8),
+                                (0x10c81f4, 0xca24cf), (0x10c824a, 0x10c678a),
+                                (0x102568f, 0x10c6124)]:
+            at = offset(address)
+            self.assertEqual(native[at], 0xe8)
+            self.assertEqual(address + 5 + struct.unpack_from('<i', native, at + 1)[0], target)
+        for address, value in [(0xa480ac, b'\x83\xf9\x02'), (0xa480b5, b'\x83\xfa\x07'),
+                               (0xa480ba, b'\x83\xf9\x03'), (0xa480c3, b'\x83\xfa\x06')]:
+            self.assertEqual(native[offset(address):offset(address)+len(value)], value)
 
     def test_authored_actor_sound_maps_match_original_components_and_native_callback(self):
         from recover_sound_cues import recover

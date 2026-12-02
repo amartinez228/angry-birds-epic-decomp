@@ -47,10 +47,35 @@ struct Exit {
 #[derive(Default)]
 pub struct RewardMotion {
     exit: Option<Exit>,
+    sounded: u8,
 }
 impl RewardMotion {
     pub fn reset(&mut self) {
         self.exit = None;
+        self.sounded = 0;
+    }
+    /// Original cue IDs; timings follow the adapted receipt's current phases.
+    /// No reward/profile state is changed by presentation audio.
+    pub fn take_sound_cues(&mut self, elapsed: f32, start: usize, stars: u8, slots: usize) -> Vec<&'static str> {
+        let mut ready = Vec::new();
+        if !elapsed.is_finite() || self.leaving() { return ready; }
+        for (bit, when) in [(1, crate::reward_sound_cues::ENTRY_TIME),
+                            (2, entry_duration()),
+                            (4, entry_duration() + SPIN_DURATION - END_FADE)] {
+            if elapsed < when || self.sounded & bit != 0 { continue; }
+            self.sounded |= bit;
+            match bit {
+                1 => ready.push(crate::reward_sound_cues::ENTRY_SOUND),
+                2 => ready.extend_from_slice(crate::reward_sound_cues::resolve("wheel_spinning")),
+                _ if slots == 8 && start < 8 && (1..=3).contains(&stars) => {
+                    // Native43664 reads performance stars and thrown wheel index.
+                    let main = start == 0 || (stars >= 2 && start == 7) || (stars >= 3 && start == 6);
+                    ready.extend_from_slice(crate::reward_sound_cues::resolve(if main { "reward_main" } else { "reward_base" }));
+                }
+                _ => {}
+            }
+        }
+        ready
     }
     pub fn leaving(&self) -> bool {
         self.exit.is_some()
@@ -112,6 +137,44 @@ mod tests {
     use super::*;
     fn near(a: f32, b: f32) {
         assert!((a - b).abs() < 0.00001, "{a} != {b}");
+    }
+    #[test]
+    fn reward_sounds_follow_original_entry_event_and_crossed_phases_once() {
+        let mut motion = RewardMotion::default();
+        assert!(motion.take_sound_cues(0.16, 0, 1, 8).is_empty());
+        assert_eq!(motion.take_sound_cues(crate::reward_sound_cues::ENTRY_TIME, 0, 1, 8),
+            vec!["UI_Combat_WheelOfFortune_Enter"]);
+        assert!(motion.take_sound_cues(0.2, 0, 1, 8).is_empty());
+        assert_eq!(motion.take_sound_cues(entry_duration(), 0, 1, 8),
+            vec!["ui_combat_wheeloffortune_01"]);
+        assert_eq!(motion.take_sound_cues(3., 0, 1, 8),
+            vec!["ui_combat_wheeloffortune_mainprize_01"]);
+        assert!(motion.take_sound_cues(4., 0, 1, 8).is_empty());
+        assert!(motion.take_sound_cues(f32::NAN, 0, 1, 8).is_empty());
+    }
+    #[test]
+    fn main_prize_audio_matches_all_eight_native_slots_and_three_star_counts() {
+        for start in 0..8 {
+            for stars in 1..=3 {
+                let mut motion = RewardMotion::default();
+                let cues = motion.take_sound_cues(3., start, stars, 8);
+                let main = (0..stars as usize).any(|offset| (start + offset) % 8 == 0);
+                assert_eq!(cues.len(), 3);
+                assert_eq!(cues[2], if main { "ui_combat_wheeloffortune_mainprize_01" }
+                    else { "ui_combat_wheeloffortune_basicprize_01" });
+            }
+        }
+    }
+    #[test]
+    fn reroll_rearms_audio_but_leave_and_unknown_wheel_cannot_guess_prize() {
+        let mut motion = RewardMotion::default();
+        assert_eq!(motion.take_sound_cues(3., 1, 1, 8).len(), 3);
+        assert!(motion.request_leave(3., 10.));
+        assert!(motion.take_sound_cues(3., 1, 1, 8).is_empty());
+        motion.reset();
+        assert_eq!(motion.take_sound_cues(3., 1, 1, 8).len(), 3);
+        motion.reset();
+        assert_eq!(motion.take_sound_cues(3., 1, 1, 10).len(), 2);
     }
     #[test]
     fn entry_preserves_nonuniform_overshoot_and_defers_spin() {

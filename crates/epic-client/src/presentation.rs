@@ -454,6 +454,14 @@ impl Presentation {
                     self.publish(before, cursor, animations);
                     self.audio.interrupt(source, Layer::Reaction, cursor);
                     if let Some(actor_asset) = self.view.as_ref().and_then(|view| asset(view, source)) {
+                        // clip_for resumes a retained reaction after this action.
+                        // Keep its original clock, but omit cues hidden by the
+                        // action and the boundary already advanced by interrupt.
+                        if let Some(reaction) = self.reactions.iter().find(|motion| motion.source == source) {
+                            schedule_audio(&mut self.audio, source, Layer::Reaction,
+                                actor_asset, &reaction.clip,
+                                (reaction.started, (cursor + duration).max(cursor.next_up())), animations);
+                        }
                         schedule_audio(&mut self.audio, source, Layer::Action,
                             actor_asset, clip, (cursor, cursor), animations);
                     }
@@ -481,6 +489,41 @@ impl Presentation {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn resumed_zombie_resurrection_keeps_only_visible_future_sound_cues() {
+        let library = AnimationLibrary::embedded();
+        let battle = Battle::new(&epic_core::Profile::default(), 0).unwrap();
+        let zombie = epic_core::PIGS.iter().position(|pig| pig.id == "pig_zombie_mummy").unwrap();
+        let mut alive = battle.snapshot();
+        alive.enemies[0].pig = Some(zombie);
+        alive.enemies[0].hp = 1;
+        alive.enemies[0].knocked_out = false;
+        let mut dead = alive.clone();
+        dead.enemies[0].hp = 0;
+        let mut p = Presentation::default();
+        p.reset(dead);
+        p.publish(alive.clone(), 0., &library);
+        assert_eq!(p.clip_for(Source::pig(0), 0.).unwrap().0, "Resurrection");
+        p.enqueue(vec![CombatEvent::SkillStarted {
+            source: Source::pig(0),
+            skill: epic_core::pig_def(zombie).skills[0],
+            kind: SkillKind::Attack,
+            targets: vec![Source::bird(0)],
+            before: alive,
+        }]);
+        p.tick(0.1, &library);
+        assert_eq!(p.clip_for(Source::pig(0), 0.1).unwrap().0, "Action_Attack_2");
+        p.tick(1.3, &library);
+        assert_eq!(p.clip_for(Source::pig(0), 1.3).unwrap().0, "Resurrection");
+        // The resurrection voice at0.5 and its bounce at1.0 were hidden by
+        // the action. Only that action's voice and bounce have sounded so far.
+        assert_eq!(p.take_sound_cues(1.3), vec![
+            "Character_Zombie_Attack_2", "Character_Gen_Bounce_Medium"]);
+        assert!(p.take_sound_cues(1.7).is_empty());
+        p.tick(2.0, &library); // Cross all three resumed bounce cues in one frame.
+        assert_eq!(p.take_sound_cues(2.0), vec!["Character_Gen_Bounce_Small"; 3]);
+        assert!(p.take_sound_cues(3.0).is_empty());
+    }
     #[test]
     fn red_authored_sounds_cross_exact_clip_times_once_even_after_motion_finishes() {
         let library = AnimationLibrary::embedded();

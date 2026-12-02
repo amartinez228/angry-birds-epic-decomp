@@ -3826,9 +3826,82 @@
           "wave_sha256": "d9740702e5de83be5bebaa36753169bea4a78c151627ce1f69e036cbef27dbc4"
         }
       ]
+    },
+    {
+      "id": "UI_Combat_WheelOfFortune_Enter",
+      "gain": 0.5,
+      "channel": 1,
+      "variants": [
+        {
+          "clip_sha256": "4bf313305496b7612c0f66bc0cd130671616de8161638a5f1ec766744a4c28ca",
+          "ogg": "assets/audio/4bf313305496b7612c0f66bc.ogg",
+          "ogg_sha256": "71ab7746742527d80f8ae124993ba3f71de59c27170b647a74857834ca62f1c2",
+          "pcm_sha256": "42416e9d1cdd84def5177850f7c206f39e892656ee597a4cc18fbbf2bdc5676e",
+          "frames": 28923,
+          "channels": 1,
+          "sample_rate": 44100,
+          "wave": "assets/audio/4bf313305496b7612c0f66bc-sfx.wav",
+          "wave_sha256": "b16188af602127c59a664d7d1398548ad7f0e27aaa3a59faa39655462da8fe03"
+        }
+      ]
+    },
+    {
+      "id": "ui_combat_wheeloffortune_01",
+      "gain": 1.0,
+      "channel": 1,
+      "variants": [
+        {
+          "clip_sha256": "fabdb9b3dea5e9ff9b5b2dd38b76ab8d49d874462e24ceb844b52189bfbbcfe5",
+          "ogg": "assets/audio/fabdb9b3dea5e9ff9b5b2dd3.ogg",
+          "ogg_sha256": "cbeac323059876a9fcad4819ebedb6b805457ff838abf5b14ef5acbd8cef2fa1",
+          "pcm_sha256": "4a1b37eb5f64a26f65afb8a0f674fab96c2ec7faa3b1cb33d0e6b8da4af7923c",
+          "frames": 69888,
+          "channels": 1,
+          "sample_rate": 44100,
+          "wave": "assets/audio/fabdb9b3dea5e9ff9b5b2dd3-sfx.wav",
+          "wave_sha256": "5648d0e6a8231396b97c3f214871bc1e658db5d3e6260a4945e8c5bcba455b9c"
+        }
+      ]
+    },
+    {
+      "id": "ui_combat_wheeloffortune_basicprize_01",
+      "gain": 0.75,
+      "channel": 1,
+      "variants": [
+        {
+          "clip_sha256": "c5377fbfacc949790ade384943d55ba024125d2cb2e46b42c7530b944386e982",
+          "ogg": "assets/audio/c5377fbfacc949790ade3849.ogg",
+          "ogg_sha256": "2c15ca40bb9ce50b80353689ee7a5ee48c686fe77dab643c94386a3fa906f830",
+          "pcm_sha256": "af523909de1c33a88f5c234dbbdc8d596a596600f106669b202e84e9d1300cd3",
+          "frames": 51248,
+          "channels": 1,
+          "sample_rate": 44100,
+          "wave": "assets/audio/c5377fbfacc949790ade3849-sfx.wav",
+          "wave_sha256": "8a58e9d211325c4d38f2c3dafe020fe441a6831021016c09c146c0b2a5a91b25"
+        }
+      ]
+    },
+    {
+      "id": "ui_combat_wheeloffortune_mainprize_01",
+      "gain": 0.75,
+      "channel": 1,
+      "variants": [
+        {
+          "clip_sha256": "b6de94a8f03a5e406ac48024b5100916333deaf192193aa980e87b8cc780bd92",
+          "ogg": "assets/audio/b6de94a8f03a5e406ac48024.ogg",
+          "ogg_sha256": "e44582d09f88d2239a9d67e7057b3c927ca1043e8a0bc89da6aa29eed4f0b2a3",
+          "pcm_sha256": "615439654e76f63c86a210efd79f66076832731686633fd81a862e0c885e81e8",
+          "frames": 54970,
+          "channels": 1,
+          "sample_rate": 44100,
+          "wave": "assets/audio/b6de94a8f03a5e406ac48024-sfx.wav",
+          "wave_sha256": "d926e6d94d32cdabc5ea50c5d1ac1366c10b1760486c2286c7383dae20182344"
+        }
+      ]
     }
   ],
   "actor_cues_sha256": "e7eb14bfe592ab9b1d9be0559d4c9747f241690abe06f88ebbba18b57df1be14",
+  "reward_cues_sha256": "fc6240b3ab7bac28b46a5fe1fe02d95bec8b48a8ee0cf47b913ee22b271b0016",
   "limitations": [
     "Initial generic button routing; exact authored per-control cues remain pending.",
     "Native buses, spatialization, pitch/priority, looping ambient cues and full presentation parity remain pending.",

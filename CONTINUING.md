@@ -1,3 +1,29 @@
+Reward sound and resumed-reaction milestone (2026-12-01): original wheel
+entrance, spin, main-prize and basic-prize sounds are now routed in the receipt.
+Original level10 SoundTriggerList1021 and entry clip18 supply exact IDs/timing;
+native43664 supplies the eight-slot/performance-star prize condition. The spin
+and prize phases still follow the adapted receipt's provisional choreography.
+The separate native UI_Wheel key is absent from the source catalog and is not
+aliased. Score ticker looping and full native spin/camera sequence are pending.
+Fixed retained resurrection reactions losing later audio after an overriding
+attack: hidden cues stay suppressed, resumed cues fire once on their original
+clock. The failing-before-fix regression uses real ZombiePig/Mummy assets.
+389 Rust tests (310 core/79 client),57 Python recovery tests, Clippy, Windows
+release, all seven native diagnostic voices and both UI smoke suites pass
+(1292 captures/24 launches). Runtime packs159 definitions/253 original WAVs.
+Evidence: analysis/native/reward-sfx-evidence.json; helper-work/reward-sfx-native.
+Apple SDK builds/device checks and full original mixer/source lifecycle remain
+unverified. No loot/economy/save format change; active Desktop runtime preserved.
+
+Completion projection: approximately76% overall, with a broad70-80% range and
+low confidence. This is a planning estimate for the full recreation on the
+three requested platforms, not measured recovered native code or test coverage.
+Major remaining effort: original combat callback/status/fractional precision;
+world-map/camp/battle layout and camera, blending/effects/scenery; progression,
+auxiliary-mode and reward edge-case fidelity; remaining sound routing/mixing;
+Apple platform builds/signing/device tests; full original-game playthrough
+comparison. Small sound milestones do not justify a large percentage increase.
+
 Authored animation sound milestone (2026-12-01): exact original
 TriggerSoundByBoneAnimation mappings now drive presentation-timed combat sounds.
 Recovered sound components on21 of22 actors bind153 sound IDs/247 clips; with

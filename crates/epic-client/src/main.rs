@@ -13,6 +13,7 @@ mod pause;
 mod presentation;
 mod projectiles;
 mod reward_motion;
+mod reward_sound_cues;
 mod rewards;
 mod scenery;
 mod sfx;
@@ -2401,6 +2402,9 @@ async fn main() {
                     .as_ref()
                     .and_then(|fight| fight.victory_rewards().map(|receipt| (fight, receipt)))
                 {
+                    for id in reward_motion.take_sound_cues(reward_elapsed, receipt.start, receipt.stars, receipt.slot_count) {
+                        sound_effects.cue(id);
+                    }
                     let can_reroll = reward_elapsed >= 1.9
                         && profile
                             .resources

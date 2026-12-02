@@ -155,4 +155,8 @@ const SOUNDS: &[Definition] = &[
     Definition { id: "Character_Zombie_Hit", gain: f32::from_bits(0x3f800000), waves: &[include_bytes!("../../../assets/audio/e4dbf57ed362e70d46dc0159-sfx.wav"), include_bytes!("../../../assets/audio/6a0dd34e3deefdfea1de6e91-sfx.wav"), include_bytes!("../../../assets/audio/5069d611d2f11145dbc17fb4-sfx.wav")] },
     Definition { id: "Character_Zombie_Mourn", gain: f32::from_bits(0x3f800000), waves: &[include_bytes!("../../../assets/audio/62590b007c0cef8f6bb1681c-sfx.wav")] },
     Definition { id: "Character_Zombie_Resurrection", gain: f32::from_bits(0x3f800000), waves: &[include_bytes!("../../../assets/audio/1252f7d18280b102a9fdac69-sfx.wav")] },
+    Definition { id: "UI_Combat_WheelOfFortune_Enter", gain: f32::from_bits(0x3f000000), waves: &[include_bytes!("../../../assets/audio/4bf313305496b7612c0f66bc-sfx.wav")] },
+    Definition { id: "ui_combat_wheeloffortune_01", gain: f32::from_bits(0x3f800000), waves: &[include_bytes!("../../../assets/audio/fabdb9b3dea5e9ff9b5b2dd3-sfx.wav")] },
+    Definition { id: "ui_combat_wheeloffortune_basicprize_01", gain: f32::from_bits(0x3f400000), waves: &[include_bytes!("../../../assets/audio/c5377fbfacc949790ade3849-sfx.wav")] },
+    Definition { id: "ui_combat_wheeloffortune_mainprize_01", gain: f32::from_bits(0x3f400000), waves: &[include_bytes!("../../../assets/audio/b6de94a8f03a5e406ac48024-sfx.wav")] },
 ];

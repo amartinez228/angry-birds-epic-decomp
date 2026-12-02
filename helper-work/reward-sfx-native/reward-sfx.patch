@@ -1,0 +1,1598 @@
+diff --git a/CONTINUING.md b/CONTINUING.md
+index a83a2ef..58fbb27 100644
+--- a/CONTINUING.md
++++ b/CONTINUING.md
+@@ -1,3 +1,29 @@
++Reward sound and resumed-reaction milestone (2026-12-01): original wheel
++entrance, spin, main-prize and basic-prize sounds are now routed in the receipt.
++Original level10 SoundTriggerList1021 and entry clip18 supply exact IDs/timing;
++native43664 supplies the eight-slot/performance-star prize condition. The spin
++and prize phases still follow the adapted receipt's provisional choreography.
++The separate native UI_Wheel key is absent from the source catalog and is not
++aliased. Score ticker looping and full native spin/camera sequence are pending.
++Fixed retained resurrection reactions losing later audio after an overriding
++attack: hidden cues stay suppressed, resumed cues fire once on their original
++clock. The failing-before-fix regression uses real ZombiePig/Mummy assets.
++389 Rust tests (310 core/79 client),57 Python recovery tests, Clippy, Windows
++release, all seven native diagnostic voices and both UI smoke suites pass
++(1292 captures/24 launches). Runtime packs159 definitions/253 original WAVs.
++Evidence: analysis/native/reward-sfx-evidence.json; helper-work/reward-sfx-native.
++Apple SDK builds/device checks and full original mixer/source lifecycle remain
++unverified. No loot/economy/save format change; active Desktop runtime preserved.
++
++Completion projection: approximately76% overall, with a broad70-80% range and
++low confidence. This is a planning estimate for the full recreation on the
++three requested platforms, not measured recovered native code or test coverage.
++Major remaining effort: original combat callback/status/fractional precision;
++world-map/camp/battle layout and camera, blending/effects/scenery; progression,
++auxiliary-mode and reward edge-case fidelity; remaining sound routing/mixing;
++Apple platform builds/signing/device tests; full original-game playthrough
++comparison. Small sound milestones do not justify a large percentage increase.
++
+ Authored animation sound milestone (2026-12-01): exact original
+ TriggerSoundByBoneAnimation mappings now drive presentation-timed combat sounds.
+ Recovered sound components on21 of22 actors bind153 sound IDs/247 clips; with
+diff --git a/README.md b/README.md
+index 12c9bea..a9da25b 100644
+--- a/README.md
++++ b/README.md
+@@ -9,6 +9,11 @@ The required release platforms are **Windows, macOS and iOS**. Linux, Android
+ and browser releases are out of scope. Sound effects are now included in the
+ work plan, superseding earlier exclusions in historical handoffs.
+ 
++The Windows preview also plays recovered reward-wheel entrance, spin and
++main/basic prize sounds. Resumed resurrection animations retain their later
++sound cues after an overriding attack. Wheel spin/prize scheduling still uses
++the adapted receipt choreography; exact native coroutine timing is pending.
++
+ The Windows preview plays original button sounds and animation-timed combat
+ sounds: exact authored maps on21 actors bind153 sound IDs with247 original clip
+ variants. Press **S** to toggle effects independently, or **M** for music; both
+diff --git a/RECONSTRUCTION.json b/RECONSTRUCTION.json
+index 11df939..047155c 100644
+--- a/RECONSTRUCTION.json
++++ b/RECONSTRUCTION.json
+@@ -7,7 +7,8 @@
+       80
+     ],
+     "confidence": "low",
+-    "basis": "Planning estimate of roughly75%, with low confidence. Most major systems have implementations; exact combat/trigger/revival/initiative behavior, animation/scene fidelity, Windows/macOS/iOS audio/packages and original full-playthrough comparison remain unfinished. Implemented-system counts and automated tests do not measure total native fidelity."
++    "basis": "Planning estimate for full recreation on Windows/macOS/iOS, not measured native-code coverage. Original authored character and wheel sound routes now run, but combat/status/callback precision, scene/camera/animation/effects fidelity, progression and auxiliary-mode edge cases, full mixer/routing, Apple packages/device tests and full original-game comparison remain substantial. Four extra sounds and a reaction-audio fix support only a small increase from the previous roughly75% estimate.",
++    "point_percent": 76
+   },
+   "source_build": "com.rovio.gold 3.0.27463.4821",
+   "verified_platforms": [
+@@ -79,7 +80,8 @@
+     "self_destruct_healing_native": "Dedicated SelfDestructAndHeal path preserves per-recipient float maximum health, always queues/resolves healing including0%, honors all-key/selected fallback and ignores unrelated health-base/bonus/cleanse options. Seven regressions cover all three original30% variants, curses, queued contributions, targeting, integer overrides and charge release.362 Rust/51 recovery tests, Clippy and Windows release pass in isolated branch. Evidence analysis/native/self-destruct-healing-evidence.json; patch helper-work/self-destruct-healing-native againstf63281f. Current caster hp=0 remains an approximation: native queues CurrentHealth as self-damage, resolves damage/perks/death and hides its GameObject. Existing living-recipient/charge models and incomplete native heal/initiative/float-HP/visual parity remain. Desktop runtime/saves and gold/hat settings preserved.",
+     "revive_on_death_native": "Corrected HealOnDeath/Reborn/Save Me! from ally-healing post-death behavior to a consumed wearer revival on lethal damage. Uses native float ModifiedHealth*percent/100 -1, combined raw heal queue with standard effects bypass, HP1/residual damage and no one-value RNG. Nine regressions include original set skills, once-only/nonlethal behavior, float/integer bases, queue/curse bypass, guards, poison, edge cases and last-bird real attack.371 Rust/53 recovery tests, Clippy and Windows release pass. Evidence revive-on-death-evidence.json; patch helper-work/revive-on-death-native against8a1cbec. Native delayed status cleanup, ReviveTriggeredDoNotExplode, summed damage/full death and ally-death callbacks, stacked/two-value resurrection, callback hit amounts and Healing Flash caster self-damage remain unfinished. Desktop runtime/saves, gold/hat behavior preserved.",
+     "ui_sound_effects": "Initial Windows button press/release cues use verified original PCM and recovered0.67/0.5 gains. Independent WinMM voices coexist with music; event-owned buffers, capped polyphony and cleanup checks. SFX mute keyS and separate saved preference; captures remain silent.376 Rust/55 recovery tests, Clippy, release, native sound and UI checks pass. Evidence ui-sfx-evidence.json, sfx-runtime.json and helper-work/ui-sfx-native. Exact authored per-control/combat/ambient routing, native mixer behavior and macOS/iOS sound-effect backends remain unfinished. Required platforms Windows/macOS/iOS; Linux/Android/browser releases out of scope. Superseded by the authored_animation_sound_effects milestone for combat routing and Apple backend source status.",
+-    "authored_animation_sound_effects": "Authored animation sound milestone (2026-12-01): exact original\nTriggerSoundByBoneAnimation mappings now drive presentation-timed combat sounds.\nRecovered sound components on21 of22 actors bind153 sound IDs/247 clips; with\nbuttons the runtime packs155 definitions/249 verified original WAV clips.\nRaw tag equality and duplicate matches are preserved; no prefix/typo guessing.\nReady cues survive frame jumps and wave changes; interrupted future layers are\ncancelled. Variant randomness is cosmetic and independent of combat RNG.\n385 Rust tests (310 core/75 client),56 Python recovery tests, Clippy, Windows\nrelease and native audio/UI checks pass. See helper-work/animation-sfx-native.\nApple AVAudioPlayer source is included with portable WAV tests; Apple SDK\ncompilation, linking, device playback, iOS music/session policy and packaging\nremain unverified. Full native mixer, looping/ambient/per-control routing and\nanimation interruption parity remain unfinished. Active Desktop runtime and\nsaves are preserved; only the separate Codex Preview executable is updated."
++    "authored_animation_sound_effects": "Authored animation sound milestone (2026-12-01): exact original\nTriggerSoundByBoneAnimation mappings now drive presentation-timed combat sounds.\nRecovered sound components on21 of22 actors bind153 sound IDs/247 clips; with\nbuttons the runtime packs155 definitions/249 verified original WAV clips.\nRaw tag equality and duplicate matches are preserved; no prefix/typo guessing.\nReady cues survive frame jumps and wave changes; interrupted future layers are\ncancelled. Variant randomness is cosmetic and independent of combat RNG.\n385 Rust tests (310 core/75 client),56 Python recovery tests, Clippy, Windows\nrelease and native audio/UI checks pass. See helper-work/animation-sfx-native.\nApple AVAudioPlayer source is included with portable WAV tests; Apple SDK\ncompilation, linking, device playback, iOS music/session policy and packaging\nremain unverified. Full native mixer, looping/ambient/per-control routing and\nanimation interruption parity remain unfinished. Active Desktop runtime and\nsaves are preserved; only the separate Codex Preview executable is updated.",
++    "reward_sound_effects": "Reward sound and resumed-reaction milestone (2026-12-01): original wheel\nentrance, spin, main-prize and basic-prize sounds are now routed in the receipt.\nOriginal level10 SoundTriggerList1021 and entry clip18 supply exact IDs/timing;\nnative43664 supplies the eight-slot/performance-star prize condition. The spin\nand prize phases still follow the adapted receipt's provisional choreography.\nThe separate native UI_Wheel key is absent from the source catalog and is not\naliased. Score ticker looping and full native spin/camera sequence are pending.\nFixed retained resurrection reactions losing later audio after an overriding\nattack: hidden cues stay suppressed, resumed cues fire once on their original\nclock. The failing-before-fix regression uses real ZombiePig/Mummy assets.\n389 Rust tests (310 core/79 client),57 Python recovery tests, Clippy, Windows\nrelease, all seven native diagnostic voices and both UI smoke suites pass\n(1292 captures/24 launches). Runtime packs159 definitions/253 original WAVs.\nEvidence: analysis/native/reward-sfx-evidence.json; helper-work/reward-sfx-native.\nApple SDK builds/device checks and full original mixer/source lifecycle remain\nunverified. No loot/economy/save format change; active Desktop runtime preserved."
+   },
+   "unfinished": [
+     "Original branch requirements, unlock tutorials, cutscenes, character recruitment and world map/camp/remaining battle HUD layout parity",
+@@ -105,7 +107,7 @@
+     "Restore exact native callback ordering across simultaneous triggers (Fighter::base_hp_f32 and base_attack_f32 now preserve fractional base stats through attack_float_value and hp_ratio before final damage normalization in lib.rs).",
+     "Recover SelfDestructAndHeal caster self-damage/perk/death/visibility scheduling: native38765 queues CurrentHealth(slot31) through ReceiveDamage(slot111), calls DealDamageFromCurrentTurn40965@0x508d21, then SetActive(false). Replace current hp=0 only after damage modifiers, flags, death/Undead and presentation implications are verified. Healing arithmetic is now recovered separately; see self-destruct-healing-evidence.json.",
+     "Complete native ReviveOnDeath cleanup and death/callback integration: handler41090 schedules0.05s curse/blessing cleanup, sets ReviveTriggeredDoNotExplode and summed damage, resolves raw healing with ignore flags, removes the effect and returns residual damage. Core wearer revival is recovered; remaining status lifetime, callback amounts, other chance-based/stacked resurrection and full OnAllHealthLost/OnAllyDeath order need verification. See revive-on-death-evidence.json and self-damage-pipeline-evidence.json.",
+-    "Continue SFX after exact21-actor/153-ID animation routing: implement looping/ambient and authored per-control cues,7 missing catalog bindings, original channel/pitch/priority/spatialization and interruption semantics. Validate AVAudioPlayer backend with Apple SDKs/devices; iOS music/session/interruption and signed Windows/macOS/iOS packaging remain unfinished. See animation-sfx-evidence.json and helper-work/animation-sfx-native."
++    "Continue SFX after exact21-actor/153-ID animation routing: implement looping/ambient and authored per-control cues,7 missing catalog bindings, original channel/pitch/priority/spatialization and interruption semantics. Validate AVAudioPlayer backend with Apple SDKs/devices; iOS music/session/interruption and signed Windows/macOS/iOS packaging remain unfinished. See animation-sfx-evidence.json and helper-work/animation-sfx-native. Wheel entrance/spin/main-basic prize routes are now integrated; exact native spin/reward-gained sequence, separate missing UI_Wheel key and score-counting loop remain pending. See reward-sfx-evidence.json."
+   ],
+   "completion_rule": "Do not mark complete while listed original systems or required build verification remain unfinished",
+   "required_platforms": [
+diff --git a/analysis/native/31828.asm b/analysis/native/31828.asm
+new file mode 100644
+index 0000000..de77661
+--- /dev/null
++++ b/analysis/native/31828.asm
+@@ -0,0 +1,138 @@
++
++analysis/libil2cpp-x86.so:     file format elf32-i386
++
++
++Disassembly of section .text:
++
++010c80e8:
++ 10c80e8:	push   ebp
++ 10c80e9:	mov    ebp,esp
++ 10c80eb:	push   ebx
++ 10c80ec:	push   edi
++ 10c80ed:	push   esi
++ 10c80ee:	and    esp,0xfffffff0
++ 10c80f1:	sub    esp,0x50
++ 10c80f4:	call   10c80f9
++ 10c80f9:	pop    ebx
++ 10c80fa:	add    ebx,0xe49e4b
++ 10c8100:	mov    esi,DWORD PTR [ebp+0x8]
++ 10c8103:	mov    al,BYTE PTR [ebx+0x63630]
++ 10c8109:	test   al,al
++ 10c810b:	jne    10c8124
++ 10c810d:	lea    eax,[ebx-0x65ab3c]
++ 10c8113:	mov    eax,DWORD PTR [eax]
++ 10c8115:	mov    DWORD PTR [esp],eax
++ 10c8118:	call   1ca6e8
++ 10c811d:	mov    BYTE PTR [ebx+0x63630],0x1
++ 10c8124:	xorps  xmm0,xmm0
++ 10c8127:	movaps XMMWORD PTR [esp+0x30],xmm0
++ 10c812c:	mov    eax,DWORD PTR [esi+0xc]
++ 10c812f:	test   eax,eax
++ 10c8131:	je     10c82c1
++ 10c8137:	lea    ecx,[ebx+0x4fd08]
++ 10c813d:	mov    ecx,DWORD PTR [ecx]
++ 10c813f:	mov    DWORD PTR [esp+0x8],ecx
++ 10c8143:	mov    DWORD PTR [esp+0x4],eax
++ 10c8147:	lea    eax,[esp+0x20]
++ 10c814b:	mov    DWORD PTR [esp],eax
++ 10c814e:	call   4c350f  ; shared address: System.Collections.Generic.List`1<object>::GetEnumerator | System.Collections.Generic.List`1<System.Configuration.ConfigurationProperty>::GetEnumerator | System.Collections.Generic.List`1<System.Net.Cookie>::GetEnumerator | +129 other aliases
++ 10c8153:	sub    esp,0x4
++ 10c8156:	movsd  xmm0,QWORD PTR [esp+0x20]
++ 10c815c:	movsd  xmm1,QWORD PTR [esp+0x28]
++ 10c8162:	movsd  QWORD PTR [esp+0x38],xmm1
++ 10c8168:	movsd  QWORD PTR [esp+0x30],xmm0
++ 10c816e:	lea    eax,[ebx+0x4fd10]
++ 10c8174:	mov    DWORD PTR [esp+0x1c],eax
++ 10c8178:	mov    eax,DWORD PTR [esp+0x1c]
++ 10c817c:	mov    eax,DWORD PTR [eax]
++ 10c817e:	mov    DWORD PTR [esp+0x4],eax
++ 10c8182:	lea    eax,[esp+0x30]
++ 10c8186:	mov    DWORD PTR [esp],eax
++ 10c8189:	call   447e4e
++ 10c818e:	test   al,al
++ 10c8190:	je     10c8256
++ 10c8196:	lea    eax,[ebx+0x4fd0c]
++ 10c819c:	mov    eax,DWORD PTR [eax]
++ 10c819e:	mov    DWORD PTR [esp+0x4],eax
++ 10c81a2:	lea    eax,[esp+0x30]
++ 10c81a6:	mov    DWORD PTR [esp],eax
++ 10c81a9:	call   447f1e
++ 10c81ae:	mov    esi,eax
++ 10c81b0:	test   esi,esi
++ 10c81b2:	je     10c8260
++ 10c81b8:	mov    edi,DWORD PTR [esi+0x8]
++ 10c81bb:	lea    eax,[ebx+0x430e4]
++ 10c81c1:	mov    eax,DWORD PTR [eax]
++ 10c81c3:	test   BYTE PTR [eax+0xb2],0x1
++ 10c81ca:	je     10c81da
++ 10c81cc:	cmp    DWORD PTR [eax+0x60],0x0
++ 10c81d0:	jne    10c81da
++ 10c81d2:	mov    DWORD PTR [esp],eax
++ 10c81d5:	call   1db0b8
++ 10c81da:	mov    DWORD PTR [esp+0x8],edi
++ 10c81de:	mov    eax,DWORD PTR [ebp+0xc]
++ 10c81e1:	mov    DWORD PTR [esp+0x4],eax
++ 10c81e5:	mov    DWORD PTR [esp+0xc],0x0
++ 10c81ed:	mov    DWORD PTR [esp],0x0
++ 10c81f4:	call   ca24cf  ; System.String::op_Equality
++ 10c81f9:	test   al,al
++ 10c81fb:	je     10c8178
++ 10c8201:	lea    eax,[ebx+0x4584c]
++ 10c8207:	mov    eax,DWORD PTR [eax]
++ 10c8209:	test   BYTE PTR [eax+0xb2],0x1
++ 10c8210:	je     10c8220
++ 10c8212:	cmp    DWORD PTR [eax+0x60],0x0
++ 10c8216:	jne    10c8220
++ 10c8218:	mov    DWORD PTR [esp],eax
++ 10c821b:	call   1db0b8
++ 10c8220:	mov    DWORD PTR [esp+0x4],0x0
++ 10c8228:	mov    DWORD PTR [esp],0x0
++ 10c822f:	call   10768c2  ; DIContainerInfrastructure::get_AudioManager
++ 10c8234:	test   eax,eax
++ 10c8236:	je     10c826a
++ 10c8238:	mov    ecx,DWORD PTR [esi+0xc]
++ 10c823b:	mov    DWORD PTR [esp+0x4],ecx
++ 10c823f:	mov    DWORD PTR [esp],eax
++ 10c8242:	mov    DWORD PTR [esp+0x8],0x1
++ 10c824a:	call   10c678a  ; SoundManager::PlaySound
++ 10c824f:	jmp    10c8178
++ 10c8254:	jmp    10c8271
++ 10c8256:	xor    esi,esi
++ 10c8258:	mov    al,0x1
++ 10c825a:	mov    DWORD PTR [esp+0x1c],eax
++ 10c825e:	jmp    10c828d
++ 10c8260:	call   1fbc48
++ 10c8265:	call   10a4f7a
++ 10c826a:	call   1fbc48
++ 10c826f:	jmp    10c82d3
++ 10c8271:	cmp    edx,0x1
++ 10c8274:	jne    10c82cb
++ 10c8276:	mov    DWORD PTR [esp],eax
++ 10c8279:	call   1ba3f0
++ 10c827e:	mov    esi,DWORD PTR [eax]
++ 10c8280:	call   1b9ce0
++ 10c8285:	mov    DWORD PTR [esp+0x1c],0x0
++ 10c828d:	lea    eax,[ebx+0x4fd14]
++ 10c8293:	mov    eax,DWORD PTR [eax]
++ 10c8295:	mov    DWORD PTR [esp+0x4],eax
++ 10c8299:	lea    eax,[esp+0x30]
++ 10c829d:	mov    DWORD PTR [esp],eax
++ 10c82a0:	call   447df6
++ 10c82a5:	mov    eax,DWORD PTR [esp+0x1c]
++ 10c82a9:	test   al,al
++ 10c82ab:	jne    10c82b9
++ 10c82ad:	test   esi,esi
++ 10c82af:	je     10c82b9
++ 10c82b1:	mov    DWORD PTR [esp],esi
++ 10c82b4:	call   1fbb20
++ 10c82b9:	lea    esp,[ebp-0xc]
++ 10c82bc:	pop    esi
++ 10c82bd:	pop    edi
++ 10c82be:	pop    ebx
++ 10c82bf:	pop    ebp
++ 10c82c0:	ret
++ 10c82c1:	call   1fbc48
++ 10c82c6:	call   10a4f7a
++ 10c82cb:	mov    DWORD PTR [esp],eax
++ 10c82ce:	call   1b9bd0
++ 10c82d3:	call   10a4f7a
+\ No newline at end of file
+diff --git a/analysis/native/31829.asm b/analysis/native/31829.asm
+new file mode 100644
+index 0000000..4f4549f
+--- /dev/null
++++ b/analysis/native/31829.asm
+@@ -0,0 +1,137 @@
++
++analysis/libil2cpp-x86.so:     file format elf32-i386
++
++
++Disassembly of section .text:
++
++010c82d8:
++ 10c82d8:	push   ebp
++ 10c82d9:	mov    ebp,esp
++ 10c82db:	push   ebx
++ 10c82dc:	push   edi
++ 10c82dd:	push   esi
++ 10c82de:	and    esp,0xfffffff0
++ 10c82e1:	sub    esp,0x50
++ 10c82e4:	call   10c82e9
++ 10c82e9:	pop    ebx
++ 10c82ea:	add    ebx,0xe49c5b
++ 10c82f0:	mov    esi,DWORD PTR [ebp+0x8]
++ 10c82f3:	mov    al,BYTE PTR [ebx+0x63631]
++ 10c82f9:	test   al,al
++ 10c82fb:	jne    10c8314
++ 10c82fd:	lea    eax,[ebx-0x65ab38]
++ 10c8303:	mov    eax,DWORD PTR [eax]
++ 10c8305:	mov    DWORD PTR [esp],eax
++ 10c8308:	call   1ca6e8
++ 10c830d:	mov    BYTE PTR [ebx+0x63631],0x1
++ 10c8314:	xorps  xmm0,xmm0
++ 10c8317:	movaps XMMWORD PTR [esp+0x30],xmm0
++ 10c831c:	mov    eax,DWORD PTR [esi+0xc]
++ 10c831f:	test   eax,eax
++ 10c8321:	je     10c84a9
++ 10c8327:	lea    ecx,[ebx+0x4fd08]
++ 10c832d:	mov    ecx,DWORD PTR [ecx]
++ 10c832f:	mov    DWORD PTR [esp+0x8],ecx
++ 10c8333:	mov    DWORD PTR [esp+0x4],eax
++ 10c8337:	lea    eax,[esp+0x20]
++ 10c833b:	mov    DWORD PTR [esp],eax
++ 10c833e:	call   4c350f  ; shared address: System.Collections.Generic.List`1<object>::GetEnumerator | System.Collections.Generic.List`1<System.Configuration.ConfigurationProperty>::GetEnumerator | System.Collections.Generic.List`1<System.Net.Cookie>::GetEnumerator | +129 other aliases
++ 10c8343:	sub    esp,0x4
++ 10c8346:	movsd  xmm0,QWORD PTR [esp+0x20]
++ 10c834c:	movsd  xmm1,QWORD PTR [esp+0x28]
++ 10c8352:	movsd  QWORD PTR [esp+0x38],xmm1
++ 10c8358:	movsd  QWORD PTR [esp+0x30],xmm0
++ 10c835e:	lea    eax,[ebx+0x4fd10]
++ 10c8364:	mov    DWORD PTR [esp+0x1c],eax
++ 10c8368:	mov    eax,DWORD PTR [esp+0x1c]
++ 10c836c:	mov    eax,DWORD PTR [eax]
++ 10c836e:	mov    DWORD PTR [esp+0x4],eax
++ 10c8372:	lea    eax,[esp+0x30]
++ 10c8376:	mov    DWORD PTR [esp],eax
++ 10c8379:	call   447e4e
++ 10c837e:	test   al,al
++ 10c8380:	je     10c843e
++ 10c8386:	lea    eax,[ebx+0x4fd0c]
++ 10c838c:	mov    eax,DWORD PTR [eax]
++ 10c838e:	mov    DWORD PTR [esp+0x4],eax
++ 10c8392:	lea    eax,[esp+0x30]
++ 10c8396:	mov    DWORD PTR [esp],eax
++ 10c8399:	call   447f1e
++ 10c839e:	mov    esi,eax
++ 10c83a0:	test   esi,esi
++ 10c83a2:	je     10c8448
++ 10c83a8:	mov    edi,DWORD PTR [esi+0x8]
++ 10c83ab:	lea    eax,[ebx+0x430e4]
++ 10c83b1:	mov    eax,DWORD PTR [eax]
++ 10c83b3:	test   BYTE PTR [eax+0xb2],0x1
++ 10c83ba:	je     10c83ca
++ 10c83bc:	cmp    DWORD PTR [eax+0x60],0x0
++ 10c83c0:	jne    10c83ca
++ 10c83c2:	mov    DWORD PTR [esp],eax
++ 10c83c5:	call   1db0b8
++ 10c83ca:	mov    DWORD PTR [esp+0x8],edi
++ 10c83ce:	mov    eax,DWORD PTR [ebp+0xc]
++ 10c83d1:	mov    DWORD PTR [esp+0x4],eax
++ 10c83d5:	mov    DWORD PTR [esp+0xc],0x0
++ 10c83dd:	mov    DWORD PTR [esp],0x0
++ 10c83e4:	call   ca24cf  ; System.String::op_Equality
++ 10c83e9:	test   al,al
++ 10c83eb:	je     10c8368
++ 10c83f1:	lea    eax,[ebx+0x4584c]
++ 10c83f7:	mov    eax,DWORD PTR [eax]
++ 10c83f9:	test   BYTE PTR [eax+0xb2],0x1
++ 10c8400:	je     10c8410
++ 10c8402:	cmp    DWORD PTR [eax+0x60],0x0
++ 10c8406:	jne    10c8410
++ 10c8408:	mov    DWORD PTR [esp],eax
++ 10c840b:	call   1db0b8
++ 10c8410:	mov    DWORD PTR [esp+0x4],0x0
++ 10c8418:	mov    DWORD PTR [esp],0x0
++ 10c841f:	call   10768c2  ; DIContainerInfrastructure::get_AudioManager
++ 10c8424:	test   eax,eax
++ 10c8426:	je     10c8452
++ 10c8428:	mov    ecx,DWORD PTR [esi+0xc]
++ 10c842b:	mov    DWORD PTR [esp+0x4],ecx
++ 10c842f:	mov    DWORD PTR [esp],eax
++ 10c8432:	call   10c64b0  ; SoundManager::StopSound
++ 10c8437:	jmp    10c8368
++ 10c843c:	jmp    10c8459
++ 10c843e:	xor    esi,esi
++ 10c8440:	mov    al,0x1
++ 10c8442:	mov    DWORD PTR [esp+0x1c],eax
++ 10c8446:	jmp    10c8475
++ 10c8448:	call   1fbc48
++ 10c844d:	call   10a4f7a
++ 10c8452:	call   1fbc48
++ 10c8457:	jmp    10c84bb
++ 10c8459:	cmp    edx,0x1
++ 10c845c:	jne    10c84b3
++ 10c845e:	mov    DWORD PTR [esp],eax
++ 10c8461:	call   1ba3f0
++ 10c8466:	mov    esi,DWORD PTR [eax]
++ 10c8468:	call   1b9ce0
++ 10c846d:	mov    DWORD PTR [esp+0x1c],0x0
++ 10c8475:	lea    eax,[ebx+0x4fd14]
++ 10c847b:	mov    eax,DWORD PTR [eax]
++ 10c847d:	mov    DWORD PTR [esp+0x4],eax
++ 10c8481:	lea    eax,[esp+0x30]
++ 10c8485:	mov    DWORD PTR [esp],eax
++ 10c8488:	call   447df6
++ 10c848d:	mov    eax,DWORD PTR [esp+0x1c]
++ 10c8491:	test   al,al
++ 10c8493:	jne    10c84a1
++ 10c8495:	test   esi,esi
++ 10c8497:	je     10c84a1
++ 10c8499:	mov    DWORD PTR [esp],esi
++ 10c849c:	call   1fbb20
++ 10c84a1:	lea    esp,[ebp-0xc]
++ 10c84a4:	pop    esi
++ 10c84a5:	pop    edi
++ 10c84a6:	pop    ebx
++ 10c84a7:	pop    ebp
++ 10c84a8:	ret
++ 10c84a9:	call   1fbc48
++ 10c84ae:	call   10a4f7a
++ 10c84b3:	mov    DWORD PTR [esp],eax
++ 10c84b6:	call   1b9bd0
++ 10c84bb:	call   10a4f7a
+\ No newline at end of file
+diff --git a/analysis/native/31831.asm b/analysis/native/31831.asm
+new file mode 100644
+index 0000000..0e1822e
+--- /dev/null
++++ b/analysis/native/31831.asm
+@@ -0,0 +1,70 @@
++
++analysis/libil2cpp-x86.so:     file format elf32-i386
++
++
++Disassembly of section .text:
++
++010255b2:
++ 10255b2:	push   ebp
++ 10255b3:	mov    ebp,esp
++ 10255b5:	push   ebx
++ 10255b6:	push   esi
++ 10255b7:	and    esp,0xfffffff0
++ 10255ba:	sub    esp,0x10
++ 10255bd:	call   10255c2
++ 10255c2:	pop    ebx
++ 10255c3:	add    ebx,0xeec982
++ 10255c9:	mov    al,BYTE PTR [ebx+0x631f7]
++ 10255cf:	test   al,al
++ 10255d1:	jne    10255ea
++ 10255d3:	lea    eax,[ebx-0x6591a4]
++ 10255d9:	mov    eax,DWORD PTR [eax]
++ 10255db:	mov    DWORD PTR [esp],eax
++ 10255de:	call   1ca6e8
++ 10255e3:	mov    BYTE PTR [ebx+0x631f7],0x1
++ 10255ea:	lea    eax,[ebx+0x4584c]
++ 10255f0:	mov    eax,DWORD PTR [eax]
++ 10255f2:	test   BYTE PTR [eax+0xb2],0x1
++ 10255f9:	je     1025609
++ 10255fb:	cmp    DWORD PTR [eax+0x60],0x0
++ 10255ff:	jne    1025609
++ 1025601:	mov    DWORD PTR [esp],eax
++ 1025604:	call   1db0b8
++ 1025609:	mov    DWORD PTR [esp+0x4],0x0
++ 1025611:	mov    DWORD PTR [esp],0x0
++ 1025618:	call   10768c2  ; DIContainerInfrastructure::get_AudioManager
++ 102561d:	mov    esi,eax
++ 102561f:	lea    eax,[ebx+0x44ebc]
++ 1025625:	mov    eax,DWORD PTR [eax]
++ 1025627:	test   BYTE PTR [eax+0xb2],0x1
++ 102562e:	je     102563e
++ 1025630:	cmp    DWORD PTR [eax+0x60],0x0
++ 1025634:	jne    102563e
++ 1025636:	mov    DWORD PTR [esp],eax
++ 1025639:	call   1db0b8
++ 102563e:	mov    DWORD PTR [esp+0x4],esi
++ 1025642:	mov    DWORD PTR [esp+0xc],0x0
++ 102564a:	mov    DWORD PTR [esp+0x8],0x0
++ 1025652:	mov    DWORD PTR [esp],0x0
++ 1025659:	call   167a0e6  ; UnityEngine.Object::op_Inequality
++ 102565e:	test   al,al
++ 1025660:	je     1025694
++ 1025662:	mov    eax,DWORD PTR [ebp+0x8]
++ 1025665:	mov    DWORD PTR [esp],eax
++ 1025668:	mov    DWORD PTR [esp+0x4],0x0
++ 1025670:	call   1501684  ; UnityEngine.Component::get_gameObject
++ 1025675:	test   esi,esi
++ 1025677:	je     102569b
++ 1025679:	mov    ecx,DWORD PTR [ebp+0xc]
++ 102567c:	mov    DWORD PTR [esp+0x8],eax
++ 1025680:	mov    DWORD PTR [esp+0x4],ecx
++ 1025684:	mov    DWORD PTR [esp],esi
++ 1025687:	mov    DWORD PTR [esp+0xc],0x0
++ 102568f:	call   10c6124  ; SoundManager::PlaySound
++ 1025694:	lea    esp,[ebp-0x8]
++ 1025697:	pop    esi
++ 1025698:	pop    ebx
++ 1025699:	pop    ebp
++ 102569a:	ret
++ 102569b:	call   1fbc48
++ 10256a0:	call   10231b1
+\ No newline at end of file
+diff --git a/analysis/native/43664.asm b/analysis/native/43664.asm
+new file mode 100644
+index 0000000..e3fcdd8
+--- /dev/null
++++ b/analysis/native/43664.asm
+@@ -0,0 +1,474 @@
++
++analysis/libil2cpp-x86.so:     file format elf32-i386
++
++
++Disassembly of section .text:
++
++00a47ded:
++  a47ded:	push   ebp
++  a47dee:	mov    ebp,esp
++  a47df0:	push   ebx
++  a47df1:	push   edi
++  a47df2:	push   esi
++  a47df3:	and    esp,0xfffffff0
++  a47df6:	sub    esp,0x40
++  a47df9:	call   a47dfe
++  a47dfe:	pop    ebx
++  a47dff:	add    ebx,0x14ca146
++  a47e05:	mov    edi,DWORD PTR [ebp+0x8]
++  a47e08:	mov    al,BYTE PTR [ebx+0x60aaa]
++  a47e0e:	test   al,al
++  a47e10:	jne    a47e29
++  a47e12:	lea    eax,[ebx-0x656780]
++  a47e18:	mov    eax,DWORD PTR [eax]
++  a47e1a:	mov    DWORD PTR [esp],eax
++  a47e1d:	call   1ca6e8
++  a47e22:	mov    BYTE PTR [ebx+0x60aaa],0x1
++  a47e29:	mov    eax,DWORD PTR [edi+0x20]
++  a47e2c:	mov    DWORD PTR [edi+0x20],0xffffffff
++  a47e33:	cmp    eax,0x5
++  a47e36:	ja     a4827e
++  a47e3c:	mov    eax,DWORD PTR [ebx+eax*4-0x6283c8]
++  a47e43:	add    eax,ebx
++  a47e45:	jmp    eax
++  a47e47:	lea    eax,[ebx+0x4584c]
++  a47e4d:	mov    eax,DWORD PTR [eax]
++  a47e4f:	test   BYTE PTR [eax+0xb2],0x1
++  a47e56:	je     a47e66
++  a47e58:	cmp    DWORD PTR [eax+0x60],0x0
++  a47e5c:	jne    a47e66
++  a47e5e:	mov    DWORD PTR [esp],eax
++  a47e61:	call   1db0b8
++  a47e66:	mov    DWORD PTR [esp+0x4],0x0
++  a47e6e:	mov    DWORD PTR [esp],0x0
++  a47e75:	call   106bfe9  ; DIContainerInfrastructure::get_BackButtonMgr
++  a47e7a:	test   eax,eax
++  a47e7c:	je     a485a9
++  a47e82:	lea    ecx,[ebx+0x5901c]  ; literal "result_won_spin"
++  a47e88:	mov    ecx,DWORD PTR [ecx]
++  a47e8a:	mov    DWORD PTR [esp+0x4],ecx
++  a47e8e:	mov    DWORD PTR [esp],eax
++  a47e91:	mov    DWORD PTR [esp+0x8],0x0
++  a47e99:	call   e1bc16  ; AndroidBackButtonMgr::RegisterBlockReason
++  a47e9e:	mov    DWORD PTR [esp+0x4],0x0
++  a47ea6:	mov    DWORD PTR [esp],0x0
++  a47ead:	call   10768c2  ; DIContainerInfrastructure::get_AudioManager
++  a47eb2:	test   eax,eax
++  a47eb4:	je     a485a9
++  a47eba:	lea    ecx,[ebx+0x59020]  ; literal "UI_Wheel"
++  a47ec0:	mov    ecx,DWORD PTR [ecx]
++  a47ec2:	mov    DWORD PTR [esp+0x4],ecx
++  a47ec6:	mov    DWORD PTR [esp],eax
++  a47ec9:	mov    DWORD PTR [esp+0x8],0x0
++  a47ed1:	call   10c6754  ; SoundManager::PlaySound
++  a47ed6:	mov    DWORD PTR [edi+0x8],eax
++  a47ed9:	mov    eax,DWORD PTR [edi+0x14]
++  a47edc:	test   eax,eax
++  a47ede:	je     a485a9
++  a47ee4:	mov    eax,DWORD PTR [eax+0x60]
++  a47ee7:	test   eax,eax
++  a47ee9:	je     a485a9
++  a47eef:	lea    ecx,[ebx+0x59024]  ; literal "WheelOfLoot_StartSpinning"
++  a47ef5:	mov    ecx,DWORD PTR [ecx]
++  a47ef7:	mov    DWORD PTR [esp+0x4],ecx
++  a47efb:	mov    DWORD PTR [esp],eax
++  a47efe:	mov    DWORD PTR [esp+0x8],0x0
++  a47f06:	call   14f72b9  ; UnityEngine.Animation::Play
++  a47f0b:	mov    eax,DWORD PTR [edi+0x14]
++  a47f0e:	test   eax,eax
++  a47f10:	je     a485a9
++  a47f16:	mov    esi,DWORD PTR [eax+0xc0]
++  a47f1c:	lea    eax,[ebx+0x44ebc]
++  a47f22:	mov    eax,DWORD PTR [eax]
++  a47f24:	test   BYTE PTR [eax+0xb2],0x1
++  a47f2b:	je     a47f3b
++  a47f2d:	cmp    DWORD PTR [eax+0x60],0x0
++  a47f31:	jne    a47f3b
++  a47f33:	mov    DWORD PTR [esp],eax
++  a47f36:	call   1db0b8
++  a47f3b:	mov    DWORD PTR [esp+0x4],esi
++  a47f3f:	mov    DWORD PTR [esp+0x8],0x0
++  a47f47:	mov    DWORD PTR [esp],0x0
++  a47f4e:	call   1679a11  ; UnityEngine.Object::op_Implicit
++  a47f53:	test   al,al
++  a47f55:	je     a47fbc
++  a47f57:	mov    eax,DWORD PTR [edi+0x14]
++  a47f5a:	test   eax,eax
++  a47f5c:	je     a485a9
++  a47f62:	mov    eax,DWORD PTR [eax+0xc0]
++  a47f68:	test   eax,eax
++  a47f6a:	je     a485a9
++  a47f70:	lea    ecx,[ebx+0x59028]  ; literal "wheel_spinning"
++  a47f76:	mov    ecx,DWORD PTR [ecx]
++  a47f78:	mov    DWORD PTR [esp+0x4],ecx
++  a47f7c:	mov    DWORD PTR [esp],eax
++  a47f7f:	mov    DWORD PTR [esp+0x8],0x0
++  a47f87:	call   10c80e8  ; SoundTriggerList::OnTriggerEventFired
++  a47f8c:	jmp    a47fbc
++  a47f8e:	mov    eax,DWORD PTR [edi+0x14]
++  a47f91:	test   eax,eax
++  a47f93:	je     a485a9
++  a47f99:	mov    eax,DWORD PTR [eax+0x60]
++  a47f9c:	test   eax,eax
++  a47f9e:	je     a485a9
++  a47fa4:	mov    DWORD PTR [esp],eax
++  a47fa7:	mov    DWORD PTR [esp+0x4],0x0
++  a47faf:	call   14f700f  ; UnityEngine.Animation::get_isPlaying
++  a47fb4:	test   al,al
++  a47fb6:	je     a483a0
++  a47fbc:	mov    DWORD PTR [edi+0x18],0x0
++  a47fc3:	mov    al,0x1
++  a47fc5:	cmp    BYTE PTR [edi+0x1c],0x0
++  a47fc9:	jne    a48280
++  a47fcf:	mov    DWORD PTR [edi+0x20],0x1
++  a47fd6:	jmp    a48280
++  a47fdb:	mov    eax,DWORD PTR [edi+0x14]
++  a47fde:	test   eax,eax
++  a47fe0:	je     a485a9
++  a47fe6:	mov    eax,DWORD PTR [eax+0x60]
++  a47fe9:	test   eax,eax
++  a47feb:	je     a485a9
++  a47ff1:	mov    DWORD PTR [esp],eax
++  a47ff4:	mov    DWORD PTR [esp+0x4],0x0
++  a47ffc:	call   14f700f  ; UnityEngine.Animation::get_isPlaying
++  a48001:	test   al,al
++  a48003:	jne    a484e3
++  a48009:	mov    esi,DWORD PTR [edi+0x8]
++  a4800c:	test   esi,esi
++  a4800e:	je     a48520
++  a48014:	lea    eax,[ebx+0x46440]
++  a4801a:	mov    eax,DWORD PTR [eax]
++  a4801c:	mov    ecx,DWORD PTR [esi]
++  a4801e:	mov    DWORD PTR [esp+0x20],ecx
++  a48022:	movzx  edx,WORD PTR [ecx+0xaa]
++  a48029:	test   edx,edx
++  a4802b:	je     a48044
++  a4802d:	mov    ecx,DWORD PTR [esp+0x20]
++  a48031:	mov    edi,DWORD PTR [ecx+0x4c]
++  a48034:	xor    ecx,ecx
++  a48036:	cmp    DWORD PTR [edi+ecx*8],eax
++  a48039:	je     a48502
++  a4803f:	inc    ecx
++  a48040:	cmp    ecx,edx
++  a48042:	jb     a48036
++  a48044:	mov    DWORD PTR [esp+0x4],eax
++  a48048:	mov    DWORD PTR [esp],esi
++  a4804b:	mov    DWORD PTR [esp+0x8],0x1
++  a48053:	call   1c1964
++  a48058:	jmp    a48511
++  a4805d:	mov    eax,DWORD PTR [edi+0x14]
++  a48060:	test   eax,eax
++  a48062:	je     a485a9
++  a48068:	mov    ecx,DWORD PTR [eax+0x4c]
++  a4806b:	test   ecx,ecx
++  a4806d:	je     a485a9
++  a48073:	mov    ecx,DWORD PTR [ecx+0x14]
++  a48076:	test   ecx,ecx
++  a48078:	je     a485a9
++  a4807e:	mov    ecx,DWORD PTR [ecx+0x20]
++  a48081:	mov    DWORD PTR [edi+0xc],ecx
++  a48084:	mov    edx,DWORD PTR [eax+0x4c]
++  a48087:	test   edx,edx
++  a48089:	je     a485a9
++  a4808f:	mov    edx,DWORD PTR [edx+0x14]
++  a48092:	test   edx,edx
++  a48094:	je     a485a9
++  a4809a:	mov    edx,DWORD PTR [edx+0x28]
++  a4809d:	mov    DWORD PTR [edi+0x10],edx
++  a480a0:	test   ecx,ecx
++  a480a2:	jle    a4828b
++  a480a8:	test   edx,edx
++  a480aa:	je     a480cc
++  a480ac:	cmp    ecx,0x2
++  a480af:	jl     a4828b
++  a480b5:	cmp    edx,0x7
++  a480b8:	je     a480cc
++  a480ba:	cmp    ecx,0x3
++  a480bd:	jl     a4828b
++  a480c3:	cmp    edx,0x6
++  a480c6:	jne    a4828b
++  a480cc:	mov    esi,DWORD PTR [eax+0xc0]
++  a480d2:	lea    eax,[ebx+0x44ebc]
++  a480d8:	mov    eax,DWORD PTR [eax]
++  a480da:	test   BYTE PTR [eax+0xb2],0x1
++  a480e1:	je     a480f1
++  a480e3:	cmp    DWORD PTR [eax+0x60],0x0
++  a480e7:	jne    a480f1
++  a480e9:	mov    DWORD PTR [esp],eax
++  a480ec:	call   1db0b8
++  a480f1:	mov    DWORD PTR [esp+0x4],esi
++  a480f5:	mov    DWORD PTR [esp+0x8],0x0
++  a480fd:	mov    DWORD PTR [esp],0x0
++  a48104:	call   1679a11  ; UnityEngine.Object::op_Implicit
++  a48109:	test   al,al
++  a4810b:	je     a48301
++  a48111:	mov    eax,DWORD PTR [edi+0x14]
++  a48114:	test   eax,eax
++  a48116:	je     a485a9
++  a4811c:	mov    eax,DWORD PTR [eax+0xc0]
++  a48122:	test   eax,eax
++  a48124:	je     a485a9
++  a4812a:	lea    ecx,[ebx+0x59030]  ; literal "reward_main"
++  a48130:	jmp    a482eb
++  a48135:	mov    eax,DWORD PTR [edi+0x14]
++  a48138:	test   eax,eax
++  a4813a:	je     a485a9
++  a48140:	mov    esi,DWORD PTR [eax+0x64]
++  a48143:	test   esi,esi
++  a48145:	je     a485a9
++  a4814b:	cmp    DWORD PTR [esi+0xc],0x0
++  a4814f:	jne    a4815e
++  a48151:	call   1fc7e4
++  a48156:	mov    DWORD PTR [esp],eax
++  a48159:	call   1fbb20
++  a4815e:	mov    eax,DWORD PTR [esi+0x10]
++  a48161:	test   eax,eax
++  a48163:	je     a485a9
++  a48169:	mov    DWORD PTR [esp],eax
++  a4816c:	mov    DWORD PTR [esp+0x4],0x0
++  a48174:	call   14f700f  ; UnityEngine.Animation::get_isPlaying
++  a48179:	test   al,al
++  a4817b:	jne    a4837e
++  a48181:	mov    DWORD PTR [esp+0x4],0x0
++  a48189:	mov    DWORD PTR [esp],0x0
++  a48190:	call   10659dc  ; DIContainerLogic::GetPacingBalancing
++  a48195:	test   eax,eax
++  a48197:	je     a485a9
++  a4819d:	mov    DWORD PTR [esp],eax
++  a481a0:	mov    DWORD PTR [esp+0x4],0x0
++  a481a8:	call   78198e  ; PacingBalancing::get_TimeForShowRewardWheel
++  a481ad:	fstp   TBYTE PTR [esp+0x20]
++  a481b1:	lea    eax,[ebx+0x45664]
++  a481b7:	mov    eax,DWORD PTR [eax]
++  a481b9:	mov    DWORD PTR [esp],eax
++  a481bc:	call   20bfb2
++  a481c1:	mov    esi,eax
++  a481c3:	fld    TBYTE PTR [esp+0x20]
++  a481c7:	fstp   DWORD PTR [esp+0x4]
++  a481cb:	mov    DWORD PTR [esp],esi
++  a481ce:	mov    DWORD PTR [esp+0x8],0x0
++  a481d6:	call   177a9d1  ; UnityEngine.WaitForSeconds::.ctor
++  a481db:	mov    ecx,DWORD PTR [ebp+0x8]
++  a481de:	mov    DWORD PTR [ecx+0x18],esi
++  a481e1:	mov    al,0x1
++  a481e3:	cmp    BYTE PTR [ecx+0x1c],0x0
++  a481e7:	jne    a48280
++  a481ed:	mov    DWORD PTR [ecx+0x20],0x5
++  a481f4:	jmp    a48280
++  a481f9:	lea    eax,[ebx+0x4584c]
++  a481ff:	mov    eax,DWORD PTR [eax]
++  a48201:	test   BYTE PTR [eax+0xb2],0x1
++  a48208:	je     a48218
++  a4820a:	cmp    DWORD PTR [eax+0x60],0x0
++  a4820e:	jne    a48218
++  a48210:	mov    DWORD PTR [esp],eax
++  a48213:	call   1db0b8
++  a48218:	mov    DWORD PTR [esp+0x4],0x0
++  a48220:	mov    DWORD PTR [esp],0x0
++  a48227:	call   106bfe9  ; DIContainerInfrastructure::get_BackButtonMgr
++  a4822c:	test   eax,eax
++  a4822e:	je     a485a9
++  a48234:	lea    ecx,[ebx+0x5901c]  ; literal "result_won_spin"
++  a4823a:	mov    ecx,DWORD PTR [ecx]
++  a4823c:	mov    DWORD PTR [esp+0x4],ecx
++  a48240:	mov    DWORD PTR [esp],eax
++  a48243:	mov    DWORD PTR [esp+0x8],0x0
++  a4824b:	call   e1be84  ; AndroidBackButtonMgr::DeRegisterBlockReason
++  a48250:	mov    esi,DWORD PTR [edi+0x14]
++  a48253:	test   esi,esi
++  a48255:	je     a485a9
++  a4825b:	mov    DWORD PTR [esp],esi
++  a4825e:	call   a427ae  ; BattleResultWon::ShowConfirmedCraftingResult
++  a48263:	mov    DWORD PTR [esp+0x4],eax
++  a48267:	mov    DWORD PTR [esp],esi
++  a4826a:	mov    DWORD PTR [esp+0x8],0x0
++  a48272:	call   139db95  ; UnityEngine.MonoBehaviour::StartCoroutine
++  a48277:	mov    DWORD PTR [edi+0x20],0xffffffff
++  a4827e:	xor    eax,eax
++  a48280:	movzx  eax,al
++  a48283:	lea    esp,[ebp-0xc]
++  a48286:	pop    esi
++  a48287:	pop    edi
++  a48288:	pop    ebx
++  a48289:	pop    ebp
++  a4828a:	ret
++  a4828b:	mov    esi,DWORD PTR [eax+0xc0]
++  a48291:	lea    eax,[ebx+0x44ebc]
++  a48297:	mov    eax,DWORD PTR [eax]
++  a48299:	test   BYTE PTR [eax+0xb2],0x1
++  a482a0:	je     a482b0
++  a482a2:	cmp    DWORD PTR [eax+0x60],0x0
++  a482a6:	jne    a482b0
++  a482a8:	mov    DWORD PTR [esp],eax
++  a482ab:	call   1db0b8
++  a482b0:	mov    DWORD PTR [esp+0x4],esi
++  a482b4:	mov    DWORD PTR [esp+0x8],0x0
++  a482bc:	mov    DWORD PTR [esp],0x0
++  a482c3:	call   1679a11  ; UnityEngine.Object::op_Implicit
++  a482c8:	test   al,al
++  a482ca:	je     a48301
++  a482cc:	mov    eax,DWORD PTR [edi+0x14]
++  a482cf:	test   eax,eax
++  a482d1:	je     a485a9
++  a482d7:	mov    eax,DWORD PTR [eax+0xc0]
++  a482dd:	test   eax,eax
++  a482df:	je     a485a9
++  a482e5:	lea    ecx,[ebx+0x59034]  ; literal "reward_base"
++  a482eb:	mov    ecx,DWORD PTR [ecx]
++  a482ed:	mov    DWORD PTR [esp+0x4],ecx
++  a482f1:	mov    DWORD PTR [esp],eax
++  a482f4:	mov    DWORD PTR [esp+0x8],0x0
++  a482fc:	call   10c80e8  ; SoundTriggerList::OnTriggerEventFired
++  a48301:	mov    eax,DWORD PTR [edi+0x14]
++  a48304:	test   eax,eax
++  a48306:	je     a485a9
++  a4830c:	xor    esi,esi
++  a4830e:	mov    ecx,DWORD PTR [eax+0x4c]
++  a48311:	test   ecx,ecx
++  a48313:	je     a485a9
++  a48319:	mov    ecx,DWORD PTR [ecx+0x14]
++  a4831c:	test   ecx,ecx
++  a4831e:	je     a485a9
++  a48324:	cmp    esi,DWORD PTR [ecx+0x20]
++  a48327:	jge    a4837e
++  a48329:	mov    edi,DWORD PTR [eax+0x64]
++  a4832c:	test   edi,edi
++  a4832e:	je     a485a9
++  a48334:	cmp    DWORD PTR [edi+0xc],esi
++  a48337:	ja     a48346
++  a48339:	call   1fc7e4
++  a4833e:	mov    DWORD PTR [esp],eax
++  a48341:	call   1fbb20
++  a48346:	mov    eax,DWORD PTR [edi+esi*4+0x10]
++  a4834a:	test   eax,eax
++  a4834c:	je     a485a9
++  a48352:	lea    ecx,[ebx+0x59038]  ; literal "WheelOfLoot_RewardGained"
++  a48358:	mov    ecx,DWORD PTR [ecx]
++  a4835a:	mov    DWORD PTR [esp+0x4],ecx
++  a4835e:	mov    DWORD PTR [esp],eax
++  a48361:	mov    DWORD PTR [esp+0x8],0x0
++  a48369:	call   14f72b9  ; UnityEngine.Animation::Play
++  a4836e:	inc    esi
++  a4836f:	mov    eax,DWORD PTR [ebp+0x8]
++  a48372:	mov    eax,DWORD PTR [eax+0x14]
++  a48375:	test   eax,eax
++  a48377:	jne    a4830e
++  a48379:	jmp    a485a9
++  a4837e:	mov    ecx,DWORD PTR [ebp+0x8]
++  a48381:	mov    DWORD PTR [ecx+0x18],0x0
++  a48388:	mov    al,0x1
++  a4838a:	cmp    BYTE PTR [ecx+0x1c],0x0
++  a4838e:	jne    a48280
++  a48394:	mov    DWORD PTR [ecx+0x20],0x4
++  a4839b:	jmp    a48280
++  a483a0:	mov    eax,DWORD PTR [edi+0x14]
++  a483a3:	test   eax,eax
++  a483a5:	je     a485a9
++  a483ab:	mov    eax,DWORD PTR [eax+0x94]
++  a483b1:	test   eax,eax
++  a483b3:	je     a485a9
++  a483b9:	mov    DWORD PTR [esp],eax
++  a483bc:	mov    DWORD PTR [esp+0x4],0x0
++  a483c4:	call   150157d  ; UnityEngine.Component::get_transform
++  a483c9:	mov    esi,eax
++  a483cb:	mov    eax,DWORD PTR [edi+0x14]
++  a483ce:	test   eax,eax
++  a483d0:	je     a485a9
++  a483d6:	movss  xmm0,DWORD PTR [eax+0x104]
++  a483de:	mov    DWORD PTR [esp+0x34],0x0
++  a483e6:	mov    DWORD PTR [esp+0x30],0x0
++  a483ee:	mov    DWORD PTR [esp+0x38],0x0
++  a483f6:	movss  DWORD PTR [esp+0xc],xmm0
++  a483fc:	lea    eax,[esp+0x30]
++  a48400:	mov    DWORD PTR [esp],eax
++  a48403:	mov    DWORD PTR [esp+0x10],0x0
++  a4840b:	mov    DWORD PTR [esp+0x8],0x0
++  a48413:	mov    DWORD PTR [esp+0x4],0x0
++  a4841b:	call   1776fe2
++  a48420:	test   esi,esi
++  a48422:	je     a485a9
++  a48428:	mov    eax,DWORD PTR [esp+0x38]
++  a4842c:	mov    DWORD PTR [esp+0xc],eax
++  a48430:	movsd  xmm0,QWORD PTR [esp+0x30]
++  a48436:	movsd  QWORD PTR [esp+0x4],xmm0
++  a4843c:	mov    DWORD PTR [esp],esi
++  a4843f:	mov    DWORD PTR [esp+0x10],0x0
++  a48447:	call   17764e4  ; UnityEngine.Transform::set_localEulerAngles
++  a4844c:	mov    eax,DWORD PTR [edi+0x14]
++  a4844f:	test   eax,eax
++  a48451:	je     a485a9
++  a48457:	mov    ecx,DWORD PTR [eax+0x4c]
++  a4845a:	test   ecx,ecx
++  a4845c:	je     a485a9
++  a48462:	mov    ecx,DWORD PTR [ecx+0x14]
++  a48465:	test   ecx,ecx
++  a48467:	je     a485a9
++  a4846d:	mov    eax,DWORD PTR [eax+0x94]
++  a48473:	test   eax,eax
++  a48475:	je     a485a9
++  a4847b:	mov    ecx,DWORD PTR [ecx+0x28]
++  a4847e:	inc    ecx
++  a4847f:	cvtsi2ss xmm0,ecx
++  a48483:	mulss  xmm0,DWORD PTR [ebx-0x628b7c]
++  a4848b:	mov    DWORD PTR [esp],eax
++  a4848e:	movss  DWORD PTR [esp+0xc],xmm0
++  a48494:	mov    DWORD PTR [esp+0x10],0x0
++  a4849c:	mov    DWORD PTR [esp+0x8],0x0
++  a484a4:	mov    DWORD PTR [esp+0x4],0x0
++  a484ac:	call   1777347  ; UnityEngine.Transform::Rotate
++  a484b1:	mov    eax,DWORD PTR [edi+0x14]
++  a484b4:	test   eax,eax
++  a484b6:	je     a485a9
++  a484bc:	mov    eax,DWORD PTR [eax+0x60]
++  a484bf:	test   eax,eax
++  a484c1:	je     a485a9
++  a484c7:	lea    ecx,[ebx+0x5902c]  ; literal "WheelOfLoot_EndSpinning"
++  a484cd:	mov    ecx,DWORD PTR [ecx]
++  a484cf:	mov    DWORD PTR [esp+0x4],ecx
++  a484d3:	mov    DWORD PTR [esp],eax
++  a484d6:	mov    DWORD PTR [esp+0x8],0x0
++  a484de:	call   14f72b9  ; UnityEngine.Animation::Play
++  a484e3:	mov    DWORD PTR [edi+0x18],0x0
++  a484ea:	mov    al,0x1
++  a484ec:	cmp    BYTE PTR [edi+0x1c],0x0
++  a484f0:	jne    a48280
++  a484f6:	mov    DWORD PTR [edi+0x20],0x2
++  a484fd:	jmp    a48280
++  a48502:	mov    eax,DWORD PTR [edi+ecx*8+0x4]
++  a48506:	mov    ecx,DWORD PTR [esp+0x20]
++  a4850a:	lea    eax,[ecx+eax*8+0xbc]
++  a48511:	mov    ecx,DWORD PTR [eax+0x4]
++  a48514:	mov    DWORD PTR [esp+0x4],ecx
++  a48518:	mov    DWORD PTR [esp],esi
++  a4851b:	call   DWORD PTR [eax]
++  a4851d:	mov    edi,DWORD PTR [ebp+0x8]
++  a48520:	mov    DWORD PTR [esp+0x4],0x0
++  a48528:	mov    DWORD PTR [esp],0x0
++  a4852f:	call   10659dc  ; DIContainerLogic::GetPacingBalancing
++  a48534:	test   eax,eax
++  a48536:	je     a485a9
++  a48538:	mov    DWORD PTR [esp],eax
++  a4853b:	mov    DWORD PTR [esp+0x4],0x0
++  a48543:	call   78198e  ; PacingBalancing::get_TimeForShowRewardWheel
++  a48548:	fstp   DWORD PTR [esp+0x2c]
++  a4854c:	movss  xmm0,DWORD PTR [esp+0x2c]
++  a48552:	movss  DWORD PTR [esp+0x20],xmm0
++  a48558:	lea    eax,[ebx+0x45664]
++  a4855e:	mov    eax,DWORD PTR [eax]
++  a48560:	mov    DWORD PTR [esp],eax
++  a48563:	call   20bfb2
++  a48568:	mov    esi,eax
++  a4856a:	movss  xmm0,DWORD PTR [esp+0x20]
++  a48570:	mulss  xmm0,DWORD PTR [ebx-0x6cefe4]
++  a48578:	movss  DWORD PTR [esp+0x4],xmm0
++  a4857e:	mov    DWORD PTR [esp],esi
++  a48581:	mov    DWORD PTR [esp+0x8],0x0
++  a48589:	call   177a9d1  ; UnityEngine.WaitForSeconds::.ctor
++  a4858e:	mov    DWORD PTR [edi+0x18],esi
++  a48591:	mov    al,0x1
++  a48593:	cmp    BYTE PTR [edi+0x1c],0x0
++  a48597:	jne    a48280
++  a4859d:	mov    DWORD PTR [edi+0x20],0x3
++  a485a4:	jmp    a48280
++  a485a9:	call   1fbc48
++  a485ae:	call   9ef4ac
+\ No newline at end of file
+diff --git a/analysis/native/reward-sfx-evidence.json b/analysis/native/reward-sfx-evidence.json
+new file mode 100644
+index 0000000..562e99a
+--- /dev/null
++++ b/analysis/native/reward-sfx-evidence.json
+@@ -0,0 +1,52 @@
++{
++  "native_sha256": "d2f3744be679b3cb3cae4095799225dc0d677ab8e8a30e7d67e0079cf179fe19",
++  "metadata_sha256": "a4dcf49bce8425947cc92980cefcd99cb8eb1ebfa2e865957faa7a00866934cf",
++  "disassembly_hash_format": "UTF-8 text with LF line endings",
++  "methods": [
++    {
++      "metadata_index": 31828,
++      "method": "OnTriggerEventFired",
++      "address": 17596648,
++      "disassembly": "31828.asm",
++      "sha256": "846d5a015ecf36f664abe377fb614f0863f71ee81e85bb6b25845e1bf13fb683",
++      "class": "SoundTriggerList"
++    },
++    {
++      "metadata_index": 31829,
++      "method": "OnTriggerEventStop",
++      "address": 17597144,
++      "disassembly": "31829.asm",
++      "sha256": "9936fe386c8586edb58c783e1515a803870d34556f9948f5f487520215e14db2",
++      "class": "SoundTriggerList"
++    },
++    {
++      "metadata_index": 31831,
++      "method": "PlaySound",
++      "address": 16930226,
++      "disassembly": "31831.asm",
++      "sha256": "e22839f1e93a592da7b8e701eec958e279e011161b8021a2fb1e7b19fb7c85c2",
++      "class": "TriggerSoundByAnimation"
++    },
++    {
++      "metadata_index": 43664,
++      "method": "MoveNext",
++      "address": 10780141,
++      "disassembly": "43664.asm",
++      "sha256": "b2676ed8945d5a8592f6658dec7d869ceb20341dab5eeed169bb94fe33a9d1fd",
++      "class": "BattleResultWon+<SpinWheelSequence>c__Iterator5"
++    }
++  ],
++  "enums": {},
++  "findings": [
++    "Original level10 Popup_BattleWon SoundTriggerList1021 owns exact wheel_spinning, score_counting, reward_main and reward_base bindings. Native31828 compares tags exactly and plays all matches;31829 stops all matches.",
++    "Original sharedassets10.assets clip18 plays UI_Combat_WheelOfFortune_Enter at0.1666666716337204 seconds through descendant Animation632 and TriggerSoundByAnimation851.",
++    "Native43664 starts StartSpinning then fires wheel_spinning. It selects reward_main for stars>0 and index0, or stars>=2/index7, or stars>=3/index6. All other paths select reward_base.",
++    "UI_Wheel is a separate direct native key absent from the catalog. Its returned handle is stopped by interface dispatch; the mapped wheel_spinning one-shot is not explicitly stopped in this coroutine.",
++    "The receipt routes original one-shot cues using current provisional entry/spin/end phases. Rerolls reset cue latches; page changes do not replay cues. No loot, save or economy rules change.",
++    "Retained actor reactions now reschedule only sounds after overriding actions end, matching resumed visuals. Real ZombiePig resurrection regression confirms hidden cues omitted and three resumed bounces delivered once."
++  ],
++  "limitations": [
++    "Original spin coroutine/pacing and reward-gained animation/camera sequence remain unfinished.",
++    "Score ticker loops, full original source lifetime/mixer and Apple SDK/device verification remain unfinished."
++  ]
++}
+diff --git a/content/reward-sound-cues.json b/content/reward-sound-cues.json
+new file mode 100644
+index 0000000..8a26741
+--- /dev/null
++++ b/content/reward-sound-cues.json
+@@ -0,0 +1,64 @@
++{
++  "source": "level10",
++  "game_object": 257,
++  "game_object_name": "Popup_BattleWon",
++  "component": 1021,
++  "component_sha256": "6e277874bfc4e4d7ef5744d7e255ac3279d019299306c25df0463b57b72bfde8",
++  "script": [
++    "globalgamemanagers.assets",
++    555
++  ],
++  "animation_component": 632,
++  "entry_game_object": 50,
++  "entry_sound_component": 851,
++  "bindings": [
++    {
++      "tag": "wheel_spinning",
++      "sound_id": "ui_combat_wheeloffortune_01"
++    },
++    {
++      "tag": "score_counting",
++      "sound_id": "ui_combat_resultticker_01"
++    },
++    {
++      "tag": "reward_main",
++      "sound_id": "ui_combat_wheeloffortune_mainprize_01"
++    },
++    {
++      "tag": "reward_base",
++      "sound_id": "ui_combat_wheeloffortune_basicprize_01"
++    }
++  ],
++  "entry_clip": {
++    "source": "sharedassets10.assets",
++    "path_id": 18,
++    "name": "BattleWon_Step2_Enter",
++    "sha256": "5d604442f9269c4dba694535eb0e8e0957b46f389e6b9d030a9a87ac21e2a966",
++    "event": {
++      "time": 0.1666666716337204,
++      "function": "PlaySound",
++      "string_parameter": "UI_Combat_WheelOfFortune_Enter",
++      "object_parameter": [
++        0,
++        0
++      ],
++      "float_parameter": 0.0,
++      "int_parameter": 0,
++      "message_options": 0
++    }
++  },
++  "runtime_sound_ids": [
++    "UI_Combat_WheelOfFortune_Enter",
++    "ui_combat_wheeloffortune_01",
++    "ui_combat_wheeloffortune_basicprize_01",
++    "ui_combat_wheeloffortune_mainprize_01"
++  ],
++  "missing_native_sound_ids": [
++    "UI_Wheel"
++  ],
++  "limitations": [
++    "Native UI_Wheel ID is absent from the original catalog; no alias invented.",
++    "Score-counting loop and exact coroutine/camera/visual sequence remain pending.",
++    "Current receipt uses provisional spin timing with original tag routing."
++  ]
++}
+diff --git a/content/sfx-runtime.json b/content/sfx-runtime.json
+index 85caf78..561275c 100644
+--- a/content/sfx-runtime.json
++++ b/content/sfx-runtime.json
+@@ -3826,9 +3826,82 @@
+           "wave_sha256": "d9740702e5de83be5bebaa36753169bea4a78c151627ce1f69e036cbef27dbc4"
+         }
+       ]
++    },
++    {
++      "id": "UI_Combat_WheelOfFortune_Enter",
++      "gain": 0.5,
++      "channel": 1,
++      "variants": [
++        {
++          "clip_sha256": "4bf313305496b7612c0f66bc0cd130671616de8161638a5f1ec766744a4c28ca",
++          "ogg": "assets/audio/4bf313305496b7612c0f66bc.ogg",
++          "ogg_sha256": "71ab7746742527d80f8ae124993ba3f71de59c27170b647a74857834ca62f1c2",
++          "pcm_sha256": "42416e9d1cdd84def5177850f7c206f39e892656ee597a4cc18fbbf2bdc5676e",
++          "frames": 28923,
++          "channels": 1,
++          "sample_rate": 44100,
++          "wave": "assets/audio/4bf313305496b7612c0f66bc-sfx.wav",
++          "wave_sha256": "b16188af602127c59a664d7d1398548ad7f0e27aaa3a59faa39655462da8fe03"
++        }
++      ]
++    },
++    {
++      "id": "ui_combat_wheeloffortune_01",
++      "gain": 1.0,
++      "channel": 1,
++      "variants": [
++        {
++          "clip_sha256": "fabdb9b3dea5e9ff9b5b2dd38b76ab8d49d874462e24ceb844b52189bfbbcfe5",
++          "ogg": "assets/audio/fabdb9b3dea5e9ff9b5b2dd3.ogg",
++          "ogg_sha256": "cbeac323059876a9fcad4819ebedb6b805457ff838abf5b14ef5acbd8cef2fa1",
++          "pcm_sha256": "4a1b37eb5f64a26f65afb8a0f674fab96c2ec7faa3b1cb33d0e6b8da4af7923c",
++          "frames": 69888,
++          "channels": 1,
++          "sample_rate": 44100,
++          "wave": "assets/audio/fabdb9b3dea5e9ff9b5b2dd3-sfx.wav",
++          "wave_sha256": "5648d0e6a8231396b97c3f214871bc1e658db5d3e6260a4945e8c5bcba455b9c"
++        }
++      ]
++    },
++    {
++      "id": "ui_combat_wheeloffortune_basicprize_01",
++      "gain": 0.75,
++      "channel": 1,
++      "variants": [
++        {
++          "clip_sha256": "c5377fbfacc949790ade384943d55ba024125d2cb2e46b42c7530b944386e982",
++          "ogg": "assets/audio/c5377fbfacc949790ade3849.ogg",
++          "ogg_sha256": "2c15ca40bb9ce50b80353689ee7a5ee48c686fe77dab643c94386a3fa906f830",
++          "pcm_sha256": "af523909de1c33a88f5c234dbbdc8d596a596600f106669b202e84e9d1300cd3",
++          "frames": 51248,
++          "channels": 1,
++          "sample_rate": 44100,
++          "wave": "assets/audio/c5377fbfacc949790ade3849-sfx.wav",
++          "wave_sha256": "8a58e9d211325c4d38f2c3dafe020fe441a6831021016c09c146c0b2a5a91b25"
++        }
++      ]
++    },
++    {
++      "id": "ui_combat_wheeloffortune_mainprize_01",
++      "gain": 0.75,
++      "channel": 1,
++      "variants": [
++        {
++          "clip_sha256": "b6de94a8f03a5e406ac48024b5100916333deaf192193aa980e87b8cc780bd92",
++          "ogg": "assets/audio/b6de94a8f03a5e406ac48024.ogg",
++          "ogg_sha256": "e44582d09f88d2239a9d67e7057b3c927ca1043e8a0bc89da6aa29eed4f0b2a3",
++          "pcm_sha256": "615439654e76f63c86a210efd79f66076832731686633fd81a862e0c885e81e8",
++          "frames": 54970,
++          "channels": 1,
++          "sample_rate": 44100,
++          "wave": "assets/audio/b6de94a8f03a5e406ac48024-sfx.wav",
++          "wave_sha256": "d926e6d94d32cdabc5ea50c5d1ac1366c10b1760486c2286c7383dae20182344"
++        }
++      ]
+     }
+   ],
+   "actor_cues_sha256": "e7eb14bfe592ab9b1d9be0559d4c9747f241690abe06f88ebbba18b57df1be14",
++  "reward_cues_sha256": "fc6240b3ab7bac28b46a5fe1fe02d95bec8b48a8ee0cf47b913ee22b271b0016",
+   "limitations": [
+     "Initial generic button routing; exact authored per-control cues remain pending.",
+     "Native buses, spatialization, pitch/priority, looping ambient cues and full presentation parity remain pending.",
+diff --git a/crates/epic-client/src/main.rs b/crates/epic-client/src/main.rs
+index 604f919..87b4c6a 100644
+--- a/crates/epic-client/src/main.rs
++++ b/crates/epic-client/src/main.rs
+@@ -13,6 +13,7 @@ mod pause;
+ mod presentation;
+ mod projectiles;
+ mod reward_motion;
++mod reward_sound_cues;
+ mod rewards;
+ mod scenery;
+ mod sfx;
+@@ -2401,6 +2402,9 @@ async fn main() {
+                     .as_ref()
+                     .and_then(|fight| fight.victory_rewards().map(|receipt| (fight, receipt)))
+                 {
++                    for id in reward_motion.take_sound_cues(reward_elapsed, receipt.start, receipt.stars, receipt.slot_count) {
++                        sound_effects.cue(id);
++                    }
+                     let can_reroll = reward_elapsed >= 1.9
+                         && profile
+                             .resources
+diff --git a/crates/epic-client/src/presentation.rs b/crates/epic-client/src/presentation.rs
+index 1e8bd5b..44dce55 100644
+--- a/crates/epic-client/src/presentation.rs
++++ b/crates/epic-client/src/presentation.rs
+@@ -454,6 +454,14 @@ impl Presentation {
+                     self.publish(before, cursor, animations);
+                     self.audio.interrupt(source, Layer::Reaction, cursor);
+                     if let Some(actor_asset) = self.view.as_ref().and_then(|view| asset(view, source)) {
++                        // clip_for resumes a retained reaction after this action.
++                        // Keep its original clock, but omit cues hidden by the
++                        // action and the boundary already advanced by interrupt.
++                        if let Some(reaction) = self.reactions.iter().find(|motion| motion.source == source) {
++                            schedule_audio(&mut self.audio, source, Layer::Reaction,
++                                actor_asset, &reaction.clip,
++                                (reaction.started, (cursor + duration).max(cursor.next_up())), animations);
++                        }
+                         schedule_audio(&mut self.audio, source, Layer::Action,
+                             actor_asset, clip, (cursor, cursor), animations);
+                     }
+@@ -482,6 +490,41 @@ impl Presentation {
+ mod tests {
+     use super::*;
+     #[test]
++    fn resumed_zombie_resurrection_keeps_only_visible_future_sound_cues() {
++        let library = AnimationLibrary::embedded();
++        let battle = Battle::new(&epic_core::Profile::default(), 0).unwrap();
++        let zombie = epic_core::PIGS.iter().position(|pig| pig.id == "pig_zombie_mummy").unwrap();
++        let mut alive = battle.snapshot();
++        alive.enemies[0].pig = Some(zombie);
++        alive.enemies[0].hp = 1;
++        alive.enemies[0].knocked_out = false;
++        let mut dead = alive.clone();
++        dead.enemies[0].hp = 0;
++        let mut p = Presentation::default();
++        p.reset(dead);
++        p.publish(alive.clone(), 0., &library);
++        assert_eq!(p.clip_for(Source::pig(0), 0.).unwrap().0, "Resurrection");
++        p.enqueue(vec![CombatEvent::SkillStarted {
++            source: Source::pig(0),
++            skill: epic_core::pig_def(zombie).skills[0],
++            kind: SkillKind::Attack,
++            targets: vec![Source::bird(0)],
++            before: alive,
++        }]);
++        p.tick(0.1, &library);
++        assert_eq!(p.clip_for(Source::pig(0), 0.1).unwrap().0, "Action_Attack_2");
++        p.tick(1.3, &library);
++        assert_eq!(p.clip_for(Source::pig(0), 1.3).unwrap().0, "Resurrection");
++        // The resurrection voice at0.5 and its bounce at1.0 were hidden by
++        // the action. Only that action's voice and bounce have sounded so far.
++        assert_eq!(p.take_sound_cues(1.3), vec![
++            "Character_Zombie_Attack_2", "Character_Gen_Bounce_Medium"]);
++        assert!(p.take_sound_cues(1.7).is_empty());
++        p.tick(2.0, &library); // Cross all three resumed bounce cues in one frame.
++        assert_eq!(p.take_sound_cues(2.0), vec!["Character_Gen_Bounce_Small"; 3]);
++        assert!(p.take_sound_cues(3.0).is_empty());
++    }
++    #[test]
+     fn red_authored_sounds_cross_exact_clip_times_once_even_after_motion_finishes() {
+         let library = AnimationLibrary::embedded();
+         let battle = Battle::new(&epic_core::Profile::default(), 0).unwrap();
+diff --git a/crates/epic-client/src/reward_motion.rs b/crates/epic-client/src/reward_motion.rs
+index b90ba60..da86e0f 100644
+--- a/crates/epic-client/src/reward_motion.rs
++++ b/crates/epic-client/src/reward_motion.rs
+@@ -47,10 +47,35 @@ struct Exit {
+ #[derive(Default)]
+ pub struct RewardMotion {
+     exit: Option<Exit>,
++    sounded: u8,
+ }
+ impl RewardMotion {
+     pub fn reset(&mut self) {
+         self.exit = None;
++        self.sounded = 0;
++    }
++    /// Original cue IDs; timings follow the adapted receipt's current phases.
++    /// No reward/profile state is changed by presentation audio.
++    pub fn take_sound_cues(&mut self, elapsed: f32, start: usize, stars: u8, slots: usize) -> Vec<&'static str> {
++        let mut ready = Vec::new();
++        if !elapsed.is_finite() || self.leaving() { return ready; }
++        for (bit, when) in [(1, crate::reward_sound_cues::ENTRY_TIME),
++                            (2, entry_duration()),
++                            (4, entry_duration() + SPIN_DURATION - END_FADE)] {
++            if elapsed < when || self.sounded & bit != 0 { continue; }
++            self.sounded |= bit;
++            match bit {
++                1 => ready.push(crate::reward_sound_cues::ENTRY_SOUND),
++                2 => ready.extend_from_slice(crate::reward_sound_cues::resolve("wheel_spinning")),
++                _ if slots == 8 && start < 8 && (1..=3).contains(&stars) => {
++                    // Native43664 reads performance stars and thrown wheel index.
++                    let main = start == 0 || (stars >= 2 && start == 7) || (stars >= 3 && start == 6);
++                    ready.extend_from_slice(crate::reward_sound_cues::resolve(if main { "reward_main" } else { "reward_base" }));
++                }
++                _ => {}
++            }
++        }
++        ready
+     }
+     pub fn leaving(&self) -> bool {
+         self.exit.is_some()
+@@ -114,6 +139,44 @@ mod tests {
+         assert!((a - b).abs() < 0.00001, "{a} != {b}");
+     }
+     #[test]
++    fn reward_sounds_follow_original_entry_event_and_crossed_phases_once() {
++        let mut motion = RewardMotion::default();
++        assert!(motion.take_sound_cues(0.16, 0, 1, 8).is_empty());
++        assert_eq!(motion.take_sound_cues(crate::reward_sound_cues::ENTRY_TIME, 0, 1, 8),
++            vec!["UI_Combat_WheelOfFortune_Enter"]);
++        assert!(motion.take_sound_cues(0.2, 0, 1, 8).is_empty());
++        assert_eq!(motion.take_sound_cues(entry_duration(), 0, 1, 8),
++            vec!["ui_combat_wheeloffortune_01"]);
++        assert_eq!(motion.take_sound_cues(3., 0, 1, 8),
++            vec!["ui_combat_wheeloffortune_mainprize_01"]);
++        assert!(motion.take_sound_cues(4., 0, 1, 8).is_empty());
++        assert!(motion.take_sound_cues(f32::NAN, 0, 1, 8).is_empty());
++    }
++    #[test]
++    fn main_prize_audio_matches_all_eight_native_slots_and_three_star_counts() {
++        for start in 0..8 {
++            for stars in 1..=3 {
++                let mut motion = RewardMotion::default();
++                let cues = motion.take_sound_cues(3., start, stars, 8);
++                let main = (0..stars as usize).any(|offset| (start + offset) % 8 == 0);
++                assert_eq!(cues.len(), 3);
++                assert_eq!(cues[2], if main { "ui_combat_wheeloffortune_mainprize_01" }
++                    else { "ui_combat_wheeloffortune_basicprize_01" });
++            }
++        }
++    }
++    #[test]
++    fn reroll_rearms_audio_but_leave_and_unknown_wheel_cannot_guess_prize() {
++        let mut motion = RewardMotion::default();
++        assert_eq!(motion.take_sound_cues(3., 1, 1, 8).len(), 3);
++        assert!(motion.request_leave(3., 10.));
++        assert!(motion.take_sound_cues(3., 1, 1, 8).is_empty());
++        motion.reset();
++        assert_eq!(motion.take_sound_cues(3., 1, 1, 8).len(), 3);
++        motion.reset();
++        assert_eq!(motion.take_sound_cues(3., 1, 1, 10).len(), 2);
++    }
++    #[test]
+     fn entry_preserves_nonuniform_overshoot_and_defers_spin() {
+         let motion = RewardMotion::default();
+         let start = motion.pose(0., 0.);
+diff --git a/crates/epic-client/src/reward_sound_cues.rs b/crates/epic-client/src/reward_sound_cues.rs
+new file mode 100644
+index 0000000..ecc0481
+--- /dev/null
++++ b/crates/epic-client/src/reward_sound_cues.rs
+@@ -0,0 +1,11 @@
++// Generated by tools/recover_reward_sound_cues.py from original Unity5.6 assets.
++pub const ENTRY_TIME: f32 = f32::from_bits(0x3e2aaaab);
++pub const ENTRY_SOUND: &str = "UI_Combat_WheelOfFortune_Enter";
++pub fn resolve(tag: &str) -> &'static [&'static str] {
++    match tag {
++        "wheel_spinning" => &["ui_combat_wheeloffortune_01"],
++        "reward_main" => &["ui_combat_wheeloffortune_mainprize_01"],
++        "reward_base" => &["ui_combat_wheeloffortune_basicprize_01"],
++        _ => &[],
++    }
++}
+diff --git a/crates/epic-client/src/sfx.rs b/crates/epic-client/src/sfx.rs
+index fa69921..e960fe9 100644
+--- a/crates/epic-client/src/sfx.rs
++++ b/crates/epic-client/src/sfx.rs
+@@ -183,6 +183,8 @@ pub fn check_backend() -> bool {
+             matches!(
+                 s.id,
+                 "UI_Gen_Button_Pressed" | "UI_Gen_Button_Released" | "Character_Red_Attack_1"
++                    | "UI_Combat_WheelOfFortune_Enter" | "ui_combat_wheeloffortune_01"
++                    | "ui_combat_wheeloffortune_basicprize_01" | "ui_combat_wheeloffortune_mainprize_01"
+             )
+         }) {
+             // Exercise real native buffers silently; this checks API acceptance,
+@@ -224,7 +226,7 @@ mod tests {
+     use super::*;
+     #[test]
+     fn original_cues_decode_and_keep_distinct_native_gains() {
+-        assert_eq!(SOUNDS.len(), 155);
++        assert_eq!(SOUNDS.len(), 159);
+         assert_eq!(SOUNDS[0].id, "UI_Gen_Button_Pressed");
+         assert_eq!(SOUNDS[1].gain, 0.5);
+         assert!((SOUNDS[0].gain - 0.67).abs() < 0.00001);
+diff --git a/crates/epic-client/src/sfx_generated.rs b/crates/epic-client/src/sfx_generated.rs
+index 9a23239..bf00df9 100644
+--- a/crates/epic-client/src/sfx_generated.rs
++++ b/crates/epic-client/src/sfx_generated.rs
+@@ -155,4 +155,8 @@ const SOUNDS: &[Definition] = &[
+     Definition { id: "Character_Zombie_Hit", gain: f32::from_bits(0x3f800000), waves: &[include_bytes!("../../../assets/audio/e4dbf57ed362e70d46dc0159-sfx.wav"), include_bytes!("../../../assets/audio/6a0dd34e3deefdfea1de6e91-sfx.wav"), include_bytes!("../../../assets/audio/5069d611d2f11145dbc17fb4-sfx.wav")] },
+     Definition { id: "Character_Zombie_Mourn", gain: f32::from_bits(0x3f800000), waves: &[include_bytes!("../../../assets/audio/62590b007c0cef8f6bb1681c-sfx.wav")] },
+     Definition { id: "Character_Zombie_Resurrection", gain: f32::from_bits(0x3f800000), waves: &[include_bytes!("../../../assets/audio/1252f7d18280b102a9fdac69-sfx.wav")] },
++    Definition { id: "UI_Combat_WheelOfFortune_Enter", gain: f32::from_bits(0x3f000000), waves: &[include_bytes!("../../../assets/audio/4bf313305496b7612c0f66bc-sfx.wav")] },
++    Definition { id: "ui_combat_wheeloffortune_01", gain: f32::from_bits(0x3f800000), waves: &[include_bytes!("../../../assets/audio/fabdb9b3dea5e9ff9b5b2dd3-sfx.wav")] },
++    Definition { id: "ui_combat_wheeloffortune_basicprize_01", gain: f32::from_bits(0x3f400000), waves: &[include_bytes!("../../../assets/audio/c5377fbfacc949790ade3849-sfx.wav")] },
++    Definition { id: "ui_combat_wheeloffortune_mainprize_01", gain: f32::from_bits(0x3f400000), waves: &[include_bytes!("../../../assets/audio/b6de94a8f03a5e406ac48024-sfx.wav")] },
+ ];
+diff --git a/handoff.txt b/handoff.txt
+index 1f6289d..f82f4a5 100644
+--- a/handoff.txt
++++ b/handoff.txt
+@@ -1,3 +1,29 @@
++Reward sound and resumed-reaction milestone (2026-12-01): original wheel
++entrance, spin, main-prize and basic-prize sounds are now routed in the receipt.
++Original level10 SoundTriggerList1021 and entry clip18 supply exact IDs/timing;
++native43664 supplies the eight-slot/performance-star prize condition. The spin
++and prize phases still follow the adapted receipt's provisional choreography.
++The separate native UI_Wheel key is absent from the source catalog and is not
++aliased. Score ticker looping and full native spin/camera sequence are pending.
++Fixed retained resurrection reactions losing later audio after an overriding
++attack: hidden cues stay suppressed, resumed cues fire once on their original
++clock. The failing-before-fix regression uses real ZombiePig/Mummy assets.
++389 Rust tests (310 core/79 client),57 Python recovery tests, Clippy, Windows
++release, all seven native diagnostic voices and both UI smoke suites pass
++(1292 captures/24 launches). Runtime packs159 definitions/253 original WAVs.
++Evidence: analysis/native/reward-sfx-evidence.json; helper-work/reward-sfx-native.
++Apple SDK builds/device checks and full original mixer/source lifecycle remain
++unverified. No loot/economy/save format change; active Desktop runtime preserved.
++
++Completion projection: approximately76% overall, with a broad70-80% range and
++low confidence. This is a planning estimate for the full recreation on the
++three requested platforms, not measured recovered native code or test coverage.
++Major remaining effort: original combat callback/status/fractional precision;
++world-map/camp/battle layout and camera, blending/effects/scenery; progression,
++auxiliary-mode and reward edge-case fidelity; remaining sound routing/mixing;
++Apple platform builds/signing/device tests; full original-game playthrough
++comparison. Small sound milestones do not justify a large percentage increase.
++
+ Authored animation sound milestone (2026-12-01): exact original
+ TriggerSoundByBoneAnimation mappings now drive presentation-timed combat sounds.
+ Recovered sound components on21 of22 actors bind153 sound IDs/247 clips; with
+diff --git a/tools/build_sfx_runtime.py b/tools/build_sfx_runtime.py
+index ad64aac..4c23e55 100644
+--- a/tools/build_sfx_runtime.py
++++ b/tools/build_sfx_runtime.py
+@@ -16,7 +16,10 @@ def build():
+     rows = []
+     cue_source = ROOT / 'content/character-sound-cues.json'
+     authored = json.loads(cue_source.read_text(encoding='utf-8'))
+-    wanted = ['UI_Gen_Button_Pressed', 'UI_Gen_Button_Released'] + authored['reachable_sound_ids']
++    reward_source = ROOT / 'content/reward-sound-cues.json'
++    reward = json.loads(reward_source.read_text(encoding='utf-8'))
++    wanted = (['UI_Gen_Button_Pressed', 'UI_Gen_Button_Released']
++              + authored['reachable_sound_ids'] + reward['runtime_sound_ids'])
+     tracks = {}
+     rust = ['// Generated by tools/build_sfx_runtime.py.', 'const SOUNDS: &[Definition] = &[']
+     for identifier in dict.fromkeys(wanted):
+@@ -61,6 +64,7 @@ def build():
+         source_sha256=hashlib.sha256(source.read_text(encoding='utf-8').encode('utf-8')).hexdigest(),
+         source_hash_format='UTF-8 text with LF line endings', format='EPICSFX02', sounds=rows,
+         actor_cues_sha256=hashlib.sha256(cue_source.read_text(encoding='utf-8').encode('utf-8')).hexdigest(),
++        reward_cues_sha256=hashlib.sha256(reward_source.read_text(encoding='utf-8').encode('utf-8')).hexdigest(),
+         limitations=['Initial generic button routing; exact authored per-control cues remain pending.',
+                      'Native buses, spatialization, pitch/priority, looping ambient cues and full presentation parity remain pending.',
+                      'Apple AVAudioPlayer implementation needs Apple SDK/device verification.']), indent=2) + '\n', encoding='utf-8')
+diff --git a/tools/recover_reward_sound_cues.py b/tools/recover_reward_sound_cues.py
+new file mode 100644
+index 0000000..ba689e4
+--- /dev/null
++++ b/tools/recover_reward_sound_cues.py
+@@ -0,0 +1,101 @@
++"""Recover original result-popup sound bindings and its wheel-entry event.
++
++Original Unity5.6 assets/native code are kept separate from the Unity6 visual
++curves. Spin/landing scheduling in the adapted receipt is still provisional.
++"""
++import hashlib
++import json
++import struct
++
++from extract_unity import Reader
++from recover_art import ROOT, Extractor
++from recover_characters import Scene, count
++from recover_projectiles import game_object, descendants
++from recover_animations import clip
++
++
++def recover():
++    scene = Scene(Extractor())
++    source, component = 'level10', 1021
++    kind, data = scene.file(source)[0][component]
++    if kind != 114:
++        raise ValueError('Expected original SoundTriggerList component')
++    script = scene.resolve(source, struct.unpack_from('<iq', data, 16), 115)
++    if script[:2] != ('globalgamemanagers.assets', 555):
++        raise ValueError('Unexpected original script identity')
++    go = struct.unpack_from('<iq', data)
++    _, go_id, name, pointers = game_object(scene, source, go)
++    if name != 'Popup_BattleWon' or (0, component) not in pointers:
++        raise ValueError('Result popup must own its sound component')
++    reader = Reader(data, 28)
++    reader.string()
++    bindings = [dict(tag=reader.string(), sound_id=reader.string())
++                for _ in range(count(reader, 100))]
++    if reader.pos != len(data):
++        raise ValueError('Unparsed SoundTriggerList payload')
++    clip_source, clip_id = 'sharedassets10.assets', 18
++    clip_kind, clip_data = scene.file(clip_source)[0][clip_id]
++    if clip_kind != 74:
++        raise ValueError('Expected original entry AnimationClip')
++    parsed = clip(clip_data)
++    events = [e for e in parsed['events'] if e['function'] == 'PlaySound']
++    if parsed['name'] != 'BattleWon_Step2_Enter' or len(events) != 1:
++        raise ValueError('Unexpected wheel entry sound events')
++    event = events[0]
++    # Confirm this clip is in the popup Animation, rather than a name-only match.
++    animations = []
++    descendant_ids = {(n['source'], n['path_id']) for n in descendants(scene, source, go)}
++    for pid, (kind, payload) in scene.file(source)[0].items():
++        target = source
++        if kind != 111 or (source, struct.unpack_from('<iq', payload)[1]) not in descendant_ids:
++            continue
++        if scene.file(target)[0][pid][0] == 111:
++            r = Reader(payload, 16)
++            refs = [r.unpack('<iq')]
++            refs += [r.unpack('<iq') for _ in range(count(r, 100))]
++            if any(scene.resolve(target, ref, 74)[:2] == (clip_source, clip_id)
++                   for ref in refs if ref[1]):
++                owner = game_object(scene, target, struct.unpack_from('<iq', payload))
++                triggers = []
++                for ref in owner[3]:
++                    ts, tp, td = scene.resolve(target, ref)
++                    if scene.file(ts)[0][tp][0] == 114:
++                        script_ref = scene.resolve(ts, struct.unpack_from('<iq', td, 16), 115)
++                        if script_ref and script_ref[:2] == ('globalgamemanagers.assets', 712):
++                            triggers.append(tp)
++                if len(triggers) != 1:
++                    raise ValueError('Entry clip requires its original PlaySound receiver')
++                animations.append((pid, owner[1], triggers[0]))
++    if len(animations) != 1:
++        raise ValueError('Entry clip must belong to one descendant popup Animation')
++    selected = [b for b in bindings if b['tag'] in ('wheel_spinning', 'reward_main', 'reward_base')]
++    if {b['tag'] for b in selected} != {'wheel_spinning', 'reward_main', 'reward_base'}:
++        raise ValueError('Missing wheel controller binding')
++    ids = sorted({event['string_parameter'], *(b['sound_id'] for b in selected)})
++    report = dict(source=source, game_object=go_id, game_object_name=name,
++                  component=component, component_sha256=hashlib.sha256(data).hexdigest(),
++                  script=list(script[:2]), animation_component=animations[0][0],
++                  entry_game_object=animations[0][1], entry_sound_component=animations[0][2], bindings=bindings,
++                  entry_clip=dict(source=clip_source, path_id=clip_id, name=parsed['name'],
++                                  sha256=hashlib.sha256(clip_data).hexdigest(), event=event),
++                  runtime_sound_ids=ids,
++                  missing_native_sound_ids=['UI_Wheel'],
++                  limitations=['Native UI_Wheel ID is absent from the original catalog; no alias invented.',
++                               'Score-counting loop and exact coroutine/camera/visual sequence remain pending.',
++                               'Current receipt uses provisional spin timing with original tag routing.'])
++    bits = struct.unpack('<I', struct.pack('<f', event['time']))[0]
++    rust = ['// Generated by tools/recover_reward_sound_cues.py from original Unity5.6 assets.',
++            f'pub const ENTRY_TIME: f32 = f32::from_bits(0x{bits:08x});',
++            'pub const ENTRY_SOUND: &str = ' + json.dumps(event['string_parameter']) + ';',
++            "pub fn resolve(tag: &str) -> &'static [&'static str] {", '    match tag {']
++    for tag in dict.fromkeys(b['tag'] for b in selected):
++        rust.append('        '+json.dumps(tag)+' => &['+', '.join(json.dumps(b['sound_id']) for b in selected if b['tag']==tag)+'],')
++    rust += ['        _ => &[],', '    }', '}', '']
++    return report, '\n'.join(rust)
++
++
++if __name__ == '__main__':
++    report, rust = recover()
++    (ROOT/'content/reward-sound-cues.json').write_text(json.dumps(report, indent=2)+'\n', encoding='utf-8')
++    (ROOT/'crates/epic-client/src/reward_sound_cues.rs').write_text(rust, encoding='utf-8')
++    print('Recovered original wheel entry and', len(report['bindings']), 'result-popup tag bindings.')
+diff --git a/tools/smoke_sfx.py b/tools/smoke_sfx.py
+index 7edd78d..e5dbae5 100644
+--- a/tools/smoke_sfx.py
++++ b/tools/smoke_sfx.py
+@@ -31,14 +31,16 @@ def main():
+     (directory / 'backend.txt').write_text(output + result.stderr.decode(errors='replace'), encoding='utf-8')
+     sounds = json.loads((ROOT / 'content/sfx-runtime.json').read_text(encoding='utf-8'))['sounds']
+     for sound in sounds:
+-        if sound['id'] not in ['UI_Gen_Button_Pressed', 'UI_Gen_Button_Released', 'Character_Red_Attack_1']:
++        if sound['id'] not in ['UI_Gen_Button_Pressed', 'UI_Gen_Button_Released', 'Character_Red_Attack_1',
++                               'UI_Combat_WheelOfFortune_Enter', 'ui_combat_wheeloffortune_01',
++                               'ui_combat_wheeloffortune_basicprize_01', 'ui_combat_wheeloffortune_mainprize_01']:
+             continue
+         assert f'{sound["id"]}: accepted' in output, output
+     assert 'Music and independent SFX buffers: accepted' in output, output
+     assert 'SFX concurrent completion and cleanup: passed' in output, output
+     assert result.returncode == 0 and not result.stderr, output
+     assert not (directory / 'local.data').exists(), 'Audio check wrote player preferences'
+-    print('PASS: button and Red attack cues accepted as independent native voices beside music.')
++    print('PASS: button, Red attack and all four reward cues accepted as independent native voices beside music.')
+     print('PASS: buffers completed, native cleanup succeeded, and no player save was created.')
+     print('Evidence:', directory)
+ 
+diff --git a/tools/test_recovery.py b/tools/test_recovery.py
+index 477f7f3..af49873 100644
+--- a/tools/test_recovery.py
++++ b/tools/test_recovery.py
+@@ -48,7 +48,7 @@ class RecoveryTests(unittest.TestCase):
+         original = sound_manager(Scene(Extractor()).file('level1')[0][111][1])
+         by_hash = {clip['sha256']: clip for clip in catalog['clips']}
+         decoder = AudioDecoder()
+-        self.assertEqual(len(runtime['sounds']), 155)
++        self.assertEqual(len(runtime['sounds']), 159)
+         seen = set()
+         for sound in runtime['sounds']:
+             native = next(s for s in original['sounds'] if s['id'] == sound['id'])
+@@ -74,7 +74,30 @@ class RecoveryTests(unittest.TestCase):
+                     self.assertEqual((audio.getnframes(), audio.getnchannels(), audio.getframerate(), audio.getsampwidth()),
+                                      (frames, channels, rate, 2))
+                     self.assertEqual(audio.readframes(frames), pcm)
+-        self.assertEqual(len(seen), 249)
++        self.assertEqual(len(seen), 253)
++
++    def test_original_reward_sound_components_entry_event_and_native_prize_branch(self):
++        import hashlib
++        from recover_reward_sound_cues import recover
++        report, rust = recover()
++        self.assertEqual(report, json.loads((ROOT/'content/reward-sound-cues.json').read_text(encoding='utf-8')))
++        self.assertEqual(rust, (ROOT/'crates/epic-client/src/reward_sound_cues.rs').read_text(encoding='utf-8'))
++        runtime = json.loads((ROOT/'content/sfx-runtime.json').read_text(encoding='utf-8'))
++        self.assertEqual(hashlib.sha256((ROOT/'content/reward-sound-cues.json').read_text(encoding='utf-8').encode('utf-8')).hexdigest(), runtime['reward_cues_sha256'])
++        self.assertTrue(set(report['runtime_sound_ids']) <= {s['id'] for s in runtime['sounds']})
++        self.assertEqual((report['animation_component'], report['entry_game_object'], report['entry_sound_component']), (632, 50, 851))
++        catalog = json.loads((ROOT/'content/audio.json').read_text(encoding='utf-8'))
++        self.assertNotIn('UI_Wheel', {s['id'] for s in catalog['sounds']})
++        _, native, _, _, offset = self._native_evidence('reward-sfx-evidence.json')
++        for address, target in [(0xa47f87, 0x10c80e8), (0xa482fc, 0x10c80e8),
++                                (0x10c81f4, 0xca24cf), (0x10c824a, 0x10c678a),
++                                (0x102568f, 0x10c6124)]:
++            at = offset(address)
++            self.assertEqual(native[at], 0xe8)
++            self.assertEqual(address + 5 + struct.unpack_from('<i', native, at + 1)[0], target)
++        for address, value in [(0xa480ac, b'\x83\xf9\x02'), (0xa480b5, b'\x83\xfa\x07'),
++                               (0xa480ba, b'\x83\xf9\x03'), (0xa480c3, b'\x83\xfa\x06')]:
++            self.assertEqual(native[offset(address):offset(address)+len(value)], value)
+ 
+     def test_authored_actor_sound_maps_match_original_components_and_native_callback(self):
+         from recover_sound_cues import recover

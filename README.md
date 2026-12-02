@@ -9,6 +9,11 @@ The required release platforms are **Windows, macOS and iOS**. Linux, Android
 and browser releases are out of scope. Sound effects are now included in the
 work plan, superseding earlier exclusions in historical handoffs.
 
+The Windows preview also plays recovered reward-wheel entrance, spin and
+main/basic prize sounds. Resumed resurrection animations retain their later
+sound cues after an overriding attack. Wheel spin/prize scheduling still uses
+the adapted receipt choreography; exact native coroutine timing is pending.
+
 The Windows preview plays original button sounds and animation-timed combat
 sounds: exact authored maps on21 actors bind153 sound IDs with247 original clip
 variants. Press **S** to toggle effects independently, or **M** for music; both
