@@ -7,6 +7,8 @@ pub struct DailyDungeon {
     pub hotspot_id: &'static str,
     pub battle_id: &'static str,
     pub zone_id: &'static str,
+    pub background_asset_id: &'static str,
+    pub music_id: &'static str,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]

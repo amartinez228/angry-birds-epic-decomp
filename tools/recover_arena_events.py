@@ -76,6 +76,7 @@ def generate() -> str:
                 continue
             seen_hs.add(hid)
             bg = bf[9][0].decode("utf-8") if 9 in bf else "Battleground_SlingshotForest_01"
+            music = bf[11][0].decode("utf-8") if 11 in bf else ""
             max_birds = max(1, min(3, bf.get(16, [3])[0]))
             envs = []
             for ev in bf.get(14, []):
@@ -102,19 +103,19 @@ def generate() -> str:
                 if wave_entries:
                     waves.append(wave_entries)
             if waves:
-                event_battles.append((hid, bid, bg, max_birds, envs, waves))
+                event_battles.append((hid, bid, bg, music, max_birds, envs, waves))
     lines.append("];")
 
-    event_pig_ids = {pid for _, _, _, _, _, waves in event_battles for w in waves for pid, _, _ in w}
+    event_pig_ids = {pid for _, _, _, _, _, _, waves in event_battles for w in waves for pid, _, _ in w}
     lines.append("pub const EVENT_BATTLES: &[EventBattleDefinition] = &[")
-    for hid, bid, bg, max_birds, envs, waves in event_battles:
+    for hid, bid, bg, music, max_birds, envs, waves in event_battles:
         w_strs = []
         for w in waves:
             e_strs = ", ".join(f"({rs_str(pid)}, {amt}, {lvl_diff})" for pid, amt, lvl_diff in w)
             w_strs.append(f"&[{e_strs}]")
         env_strs = ", ".join(f"({fac}, {rs_str(es)})" for fac, es in envs)
         lines.append(
-            f"    EventBattleDefinition {{ hotspot_id: {rs_str(hid)}, battle_id: {rs_str(bid)}, background_asset_id: {rs_str(bg)}, max_birds: {max_birds}, environmental_effects: &[{env_strs}], waves: &[{', '.join(w_strs)}] }},"
+            f"    EventBattleDefinition {{ hotspot_id: {rs_str(hid)}, battle_id: {rs_str(bid)}, background_asset_id: {rs_str(bg)}, music_id: {rs_str(music)}, max_birds: {max_birds}, environmental_effects: &[{env_strs}], waves: &[{', '.join(w_strs)}] }},"
         )
     lines.append("];")
 

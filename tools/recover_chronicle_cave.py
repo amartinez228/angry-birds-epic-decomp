@@ -70,10 +70,11 @@ def generate() -> str:
             if aid:
                 adds.append(f"({rs_str(aid)}, {amt})")
         bg = b[9][0].decode("utf-8") if 9 in b else ""
+        music = b[11][0].decode("utf-8") if 11 in b else ""
         max_birds = b.get(16, [3])[0]
         power_id = b[26][0].decode("utf-8") if 26 in b else ""
         lines.append(
-            f"    CaveBattleDefinition {{ id: {rs_str(bid)}, base_level: {base_lvl}, waves: &[{wids}], wheel_id: {rs_str(wheel)}, additional: &[{', '.join(adds)}], background_id: {rs_str(bg)}, power_level_id: {rs_str(power_id)}, max_birds: {max_birds} }},"
+            f"    CaveBattleDefinition {{ id: {rs_str(bid)}, base_level: {base_lvl}, waves: &[{wids}], wheel_id: {rs_str(wheel)}, additional: &[{', '.join(adds)}], background_id: {rs_str(bg)}, music_id: {rs_str(music)}, power_level_id: {rs_str(power_id)}, max_birds: {max_birds} }},"
         )
     lines.append("];")
 

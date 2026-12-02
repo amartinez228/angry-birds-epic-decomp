@@ -1,3 +1,26 @@
+Authored extra-mode combat music checkpoint (2026-12-02)
+Recovered Battle/ChronicleCaveBattle field11 SoundAssetId into generated cave,
+event and weekly dungeon definitions. Live battle playback now selects those
+mode bindings: all520 cave variants use music_battle_03, all7 daily dungeons
+use Music_Combat_Special, and229 events retain their authored eight music IDs.
+Expanded the existing music pack to12 sound IDs/15 track bindings, including
+Movie and Sonic battle/boss music. Original PCM, looping flags and unity sound
+gains are retained. No external assets, dependency or profile format changes.
+Arena music routing remains provisional; victory/defeat timing is unchanged.
+Recovered all7 dungeon background IDs as metadata, but none directly matches
+the60 available physical scenes. Background rendering is unchanged until the
+missing assets/alias evidence is found; cave scene mapping also remains open.
+424 Rust tests (322 core/102 client),67 Python recovery checks, Clippy and Windows
+release pass. Three new recovery checks cover reproducible generated tables,
+original music PCM/bindings and the explicit dungeon scene gap. Existing mode
+constructor regressions now cover music routing as well as captions.
+Native WinMM accepts all15 track buffers; this does not verify speaker output
+or FMOD mixer equivalence. The148-capture campaign pause/HUD suite passes with
+save/music preferences unchanged: analysis/smoke-hud-1796254167064335500.
+Current macOS music and iOS music/session/device verification remain outstanding,
+as do native fades/mixing, original combat/progression/scene/animation parity.
+End-to-end estimate remains about75% (70-80%, low confidence).
+
 Mode-specific pause captions checkpoint (2026-12-02)
 The pause dialog now shares the battle header's mode-aware title resolver:
 cave floor/encounter, selected dungeon weekday, event battle ID and Arena PvP.

@@ -51,10 +51,58 @@
       ],
       "looping": false,
       "fade_time": 1.0
+    },
+    {
+      "id": "music_battle_03",
+      "tracks": [
+        "Battle_04"
+      ],
+      "looping": true,
+      "fade_time": 1.0
+    },
+    {
+      "id": "music_battle_04",
+      "tracks": [
+        "Battle_05"
+      ],
+      "looping": true,
+      "fade_time": 1.0
+    },
+    {
+      "id": "Movie_Battle",
+      "tracks": [
+        "Movie_Battle"
+      ],
+      "looping": true,
+      "fade_time": 1.0
+    },
+    {
+      "id": "SonicDash_Battle",
+      "tracks": [
+        "SonicDash_Battle"
+      ],
+      "looping": true,
+      "fade_time": 1.0
+    },
+    {
+      "id": "SonicDash_Bossbattle_Zazz",
+      "tracks": [
+        "SonicDash_Bossbattle_Zazz"
+      ],
+      "looping": true,
+      "fade_time": 1.0
+    },
+    {
+      "id": "SonicDash_Bossbattle_Eggman",
+      "tracks": [
+        "SonicDash_Bossbattle_Eggman"
+      ],
+      "looping": true,
+      "fade_time": 1.0
     }
   ],
   "limitations": [
-    "Windows WinMM primary music only; other platform backends, native mixer/channel gains, secondary music, crossfades and sound effects unfinished",
+    "Windows WinMM and macOS NSSound primary music; current macOS tracks and iOS music unverified; native mixer/channel gains, secondary music and crossfades unfinished",
     "Current Camp/Shop share camp music; original screen-state transitions still need comparison"
   ]
 }

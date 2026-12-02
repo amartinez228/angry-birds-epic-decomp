@@ -32,6 +32,7 @@ pub struct EventBattleDefinition {
     pub hotspot_id: &'static str,
     pub battle_id: &'static str,
     pub background_asset_id: &'static str,
+    pub music_id: &'static str,
     pub max_birds: usize,
     pub environmental_effects: &'static [(u8, &'static str)],
     pub waves: &'static [&'static [(&'static str, i32, i32)]],

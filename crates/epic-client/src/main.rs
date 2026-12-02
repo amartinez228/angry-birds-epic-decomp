@@ -3559,7 +3559,7 @@ async fn main() {
                             Outcome::Active | Outcome::Claimed => {}
                         }
                     }
-                    ENCOUNTERS[fight.stage].music_id
+                    battle_context::music_id(fight)
                 })
                 .unwrap_or("music_worldmap"),
         };

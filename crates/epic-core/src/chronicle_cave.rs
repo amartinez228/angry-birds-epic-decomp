@@ -26,6 +26,7 @@ pub struct CaveBattleDefinition {
     pub wheel_id: &'static str,
     pub additional: &'static [(&'static str, i32)],
     pub background_id: &'static str,
+    pub music_id: &'static str,
     pub power_level_id: &'static str,
     pub max_birds: i32,
 }
