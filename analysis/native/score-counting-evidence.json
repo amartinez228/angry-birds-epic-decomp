@@ -1,0 +1,20 @@
+{
+  "native_sha256": "d2f3744be679b3cb3cae4095799225dc0d677ab8e8a30e7d67e0079cf179fe19",
+  "metadata_sha256": "a4dcf49bce8425947cc92980cefcd99cb8eb1ebfa2e865957faa7a00866934cf",
+  "methods": [
+    {
+      "metadata_index": 43652,
+      "class": "BattleResultWon+<StartCountingAnimation>c__Iterator3",
+      "method": "MoveNext",
+      "address": 10782290,
+      "disassembly": "43652.asm",
+      "sha256": "384ab1e8d7be7fbd117d667e325b88924e2a0e2139b59c89052b9129030a7cdf"
+    }
+  ],
+  "enums": {},
+  "findings": [
+    "At0xa48d4f and0xa48d6d cvttss2si truncates interpolated score contributions toward zero.",
+    "Current score_points display now truncates fractional positive values.",
+    "Native duration depends on source score ratios and ScoringAnimationMaxTime2.5. The existing fixed presentation duration remains provisional and requires separate recovery."
+  ]
+}

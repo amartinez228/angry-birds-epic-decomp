@@ -27,6 +27,12 @@ from recover_loot import entry as decode_loot_entry
 
 
 class RecoveryTests(unittest.TestCase):
+    def test_native_score_counter_truncates_fractional_contributions(self):
+        _, native, _, _, offset = self._native_evidence('score-counting-evidence.json')
+        for address, instruction in [(0xa48d4f, bytes.fromhex('f30f2cc9')), (0xa48d6d, bytes.fromhex('f30f2cd0'))]:
+            at = offset(address)
+            self.assertEqual(native[at:at+len(instruction)], instruction)
+
     def test_original_reward_sequence_curves_owners_and_native_phase_waits(self):
         from recover_reward_sequence import recover
         report, rust = recover()

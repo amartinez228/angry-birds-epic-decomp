@@ -1,3 +1,14 @@
+Score counter precision checkpoint (2026-12-01)
+The displayed victory score now truncates fractional contributions, matching
+native43652 cvttss2si at0xa48d4f/0xa48d6d. A regression covers3 points at25%
+progress, which must display0. Source391 Rust tests,59 recovery tests, Clippy,
+Windows release and HUD checks pass (148 captures/two launches).
+Evidence lives in analysis/native/score-counting-evidence.json and43652.asm.
+The fixed score animation duration remains provisional. Native43652 derives
+its duration from score ratios and ScoringAnimationMaxTime2.5, which needs
+further tracing before changing timing or the score-counting sound loop.
+HUD evidence analysis/smoke-hud-1796183085809660800.
+
 Original wheel sequence milestone (2026-12-01): replaced the provisional
 1.4-second cubic spin with original Unity5.6 quaternion and alpha curves
 (3 clips,12 scalar channels,95 keys) and the recovered native43664 phase order.

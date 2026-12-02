@@ -68,7 +68,8 @@ pub fn score_alpha(elapsed: f32) -> f32 {
 
 pub fn score_points(points: u32, elapsed: f32) -> u32 {
     let t = ((elapsed - 0.75) / 0.5).clamp(0., 1.);
-    (points as f32 * t).round() as u32
+    // Native43652 uses cvttss2si for the displayed score contribution.
+    (points as f32 * t) as u32
 }
 
 pub fn draw_header(elapsed: f32) {
@@ -232,6 +233,7 @@ mod tests {
 
     #[test]
     fn score_counting_interpolates_from_zero_to_final_over_reveal_window() {
+        assert_eq!(score_points(3, 0.875), 0); // 0.75 truncates instead of rounding up.
         assert_eq!(score_points(12_000, 0.0), 0);
         assert_eq!(score_points(12_000, 0.75), 0);
         assert_eq!(score_points(12_000, 1.0), 6_000);
