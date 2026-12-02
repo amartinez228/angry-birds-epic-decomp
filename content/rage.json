@@ -1,0 +1,252 @@
+{
+  "source": "com.rovio.gold 3.0.27463.4821 bundled x86 native and balancing data",
+  "native_sha256": "d2f3744be679b3cb3cae4095799225dc0d677ab8e8a30e7d67e0079cf179fe19",
+  "metadata_sha256": "a4dcf49bce8425947cc92980cefcd99cb8eb1ebfa2e865957faa7a00866934cf",
+  "balancing_sha256": "b98293b8e7d8376a38063e0d64076534e2e24569e40d3150fd4abe3172541c0a",
+  "disassembly_hash_format": "UTF-8 text with LF line endings",
+  "methods": [
+    {
+      "metadata_index": 39971,
+      "class": "ABH.Shared.BalancingData.GameConstantsBalancingDataProvider",
+      "method": "get_RageMeterIncreasePerHitInPercent",
+      "address": 11245353,
+      "disassembly": "39971.asm",
+      "sha256": "c288bd3e38f62ee92c0071325740644c61f534a7ba154ad61153cd9af43e51d8"
+    },
+    {
+      "metadata_index": 39972,
+      "class": "ABH.Shared.BalancingData.GameConstantsBalancingDataProvider",
+      "method": "get_RageMeterIncreasePerHiAfterFirstAOEInPercent",
+      "address": 11245469,
+      "disassembly": "39972.asm",
+      "sha256": "8731b121dc3c4066c8b8a9eea5688a146efc2ff1aaa261c76651cc6e882362a2"
+    },
+    {
+      "metadata_index": 39973,
+      "class": "ABH.Shared.BalancingData.GameConstantsBalancingDataProvider",
+      "method": "get_RageMeterFullOnTotalHealthLostFactor",
+      "address": 11245585,
+      "disassembly": "39973.asm",
+      "sha256": "7736617e19c2ec93b3ef15457be1e0f6378376784d14694537e0c488b3421ab9"
+    },
+    {
+      "metadata_index": 40979,
+      "class": "ABH.Services.Logic.BattleService",
+      "method": "IsRageAvailiable",
+      "address": 5292475,
+      "disassembly": "40979.asm",
+      "sha256": "cc1a39a064f8c622693e6ffe9a3ad3d964f69196a01de0bef51849d05f5a70e0"
+    },
+    {
+      "metadata_index": 40980,
+      "class": "ABH.Services.Logic.BattleService",
+      "method": "AddRageForAttack",
+      "address": 5292546,
+      "disassembly": "40980.asm",
+      "sha256": "61c59823f74c5fb11380adc6853fced52ba4e15efdbc2195965a76671168938a"
+    },
+    {
+      "metadata_index": 40981,
+      "class": "ABH.Services.Logic.BattleService",
+      "method": "AddRageForReceiveDamage",
+      "address": 5283267,
+      "disassembly": "40981.asm",
+      "sha256": "a389e192b279b8fdc691c3c0a81927c0fbb59c14023bbff03ba481e320ca180d"
+    },
+    {
+      "metadata_index": 40965,
+      "class": "ABH.Services.Logic.BattleService",
+      "method": "DealDamageFromCurrentTurn",
+      "address": 5279009,
+      "disassembly": "40965.asm",
+      "sha256": "c88e5c9f3ce5b21738dc3a9e3d6c74ce565e050126fb89c04a1652ae8ac8f3df"
+    },
+    {
+      "metadata_index": 34817,
+      "class": "ABH.GameDatas.Battle.BattleGameData",
+      "method": "SetFactionRage",
+      "address": 15479243,
+      "disassembly": "34817.asm",
+      "sha256": "289f1b61d416603e59adb136a774152aa4cde7a70a58a8782a54b04abcbf5fda"
+    },
+    {
+      "metadata_index": 34818,
+      "class": "ABH.GameDatas.Battle.BattleGameData",
+      "method": "GetFactionRage",
+      "address": 15479187,
+      "disassembly": "34818.asm",
+      "sha256": "2d5f6420fb53f0de28248df5fa48dbd2115c0cb50b8bcdd47d8331a37e83c11f"
+    }
+  ],
+  "verified_calls": [
+    {
+      "address": 5279857,
+      "method_index": 40981,
+      "target": 5283267
+    },
+    {
+      "address": 5283455,
+      "method_index": 40979,
+      "target": 5292475
+    },
+    {
+      "address": 5292730,
+      "method_index": 40979,
+      "target": 5292475
+    },
+    {
+      "address": 5292963,
+      "method_index": 39971,
+      "target": 11245353
+    },
+    {
+      "address": 5293038,
+      "method_index": 39972,
+      "target": 11245469
+    },
+    {
+      "address": 5283723,
+      "method_index": 39973,
+      "target": 11245585
+    },
+    {
+      "address": 5283800,
+      "method_index": 40978,
+      "target": 5277763
+    },
+    {
+      "address": 5283832,
+      "method_index": 40978,
+      "target": 5277763
+    },
+    {
+      "address": 5293089,
+      "method_index": 40978,
+      "target": 5277763
+    },
+    {
+      "address": 5293330,
+      "method_index": 34818,
+      "target": 15479187
+    },
+    {
+      "address": 5293451,
+      "method_index": 34817,
+      "target": 15479243
+    },
+    {
+      "address": 5284075,
+      "method_index": 34818,
+      "target": 15479187
+    },
+    {
+      "address": 5284196,
+      "method_index": 34817,
+      "target": 15479243
+    },
+    {
+      "address": 5293423,
+      "method_index": 19584,
+      "target": 20468488
+    },
+    {
+      "address": 5284168,
+      "method_index": 19584,
+      "target": 20468488
+    }
+  ],
+  "verified_instructions": [
+    {
+      "address": 5283743,
+      "bytes": "f30f5ec8"
+    },
+    {
+      "address": 5283747,
+      "bytes": "f30f594c2438"
+    },
+    {
+      "address": 5283753,
+      "bytes": "f30f598bd4039bff"
+    },
+    {
+      "address": 5283788,
+      "bytes": "c74424080d000000"
+    },
+    {
+      "address": 5283824,
+      "bytes": "c744240819000000"
+    },
+    {
+      "address": 5293077,
+      "bytes": "c74424080d000000"
+    },
+    {
+      "address": 5292901,
+      "bytes": "84d2744b"
+    },
+    {
+      "address": 5293408,
+      "bytes": "c74424080000c842"
+    },
+    {
+      "address": 5284153,
+      "bytes": "c74424080000c842"
+    }
+  ],
+  "constants": {
+    "RageMeterIncreasePerHitInPercent": {
+      "value": 10.0,
+      "float32_hex": "00002041"
+    },
+    "RageMeterIncreasePerHiAfterFirstAOEInPercent": {
+      "value": 1.0,
+      "float32_hex": "0000803f"
+    },
+    "RageMeterIncreasePerPassiveEffectInPercent": {
+      "value": 3.0,
+      "float32_hex": "00004040"
+    },
+    "RageMeterFullOnTotalHealthLostFactor": {
+      "value": 0.6499999761581421,
+      "float32_hex": "6666263f"
+    }
+  },
+  "initial_health_field": {
+    "name": "m_SumOfInitalHealth",
+    "offset": 48,
+    "method_index": 34776
+  },
+  "faction_rage_fields": [
+    {
+      "name": "m_CurrentRage",
+      "offset": 232,
+      "type_kind": 12
+    },
+    {
+      "name": "m_CurrentPvPEnemyRage",
+      "offset": 236,
+      "type_kind": 12
+    }
+  ],
+  "percentage_constant": {
+    "address": 25961240,
+    "got_offset": -6618156,
+    "value": 100.0
+  },
+  "findings": [
+    "AddRageForAttack40980 selects RageMeterIncreasePerHitInPercent=10 when its first-AOE boolean is true, otherwise RageMeterIncreasePerHiAfterFirstAOEInPercent=1. The caller determines this boolean; this is not a per-action grant.",
+    "AddRageForReceiveDamage40981 starts at0 for non-positive damage; positive damage is converted to float and divided by BattleGameData.m_SumOfInitalHealth(+0x30), multiplied by RageMeterFullOnTotalHealthLostFactor(float32 0x3f266666), then by100, in that order.",
+    "DealDamageFromCurrentTurn40965 passes its normalized integer damage, converted back to float, to AddRageForReceiveDamage before the lethal health-subtraction stage. It does not pass the later clamped amount of HP removed.",
+    "Attack gain passes through ApplyEffectsOnTriggerType13. Receive-damage gain passes through trigger13, then trigger25, preserving callback order even with a zero base gain.",
+    "Both services require IsRageAvailiable40979/GetRageAvailable for the recipient faction. The faction getter(slot47) and IsPvP test reject non-bird-faction gains outside PvP.",
+    "Both services add the resulting float to current faction rage, take Mathf.Min(value,100), call SetFactionRage and register the increase. They do not round each gain to an integer.",
+    "RageMeterIncreasePerPassiveEffectInPercent=3 is recovered as data only; its call sites were not traced in this checkpoint."
+  ],
+  "runtime_status": "Evidence checkpoint only; Rust combat behavior and saves unchanged",
+  "integration_remaining": [
+    "Replace fixed action-level attack/support/receive grants only after tracing all relevant skill and passive call sites, first-AOE flags, zero/miss and multi-hit rules.",
+    "Preserve fractional faction rage and synchronize existing public integer UI/test access; capture initial-health denominator at the native setup boundary rather than recomputing living health.",
+    "Recover trigger13/25 effect ordering, blocking, modifiers and energized bonuses; preserve damage queue, perk and revival ordering.",
+    "Recover faction availability initialization and enemy-PvP rage; validate original-game battles and presentation before claiming runtime parity."
+  ]
+}

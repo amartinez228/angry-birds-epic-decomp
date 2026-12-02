@@ -1,3 +1,23 @@
+Native rage service recovery checkpoint (2026-12-02)
+Recovered and pinned9 native method bodies,4 original balancing constants,
+15 direct call targets,9 instruction sequences and native field layouts in
+content/rage.json. tools/recover_rage.py --check regenerates and verifies the
+report against source hashes, ELF instructions, metadata and balancing.pb.
+Attack first-AOE flag selects10 versus1; receive-damage base gain is normalized
+damage / m_SumOfInitalHealth * float32(0.65) *100 in native operation order.
+Attack dispatches trigger13; receiving damage dispatches13 then25. The original
+services add fractional gain, cap at100 and store separate float32 faction
+meters at BattleGameData+0xe8/+0xec; availability/faction/PvP gates precede gain.
+The passive-effect constant3 is data-only here; its call sites remain untraced.
+68 Python recovery checks pass. A new regression verifies the reproducible
+report and original values. No Rust runtime, binary, save or economy changes;
+the previous424 Rust/Windows build/148-capture result remains the runtime baseline.
+Current fixed action-level rage grants are still provisional. Integration must
+trace per-skill hit/area/miss/passive calls, capture initial-health setup, retain
+fractions and recover ordered trigger13/25 effects plus PvP availability before
+replacing them. No claim of runtime rage parity or original-game verification.
+End-to-end estimate remains about75% (70-80%, low confidence).
+
 Authored extra-mode combat music checkpoint (2026-12-02)
 Recovered Battle/ChronicleCaveBattle field11 SoundAssetId into generated cave,
 event and weekly dungeon definitions. Live battle playback now selects those
