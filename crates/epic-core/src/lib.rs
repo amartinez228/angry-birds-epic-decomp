@@ -689,6 +689,7 @@ pub struct Battle {
     scoring: scoring::Ledger,
     victory_rewards: Option<victory_rewards::VictoryRewards>,
     wheel_random: loot::SeededLoot,
+    cave_random: loot::SeededLoot,
 }
 
 impl Battle {
@@ -808,6 +809,7 @@ impl Battle {
             scoring: scoring::Ledger::default(),
             victory_rewards: None,
             wheel_random: loot::SeededLoot::new(seed ^ 0x574845454c5f4550),
+            cave_random: loot::SeededLoot::new(seed ^ 0x4341_5645_5f50_4947),
             log: vec![format!(
                 "{}: choose a bird, then a target.",
                 STAGE_NAMES[stage]
@@ -821,6 +823,10 @@ impl Battle {
     fn spawn_wave(&mut self) {
         self.scoring.wave_turn = 0;
         self.consumables_blocked = false;
+        if self.cave.is_some() {
+            self.spawn_cave_wave().expect("Validated Chronicle Cave wave");
+            return;
+        }
         if let Some(hotspot_id) = self.event_hotspot {
             let level = self.heroes.iter().map(|h| h.level).max().unwrap_or(1);
             if let Ok(enemies) =

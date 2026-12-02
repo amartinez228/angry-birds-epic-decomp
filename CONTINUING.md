@@ -1,3 +1,23 @@
+Chronicle Cave wave progression checkpoint (2026-12-02)
+Imported the latest Desktop source/evidence into the Git continuation before
+making this change. Cave battles now retain their configured wave count and
+spawn each successive participant table through the normal battle progression.
+A persistent seeded cave-selection stream preserves the existing first draw
+and continues through later waves. All tables are validated before entry;
+unknown pigs cannot be silently dropped. Pig passives/environment setup rerun
+for new enemies; hero environmental effects are applied once on battle entry.
+Two new regressions cover every selected cave wave's deterministic participants,
+clone continuity, party/rage preservation and victory only after the final wave.
+415 Rust tests (318 core/97 client),63 Python checks, Clippy and Windows release
+pass. The 808-case extra-mode sweep claims759 victories and reports49 defensive
+stalemates. The direct-attack policy now recognizes evasion and Undead alongside
+existing healing/Dodge kits; these stalemates are not counted as victories.
+The52-frame UI capture passes in analysis/cave-waves-ui-1796233731719828300.
+Remaining cave fidelity includes native participant counts, exact Unity RNG,
+environment/AI/status interactions, boss markers and manual original comparison.
+The inherited three-pig weighted-draw and level/scaling policy remains provisional.
+Planning estimates remain76% repository /73% independent, with low confidence.
+
 Extra-mode party and cave-variant checkpoint (2026-12-02)
 Fixed every extra-mode battle inheriting the tutorial encounter's single-bird
 max_birds: Battle::new_with_party now builds the recovered party size for

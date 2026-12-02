@@ -142,7 +142,7 @@ pub fn roll_cave_wheel(
 
 impl crate::Battle {
     /// Spawns a live Chronicle Cave encounter for `floor` (`0..26`) and `node` (`0..`).
-    /// Wave 1 participants are drawn from `ChronicleCaveBattleParticipantTableBalancingData`
+    /// Each wave draws participants from `ChronicleCaveBattleParticipantTableBalancingData`
     /// and scaled by `PowerLevelBalancingData` for the cave battle's `base_level`.
     pub fn new_chronicle_cave(
         profile: &crate::Profile,
@@ -152,33 +152,52 @@ impl crate::Battle {
     ) -> Result<Self, &'static str> {
         let battles = floor_battles(floor);
         let cave_battle = *battles.get(node).ok_or("Unknown Chronicle Cave battle node")?;
-        let wave_id = cave_battle
-            .waves
-            .first()
-            .copied()
-            .ok_or("Chronicle Cave battle has no waves")?;
+        if cave_battle.waves.is_empty() {
+            return Err("Chronicle Cave battle has no waves");
+        }
+        // Validate later waves before creating a live battle so progression
+        // cannot silently fall back to the tutorial encounter or drop pigs.
+        for &wave_id in cave_battle.waves {
+            let table = wave_table(wave_id).ok_or("Missing Chronicle Cave wave table")?;
+            if table.entries.is_empty()
+                || !table.entries.iter().any(|&(_, weight)| weight > 0.)
+                || table.entries.iter().any(|&(id, weight)|
+                    !weight.is_finite() || weight < 0. || pig_index(id).is_none())
+            {
+                return Err("Invalid Chronicle Cave participant table");
+            }
+        }
         let mut battle =
             Self::new_with_party(profile, 0, cave_battle.max_birds.max(1) as usize, seed)?;
         battle.cave = Some((floor, node));
-        battle.waves = 1;
-        let mut rng = crate::loot::SeededLoot::new(seed ^ 0x4341_5645_5f50_4947);
-        let pig_ids = roll_wave_pigs(wave_id, 3, &mut rng);
+        battle.waves = cave_battle.waves.len() as u32;
+        battle.spawn_cave_wave()?;
+        Ok(battle)
+    }
+
+    pub(crate) fn spawn_cave_wave(&mut self) -> Result<(), &'static str> {
+        let (floor, node) = self.cave.ok_or("Not a Chronicle Cave battle")?;
+        let battles = floor_battles(floor);
+        let cave_battle = *battles.get(node).ok_or("Unknown Chronicle Cave battle node")?;
+        let wave_id = *cave_battle.waves.get(self.wave as usize - 1)
+            .ok_or("Unknown Chronicle Cave wave")?;
+        let pig_ids = roll_wave_pigs(wave_id, 3, &mut self.cave_random);
         if pig_ids.is_empty() {
             return Err("Chronicle Cave wave yielded no pigs");
         }
         let pwr = crate::schedules::power_level(cave_battle.base_level);
         let hp_mult = 1.0 + pwr.hp_percent / 100.0;
         let atk_mult = 1.0 + pwr.attack_percent / 100.0;
-        battle.enemies = pig_ids
+        self.enemies = pig_ids
             .into_iter()
-            .filter_map(|pid| {
-                let idx = pig_index(pid)?;
+            .map(|pid| {
+                let idx = pig_index(pid).ok_or("Unknown Chronicle Cave pig")?;
                 let pig = crate::pig_def(idx);
                 let stats = pig.character_stats(cave_battle.base_level.max(1));
                 let hp_f32 = (stats.health * hp_mult).max(1.0);
                 let atk_f32 = (stats.attack * atk_mult).max(0.0);
                 let max_hp = (hp_f32.round_ties_even() as i32).max(1);
-                Some(crate::Fighter {
+                Ok(crate::Fighter {
                     summed_heal_per_turn: 0.,
                     gear: None,
                     mastery_rank: 0,
@@ -200,11 +219,11 @@ impl crate::Battle {
                     ai: crate::enemy::EnemyAi::default(),
                 })
             })
-            .collect();
-        if battle.enemies.is_empty() {
+            .collect::<Result<Vec<_>, &'static str>>()?;
+        if self.enemies.is_empty() {
             return Err("Chronicle Cave pigs could not be resolved");
         }
-        battle.apply_pig_passives();
+        self.apply_pig_passives();
         if let Some(env_id) = crate::chronicle_cave::floor(floor)
             .map(|f| f.env_effect)
             .filter(|id| !id.is_empty())
@@ -216,15 +235,16 @@ impl crate::Battle {
                     | "IncreaseDamageDelayed"
                     | "ImmunityToPurge"
                     | "ImmunityToTaunt"
-                    | "SummonCombatantDelayed" => (crate::effects::Side::Pigs, battle.enemies.len()),
-                    _ => (crate::effects::Side::Birds, battle.heroes.len()),
+                    | "SummonCombatantDelayed" => (crate::effects::Side::Pigs, self.enemies.len()),
+                    _ if self.wave == 1 => (crate::effects::Side::Birds, self.heroes.len()),
+                    _ => (crate::effects::Side::Birds, 0),
                 };
                 for idx in 0..count {
-                    battle.apply_passive_skill(side, idx, skill);
+                    self.apply_passive_skill(side, idx, skill);
                 }
             }
         }
-        Ok(battle)
+        Ok(())
     }
 }
 
@@ -232,6 +252,52 @@ impl crate::Battle {
 mod tests {
     use super::*;
     use crate::loot::SeededLoot;
+
+    #[test]
+    fn every_cave_wave_uses_its_table_and_continues_the_seeded_draws() {
+        let profile = crate::Profile::default();
+        for floor_index in 0..FLOORS.len() {
+            for (node, definition) in floor_battles(floor_index).iter().enumerate() {
+                let seed = 0xCAFE_0000 + (floor_index * 1000 + node) as u64;
+                let mut battle = crate::Battle::new_chronicle_cave(&profile, floor_index, node, seed).unwrap();
+                let mut expected_rng = SeededLoot::new(seed ^ 0x4341_5645_5f50_4947);
+                assert_eq!(battle.waves as usize, definition.waves.len());
+                for (index, &table) in definition.waves.iter().enumerate() {
+                    if index > 0 {
+                        battle.wave += 1;
+                        battle.spawn_wave();
+                    }
+                    let expected = roll_wave_pigs(table, 3, &mut expected_rng);
+                    let actual: Vec<_> = battle.enemies.iter().map(|enemy| crate::pig_def(enemy.pig.unwrap()).id).collect();
+                    assert_eq!(actual, expected, "{} wave{}", definition.id, index + 1);
+                    assert!(battle.enemies.iter().all(|e| e.level == definition.base_level.max(1) && !e.loot_rewarded && !e.acted));
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn clearing_a_cave_wave_keeps_the_party_and_wins_only_after_the_last() {
+        let definitions = floor_battles(0);
+        let node = definitions.iter().position(|b| b.waves.len() > 1).unwrap();
+        let mut battle = crate::Battle::new_chronicle_cave(&crate::Profile::default(), 0, node, 77).unwrap();
+        battle.heroes[0].hp = 1;
+        battle.rage = 43;
+        let expected_hp: Vec<_> = battle.heroes.iter().map(|h| h.hp).collect();
+        let mut cloned = battle.clone();
+        for wave in 1..=battle.waves {
+            assert_eq!(battle.wave, wave);
+            assert_eq!(battle.outcome, crate::Outcome::Active);
+            for fighter in &mut battle.enemies { fighter.hp = 0; }
+            for fighter in &mut cloned.enemies { fighter.hp = 0; }
+            battle.resolve();
+            cloned.resolve();
+            assert_eq!(battle.heroes.iter().map(|h| h.hp).collect::<Vec<_>>(), expected_hp);
+            assert_eq!(battle.rage, 43);
+            assert_eq!(battle.enemies.iter().map(|e| e.pig).collect::<Vec<_>>(), cloned.enemies.iter().map(|e| e.pig).collect::<Vec<_>>());
+            assert_eq!(battle.outcome, if wave == battle.waves { crate::Outcome::Won } else { crate::Outcome::Active });
+        }
+    }
 
     #[test]
     fn chronicle_cave_tables_are_complete_and_linked() {

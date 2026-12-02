@@ -80,13 +80,16 @@ fn claim(battle: &mut Battle, profile: &Profile, label: &str) {
 
 /// Direct attacks cannot progress through an enemy that both suppresses their
 /// damage and restores health faster than those attacks can remove it.
+/// Evasion and Undead revival can also sustain mixed defensive groups.
 fn is_defensive_stalemate_enemy(enemy: &crate::Fighter) -> bool {
     enemy.effects.ignores_damage(1_000_000)
         || enemy.effects.immune_and_heal_percent().is_some()
         || enemy.pig.is_some_and(|pig| {
-            crate::pig_def(pig).skills.iter().any(|&skill| {
+            let pig = crate::pig_def(pig);
+            pig.passive_skill_id == "pig_passive_undead" || pig.skills.iter().any(|&skill| {
                 let template = crate::SKILLS[skill].template;
                 template.contains("Heal") || template.contains("Hot")
+                    || template == "ApplyEvadeChanceSkill"
             })
         })
 }
@@ -167,7 +170,12 @@ fn every_extra_mode_battle_spawns_its_party_and_settles() {
                 definition.max_birds.max(1).min(profile.party.len() as i32) as usize,
                 "{label} party size"
             );
-            settle(fight_boosted(battle, &label), &label);
+            assert_eq!(battle.waves as usize, definition.waves.len(), "{label} wave count");
+            let finished = fight_boosted(battle, &label);
+            if finished.outcome == Outcome::Won {
+                assert_eq!(finished.wave as usize, definition.waves.len(), "{label} skipped waves");
+            }
+            settle(finished, &label);
         }
     }
     for day in 0..7 {
