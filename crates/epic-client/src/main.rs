@@ -694,13 +694,13 @@ async fn main() {
                 110 => 30. + 10. / 24.,
                 111 => 30. + 14. / 24.,
                 112 => 30. + 14. / 24. + 0.5,
-                113 => 30. + 14. / 24. + 1.225,
-                114 => 32.,
-                115 => 32.1,
-                116 => 32.1 + 1. / 12.,
-                117 => 32.25,
-                118 => 32.35,
-                119 => 32.5,
+                113 => 30. + 14. / 24. + 0.95,
+                114 => 30. + reward_motion::prize_time() + 0.125,
+                115 => 30. + reward_motion::ready_time() + 0.1,
+                116 => 30. + reward_motion::ready_time() + 0.1 + 1. / 12.,
+                117 => 30. + reward_motion::ready_time() + 0.25,
+                118 => 30. + reward_motion::ready_time() + 0.35,
+                119 => 30. + reward_motion::ready_time() + 0.5,
                 _ => 0.,
             }
         } else {
@@ -2405,7 +2405,7 @@ async fn main() {
                     for id in reward_motion.take_sound_cues(reward_elapsed, receipt.start, receipt.stars, receipt.slot_count) {
                         sound_effects.cue(id);
                     }
-                    let can_reroll = reward_elapsed >= 1.9
+                    let can_reroll = reward_motion.pose(reward_elapsed, ui_now).controls_ready
                         && profile
                             .resources
                             .get("friendship_essence")
@@ -3769,7 +3769,7 @@ async fn main() {
                     assert!(reward_motion.leaving());
                 }
                 if capture_index == 117 {
-                    let pose = reward_motion.pose(2.2, 32.1 + 1. / 12.);
+                    let pose = reward_motion.pose(reward_motion::ready_time() + 0.2, 30. + reward_motion::ready_time() + 0.1 + 1. / 12.);
                     assert!((pose.scale.x - 0.5).abs() < 0.0001);
                     assert!(!pose.controls_ready);
                 }

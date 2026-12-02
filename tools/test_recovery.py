@@ -27,6 +27,27 @@ from recover_loot import entry as decode_loot_entry
 
 
 class RecoveryTests(unittest.TestCase):
+    def test_original_reward_sequence_curves_owners_and_native_phase_waits(self):
+        from recover_reward_sequence import recover
+        report, rust = recover()
+        self.assertEqual(report, json.loads((ROOT/'content/reward-sequence.json').read_text(encoding='utf-8')))
+        self.assertEqual(rust, (ROOT/'crates/epic-client/src/reward_sequence_generated.rs').read_text(encoding='utf-8'))
+        self.assertEqual([c['duration'] for c in report['clips']], [0.75, 0.75, 0.25])
+        self.assertEqual(report['reward_wait'], 0.75)
+        _, native, _, _, offset = self._native_evidence('reward-sequence-evidence.json')
+        for address, target in [(0xa47faf, 0x14f700f), (0xa47ffc, 0x14f700f),
+                                (0xa48174, 0x14f700f), (0xa48543, 0x78198e),
+                                (0xa481a8, 0x78198e), (0xa48589, 0x177a9d1),
+                                (0xa481d6, 0x177a9d1), (0xa48369, 0x14f72b9)]:
+            at = offset(address)
+            self.assertEqual(native[at], 0xe8)
+            self.assertEqual(address+5+struct.unpack_from('<i',native,at+1)[0], target)
+        self.assertEqual(struct.unpack_from('<f',native,offset(0x1842f60))[0], 0.5)
+        self.assertEqual(struct.unpack_from('<f',native,offset(0x18e93c8))[0], 45.)
+        got = 0x1f11f44
+        jumps = struct.unpack_from('<6i', native, offset(got-0x6283c8))
+        self.assertEqual([got + v for v in jumps], [0xa47e47, 0xa47f8e, 0xa47fdb, 0xa4805d, 0xa48135, 0xa481f9])
+
     def test_original_ui_audio_components_gate_press_release_and_click(self):
         _, native, _, _, offset = self._native_evidence('ui-sfx-evidence.json')
         for address, target in [(0x10551d5, 0x7617e2), (0x105529b, 0x7617e2),

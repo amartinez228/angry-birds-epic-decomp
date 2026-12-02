@@ -1,0 +1,26 @@
+{
+  "native_sha256": "d2f3744be679b3cb3cae4095799225dc0d677ab8e8a30e7d67e0079cf179fe19",
+  "metadata_sha256": "a4dcf49bce8425947cc92980cefcd99cb8eb1ebfa2e865957faa7a00866934cf",
+  "methods": [
+    {
+      "metadata_index": 43664,
+      "class": "BattleResultWon+<SpinWheelSequence>c__Iterator5",
+      "method": "MoveNext",
+      "address": 10780141,
+      "disassembly": "43664.asm",
+      "sha256": "b2676ed8945d5a8592f6658dec7d869ceb20341dab5eeed169bb94fe33a9d1fd"
+    }
+  ],
+  "enums": {},
+  "findings": [
+    "Jump table states0..5 select start, poll start, poll end, fire prize/gain, poll first concurrent gain, complete.",
+    "Start/end/gain original clip durations0.75/0.75/0.25 seconds; original pacing0.75. After end stops, wait pacing*0.5 before prize; after first concurrent gain stops, wait full pacing before enabling controls.",
+    "Nominal prize time1.875s and ready time2.875s after spin start, plus original yield/poll frame quantization.",
+    "Original quaternion z/w curves replace provisional cubic three-turn spin. Rotation uses screen-coordinate sign conversion; adapted marker/slot geometry remains.",
+    "Source gain alpha starts at1/255 and reaches1 after0.25s on both highlight halves. All earned rewards start simultaneously; no sequential per-star delay."
+  ],
+  "limitations": [
+    "Continuous presentation clock approximates native frame-quantized coroutine polling.",
+    "Original camera/layout and confirmed-crafting follow-up remain unfinished; missing UI_Wheel ID remains unresolved."
+  ]
+}

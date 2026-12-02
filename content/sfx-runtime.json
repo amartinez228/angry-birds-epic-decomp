@@ -3901,7 +3901,7 @@
     }
   ],
   "actor_cues_sha256": "e7eb14bfe592ab9b1d9be0559d4c9747f241690abe06f88ebbba18b57df1be14",
-  "reward_cues_sha256": "fc6240b3ab7bac28b46a5fe1fe02d95bec8b48a8ee0cf47b913ee22b271b0016",
+  "reward_cues_sha256": "1c019b1fbe947e23e584c40ff1990b1fc2870f26d1a78dc34c88afc6a80a6157",
   "limitations": [
     "Initial generic button routing; exact authored per-control cues remain pending.",
     "Native buses, spatialization, pitch/priority, looping ambient cues and full presentation parity remain pending.",

@@ -1,3 +1,25 @@
+Original wheel sequence milestone (2026-12-01): replaced the provisional
+1.4-second cubic spin with original Unity5.6 quaternion and alpha curves
+(3 clips,12 scalar channels,95 keys) and the recovered native43664 phase order.
+Start0.75s -> End0.75s -> pacing/2 wait0.375s -> main/basic prize sound and
+concurrent RewardGained highlight0.25s -> pacing wait0.75s -> controls ready.
+Nominal prize at1.875s and controls at2.875s after spin start. Original coroutine
+polling adds frame quantization; the Rust clock uses continuous boundaries.
+The index+1 landing snap is retained with a constant rebase for the adapted
+marker layout. Original absolute scene/camera geometry and confirmed-crafting
+follow-up remain unfinished. The missing UI_Wheel key and score ticker loop
+remain unresolved. Reroll availability now shares receipt readiness/leave state.
+391 Rust tests (310 core/81 client),58 Python recovery tests, Clippy, Windows
+release, seven native audio diagnostic voices and both UI smoke suites pass
+(1292 captures/24 launches). Final captures rerun after the index+1 correction.
+Original source identity, clip ownership, serialized controller bindings, gains,
+native jump-table states, wait calls and constants are checked. No loot, gold,
+simulation RNG or save format change. Active Desktop runtime/saves preserved.
+Evidence: content/reward-sequence.json; analysis/native/reward-sequence-evidence.json;
+helper-work/wheel-sequence-native. Earlier provisional wheel timing notes are
+superseded by this milestone. Full recreation remains unfinished; planning
+estimate stays roughly76% (70-80%, low confidence), not measured code coverage.
+
 Reward sound and resumed-reaction milestone (2026-12-01): original wheel
 entrance, spin, main-prize and basic-prize sounds are now routed in the receipt.
 Original level10 SoundTriggerList1021 and entry clip18 supply exact IDs/timing;

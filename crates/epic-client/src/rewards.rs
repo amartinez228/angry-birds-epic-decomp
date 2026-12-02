@@ -68,8 +68,10 @@ fn wheel(rewards: &VictoryRewards, pose: Pose) {
     let center = vec2(255., 410.);
     let scale = 340. / 456.;
     crate::ui_motion::transformed(center, Vec2::ZERO, pose.scale, || {
-        let progress = pose.progress;
-        let rotation = 3. * std::f32::consts::TAU * (1. - progress).powi(3);
+        // Native boundary snap is -(thrownIndex+1)*45 degrees on screen.
+        // Rebase the starting pose by one slot to retain the adapted landing
+        // markers while preserving the native delta, including for index zero.
+        let rotation = pose.rotation + if pose.index_applied { 0. } else { (rewards.start + 1) as f32 * STEP };
         let turn = -(rewards.start as f32) * STEP + rotation;
         let authored_turn = -std::f32::consts::PI / 8. + turn;
         // Static halves stay underneath the original alpha-animated blurred art.
@@ -109,7 +111,7 @@ fn wheel(rewards: &VictoryRewards, pose: Pose) {
         for i in 0..3 {
             let angle = marker_angle(i);
             let active = i < rewards.stars as usize;
-            if active && progress >= 1. {
+            if active && pose.highlight_alpha > 0. {
                 // Highlight halves use BottomRight pivots at (0,+6) and mirrored X.
                 for (x, flip) in [(-82., false), (0., true)] {
                     sprite(
@@ -123,7 +125,7 @@ fn wheel(rewards: &VictoryRewards, pose: Pose) {
                         center,
                         angle,
                         flip,
-                        1.,
+                        pose.highlight_alpha,
                     );
                 }
             }
