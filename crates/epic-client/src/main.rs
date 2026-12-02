@@ -3173,10 +3173,11 @@ async fn main() {
                             123 => 14. / 24.,
                             124 => 0.875,
                             125 => 1.,
-                            104 => 0.75 + 1. / 12.,
-                            105 => 1. + 1. / 12.,
-                            106 => 1.25 + 1. / 12.,
-                            102 | 103 | 107 => 2.,
+                            104 => 1.625 + 1. / 12.,
+                            105 => 2.25 + 1. / 12.,
+                            106 => 2.875 + 1. / 12.,
+                            102 | 103 => 2.,
+                            107 => 4.,
                             _ => victory_elapsed,
                         }
                     } else {
@@ -3220,7 +3221,7 @@ async fn main() {
                         if won {
                             if let Some(score) = fight.result_score() {
                                 victory_stars::draw(
-                                    score.stars,
+                                    score,
                                     victory_elapsed,
                                     vec2(550., 390.),
                                     0.65,

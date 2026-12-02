@@ -27,6 +27,19 @@ from recover_loot import entry as decode_loot_entry
 
 
 class RecoveryTests(unittest.TestCase):
+    def test_original_star_gain_assets_and_native_threshold_branches(self):
+        from recover_star_gain import recover
+        report = recover()
+        self.assertEqual(report, json.loads((ROOT/'content/star-gain-original.json').read_text(encoding='utf-8')))
+        self.assertEqual(report['clip']['duration'], 1.0)
+        self.assertEqual([owner['animation_id'] for owner in report['owners']], [630, 627, 631])
+        _, native, _, _, offset = self._native_evidence('score-counting-evidence.json')
+        for address, encoded in [(0xa49537, '6b4f0803'), (0xa4953b, '394f10'),
+                                 (0xa4953e, '0f8c'), (0xa49551, '3b4f08'),
+                                 (0xa49554, '0f8c'), (0xa48ddd, '837f1400')]:
+            value = bytes.fromhex(encoded)
+            self.assertEqual(native[offset(address):offset(address)+len(value)], value)
+
     def test_native_score_counter_truncates_fractional_contributions(self):
         _, native, _, _, offset = self._native_evidence('score-counting-evidence.json')
         for address, instruction in [(0xa48d4f, bytes.fromhex('f30f2cc9')), (0xa48d6d, bytes.fromhex('f30f2cd0'))]:

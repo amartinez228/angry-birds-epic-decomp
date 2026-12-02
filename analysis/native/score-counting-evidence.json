@@ -17,6 +17,7 @@
     "Current score_points display now truncates fractional positive values.",
     "Duration now uses ScoringAnimationMaxTime2.5 times m_Score/(4*truncate(m_NeededScoreFor3Stars/3)). Core ResultScore.per_star supplies the recovered threshold.",
     "Original intro sharedassets10.assets clip16 BattleWon_Step1_Enter lasts1 second and is owned by level10 Animation651, referenced at byte144 of result controller1019.",
-    "Continuous display time approximates native realtime polling and coroutine frame resumption. Star animation triggers, display-score separation and score-counting loop remain unfinished."
+    "Continuous display time approximates native realtime polling and coroutine frame resumption. Star animation triggers, display-score separation and score-counting loop remain unfinished.",
+    "Native threshold branches award at >=P,2P,3P, giving continuous nominal gain times1+M/4,1+M/2,1+3M/4. A score belowP receives its minimum first star when counting completes. In-progress counting awards at most one star per resume, while completion may flush several before the one-second wait. Current rendering uses continuous nominal gain times."
   ]
 }

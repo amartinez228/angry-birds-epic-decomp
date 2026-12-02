@@ -1,3 +1,20 @@
+Victory star threshold checkpoint (2026-12-02)
+Star gain timing now follows native43652 >=P,2P,3P score thresholds on the
+continuous presentation clock. With shipped pacing2.5, normal gains begin
+at1.625/2.25/2.875 seconds after victory visibility. A score belowP receives
+its minimum first star on counting completion, including an explicit zero
+score fallback. The previous .75+.25*index schedule is superseded.
+Original Star_Gained clip2 is exactly equivalent to the three existing scale/
+saturation channels. Original ordered Animation bindings630/627/631 and all
+three available UI_Star sound definitions are recorded by recover_star_gain.py
+and content/star-gain-original.json. Star sound playback remains pending.
+392 Rust tests,61 recovery tests, Clippy, Windows release and148 HUD captures
+across two launches pass. Captures use the recovered nominal gain times.
+Evidence analysis/smoke-hud-1796198915003633200 and score-counting-evidence.json.
+Native in-progress counting awards one star per coroutine resume and completion
+can flush several. Current rendering uses nominal times, so frame-stall parity,
+victory-transition gating and scoring/star sound lifetimes remain unfinished.
+
 Score duration checkpoint (2026-12-02)
 Victory counting starts after the original one-second entrance and now uses
 ScoringAnimationMaxTime * score / (4 * points_per_star). The shipped pacing
