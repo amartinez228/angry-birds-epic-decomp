@@ -1,7 +1,7 @@
 """Recover native rage constants and service ordering without changing combat.
 
-The current integer/action-based runtime cannot directly substitute this native
-float/hit-based model. Preserve the evidence and explicit integration boundaries.
+The remaining action-based grant policy cannot directly substitute the full
+native float/hit-based model. Preserve the evidence and explicit integration boundaries.
 """
 import argparse
 import hashlib
@@ -39,7 +39,7 @@ def recover():
 
     methods = []
     by_index = {row["metadata_index"]: row for row in linked["methods"] if not row.get("analysis_id")}
-    for index in [39971, 39972, 39973, 40979, 40980, 40981, 40965, 34817, 34818]:
+    for index in [39971, 39972, 39973, 40979, 40980, 40981, 40965, 34817, 34818, 36525]:
         row = by_index[index]
         filename = f"{index}.asm"
         text = (ROOT / "analysis/native" / filename).read_text(encoding="utf-8")
@@ -56,6 +56,7 @@ def recover():
         (0x50C512, 34818), (0x50C58B, 34817),
         (0x50A0EB, 34818), (0x50A164, 34817),
         (0x50C56F, 19584), (0x50A148, 19584),
+        (0xEB93B8, 40980), (0xEB9442, 40965),
     ]:
         at = offset(address, 5)
         target = address + 5 + struct.unpack_from("<i", native, at + 1)[0]
@@ -74,6 +75,7 @@ def recover():
         (0x50C365, "84d2744b"),       # first-AOE boolean chooses getter
         (0x50C560, "c74424080000c842"),  # attack: float upper cap100
         (0x50A139, "c74424080000c842"),  # receive: float upper cap100
+        (0xEB9396, "0fb6b788000000"),  # shared attack reads firstTarget
     ]:
         expected = bytes.fromhex(encoded)
         at = offset(address, len(expected))
@@ -96,6 +98,9 @@ def recover():
     storage = [f for f in declared if f["name"] in ["m_CurrentRage", "m_CurrentPvPEnemyRage"]]
     if [(f["offset"], f["type_kind"]) for f in storage] != [(0xE8, 12), (0xEC, 12)]:
         raise ValueError("Native faction rage must have two float32 storage fields")
+    first_target = next(f for f in layouts([36525])["layouts"][0]["fields"] if f["offset"] == 0x88)
+    if first_target["name"] != "<firstTarget>__0" or first_target["type_kind"] != 2:
+        raise ValueError("Shared attack rage flag does not match native bool layout")
     constant_address = linked["global_offset_table"] - 0x64FC2C
     if struct.unpack_from("<f", native, offset(constant_address, 4))[0] != 100.0:
         raise ValueError("Unexpected percentage multiplier")
@@ -108,6 +113,7 @@ def recover():
         verified_calls=calls, verified_instructions=instructions, constants=values,
         initial_health_field=dict(name=field["name"], offset=field["offset"], method_index=34776),
         faction_rage_fields=[{k: f[k] for k in ["name", "offset", "type_kind"]} for f in storage],
+        shared_attack_flag={k: first_target[k] for k in ["name", "offset", "type_kind"]},
         percentage_constant=dict(address=constant_address, got_offset=-0x64FC2C, value=100.0),
         findings=[
             "AddRageForAttack40980 selects RageMeterIncreasePerHitInPercent=10 when its first-AOE boolean is true, otherwise RageMeterIncreasePerHiAfterFirstAOEInPercent=1. The caller determines this boolean; this is not a per-action grant.",
@@ -117,11 +123,12 @@ def recover():
             "Both services require IsRageAvailiable40979/GetRageAvailable for the recipient faction. The faction getter(slot47) and IsPvP test reject non-bird-faction gains outside PvP.",
             "Both services add the resulting float to current faction rage, take Mathf.Min(value,100), call SetFactionRage and register the increase. They do not round each gain to an integer.",
             "RageMeterIncreasePerPassiveEffectInPercent=3 is recovered as data only; its call sites were not traced in this checkpoint.",
+            "AttackSkillTemplate.MoveNext36525 reads firstTarget(+0x88) for AddRageForAttack at0xeb93b8, followed by DealDamageFromCurrentTurn at0xeb9442. Full loop/miss/multi-hit paths remain to be traced.",
         ],
-        runtime_status="Evidence checkpoint only; Rust combat behavior and saves unchanged",
+        runtime_status="Rust now preserves fractional income-modifier gains in transient player rage storage; integer presentation, existing base grants, amount conversions, callback timing and enemy-PvP rage remain provisional. No save/economy changes.",
         integration_remaining=[
             "Replace fixed action-level attack/support/receive grants only after tracing all relevant skill and passive call sites, first-AOE flags, zero/miss and multi-hit rules.",
-            "Preserve fractional faction rage and synchronize existing public integer UI/test access; capture initial-health denominator at the native setup boundary rather than recomputing living health.",
+            "Extend fractional storage to enemy-PvP rage and rage-based damage formulas; capture initial-health denominator at the native setup boundary rather than recomputing living health. Existing whole-point UI/test overrides remain supported.",
             "Recover trigger13/25 effect ordering, blocking, modifiers and energized bonuses; preserve damage queue, perk and revival ordering.",
             "Recover faction availability initialization and enemy-PvP rage; validate original-game battles and presentation before claiming runtime parity.",
         ],
@@ -140,7 +147,7 @@ def main():
         print("OK: native rage evidence matches original sources.")
     else:
         path.write_text(text, encoding="utf-8")
-        print("Wrote content/rage.json (evidence only; combat unchanged).")
+        print("Wrote content/rage.json (source evidence; no runtime files written).")
 
 
 if __name__ == "__main__":

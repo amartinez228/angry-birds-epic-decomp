@@ -1,3 +1,25 @@
+Fractional rage storage checkpoint (2026-12-02)
+Battle now retains a transient float32 rage value alongside the existing whole-
+point UI/trace field. Income-modifier gains no longer round on every grant:
+two8-point support actions with+6.25% income now retain8.5 then17, rather than
+rounding to9 then18. Existing integer grants/reductions preserve the fraction;
+pepper spending and retry clear it, clones retain it, and changed public whole-
+point fixture overrides supersede cached fractions. The100-point cap remains.
+Five regressions cover real modified support actions, cap/spending, blocked and
+zero income, reduction, overrides, cloning and retry. No profile format change.
+Grant base amounts/timing, pre-existing effect amount conversions, whole-point
+rage damage formulas and enemy-PvP rage remain provisional; full native rage
+integration is not claimed. In particular fixed action grants remain unchanged.
+Extended content/rage.json to10 native method bodies/17 checked direct calls
+and the AttackSkillTemplate36525 firstTarget(+0x88) bool passed at0xeb93b8 before
+DealDamageFromCurrentTurn0xeb9442. Complete loop/miss/multi-hit paths remain open.
+429 Rust tests (327 core/102 client),68 Python recovery checks, Clippy and Windows
+release pass. The148-capture campaign pause/HUD suite passes with unchanged save
+and music preference: analysis/smoke-hud-1796258954188999500.
+Remaining work includes native rage grant/callback/faction initialization,
+combat/progression precision, scene/animation/mixer fidelity and macOS/iOS tests.
+End-to-end estimate remains about75% (70-80%, low confidence).
+
 Native rage service recovery checkpoint (2026-12-02)
 Recovered and pinned9 native method bodies,4 original balancing constants,
 15 direct call targets,9 instruction sequences and native field layouts in

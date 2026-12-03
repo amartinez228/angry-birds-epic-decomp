@@ -10,6 +10,7 @@ mod class_actions;
 pub mod collateral;
 pub mod combat_events;
 mod combat_math;
+mod rage;
 pub mod effects;
 pub mod equipment;
 pub mod inventory;
@@ -680,6 +681,7 @@ pub struct Battle {
     pub wave: u32,
     pub waves: u32,
     pub rage: u32,
+    rage_exact: f32,
     pub stolen_gold: u32,
     pub consumables_blocked: bool,
     pub xp_multiplier: f32,
@@ -821,6 +823,7 @@ impl Battle {
             wave: 1,
             waves: ENCOUNTERS[stage].waves.len() as u32,
             rage: 0,
+            rage_exact: 0.,
             stolen_gold: 0,
             consumables_blocked: false,
             xp_multiplier: 1.0,
@@ -3996,7 +3999,7 @@ impl Battle {
                     }
                 };
                 if fill_rage > 0. && dead.side == Side::Birds {
-                    self.rage = (self.rage + fill_rage.round() as u32).min(100);
+                    self.gain_rage((fill_rage.round() as u32) as f32);
                 }
                 {
                     let allies = match dead.side {
@@ -4220,8 +4223,7 @@ impl Battle {
         if !self.heroes[hero].effects.has_rage_block() {
             let mult =
                 (1. + self.heroes[hero].effects.rage_income_modifier_percent() / 100.).max(0.);
-            let scaled = ((amount as f32) * mult).round() as u32;
-            self.rage = (self.rage + scaled).min(100);
+            self.gain_rage((amount as f32) * mult);
         }
     }
     pub fn act(&mut self, hero: usize, action: Action) -> Result<(), &'static str> {
@@ -4606,7 +4608,7 @@ impl Battle {
                     None,
                     false,
                 );
-                self.rage = 0;
+                self.set_rage(0.);
                 self.execute_rage_skill_template(Source::bird(hero), &rage_skill, power)?;
                 self.say(format!("{name} uses {}!", rage_skill.name));
             }

@@ -1035,7 +1035,7 @@ impl Battle {
         }
         if skill.template == "SprayAttackSkill" {
             let total = self.execute_spray_attack(source, skill, primary_power);
-            self.rage = (self.rage + 8).min(100);
+            self.gain_rage(8.);
             self.say(format!(
                 "{} uses {} for {total} damage.",
                 self.enemies[enemy].name, skill.name
@@ -1328,11 +1328,9 @@ impl Battle {
             &collateral_targets,
             primary_damage,
         );
-        self.rage = (self.rage + 8).min(100);
+        self.gain_rage(8.);
         if skill.template == "ReduceRageAttackSkill" {
-            self.rage = self
-                .rage
-                .saturating_sub(skill.parameter("ragereduce", 0.) as u32);
+            self.reduce_rage((skill.parameter("ragereduce", 0.) as u32) as f32);
         }
         if skill.template == "AttackAndSelfDestruct" {
             // Native MoveNext0xee2237 calls DealDamageFromCurrentTurn twice:

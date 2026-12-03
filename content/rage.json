@@ -76,6 +76,14 @@
       "address": 15479187,
       "disassembly": "34818.asm",
       "sha256": "2d5f6420fb53f0de28248df5fa48dbd2115c0cb50b8bcdd47d8331a37e83c11f"
+    },
+    {
+      "metadata_index": 36525,
+      "class": "ABH.GameDatas.Battle.AttackSkillTemplate+<DoAction>c__Iterator0",
+      "method": "MoveNext",
+      "address": 15420627,
+      "disassembly": "36525.asm",
+      "sha256": "ae20b899970aaf9107282bd9d863de1c8a1f804047f7f239c620093c102615e0"
     }
   ],
   "verified_calls": [
@@ -153,6 +161,16 @@
       "address": 5284168,
       "method_index": 19584,
       "target": 20468488
+    },
+    {
+      "address": 15438776,
+      "method_index": 40980,
+      "target": 5292546
+    },
+    {
+      "address": 15438914,
+      "method_index": 40965,
+      "target": 5279009
     }
   ],
   "verified_instructions": [
@@ -191,6 +209,10 @@
     {
       "address": 5284153,
       "bytes": "c74424080000c842"
+    },
+    {
+      "address": 15438742,
+      "bytes": "0fb6b788000000"
     }
   ],
   "constants": {
@@ -228,6 +250,11 @@
       "type_kind": 12
     }
   ],
+  "shared_attack_flag": {
+    "name": "<firstTarget>__0",
+    "offset": 136,
+    "type_kind": 2
+  },
   "percentage_constant": {
     "address": 25961240,
     "got_offset": -6618156,
@@ -240,12 +267,13 @@
     "Attack gain passes through ApplyEffectsOnTriggerType13. Receive-damage gain passes through trigger13, then trigger25, preserving callback order even with a zero base gain.",
     "Both services require IsRageAvailiable40979/GetRageAvailable for the recipient faction. The faction getter(slot47) and IsPvP test reject non-bird-faction gains outside PvP.",
     "Both services add the resulting float to current faction rage, take Mathf.Min(value,100), call SetFactionRage and register the increase. They do not round each gain to an integer.",
-    "RageMeterIncreasePerPassiveEffectInPercent=3 is recovered as data only; its call sites were not traced in this checkpoint."
+    "RageMeterIncreasePerPassiveEffectInPercent=3 is recovered as data only; its call sites were not traced in this checkpoint.",
+    "AttackSkillTemplate.MoveNext36525 reads firstTarget(+0x88) for AddRageForAttack at0xeb93b8, followed by DealDamageFromCurrentTurn at0xeb9442. Full loop/miss/multi-hit paths remain to be traced."
   ],
-  "runtime_status": "Evidence checkpoint only; Rust combat behavior and saves unchanged",
+  "runtime_status": "Rust now preserves fractional income-modifier gains in transient player rage storage; integer presentation, existing base grants, amount conversions, callback timing and enemy-PvP rage remain provisional. No save/economy changes.",
   "integration_remaining": [
     "Replace fixed action-level attack/support/receive grants only after tracing all relevant skill and passive call sites, first-AOE flags, zero/miss and multi-hit rules.",
-    "Preserve fractional faction rage and synchronize existing public integer UI/test access; capture initial-health denominator at the native setup boundary rather than recomputing living health.",
+    "Extend fractional storage to enemy-PvP rage and rage-based damage formulas; capture initial-health denominator at the native setup boundary rather than recomputing living health. Existing whole-point UI/test overrides remain supported.",
     "Recover trigger13/25 effect ordering, blocking, modifiers and energized bonuses; preserve damage queue, perk and revival ordering.",
     "Recover faction availability initialization and enemy-PvP rage; validate original-game battles and presentation before claiming runtime parity."
   ]

@@ -179,7 +179,7 @@ impl Battle {
         if defender.side == Side::Birds {
             let rage_gain = self.heroes[defender.index].effects.rage_on_hit();
             if rage_gain > 0. {
-                self.rage = (self.rage + rage_gain as u32).min(100);
+                self.gain_rage((rage_gain as u32) as f32);
             }
         }
         let stun_blessings = match defender.side {
