@@ -1,0 +1,54 @@
+UI sound effects and release-scope update - 2026-12-01
+
+USER SCOPE: Windows, macOS and iOS releases ONLY. Linux, Android and browser
+releases are out of scope. Sound effects are authorized and required work.
+This supersedes older no-SFX/platform instructions in historical handoffs.
+English-only, easier gold and all bundled hats purchasable for gold remain.
+
+Worktree: C:\Users\Adria\Downloads\epic-rust-continuation
+Branch: codex/desktop-healing-precision
+Patch base: cb514c0. The active Desktop runtime and saves remain untouched.
+
+Implemented first SFX milestone:
+- Original UI_Gen_Button_Pressed/Released clips, with original0.67/0.5 gains.
+- Dedicated Windows WinMM voices alongside the existing music player, holding
+  stable PCM/header/event storage until unprepare/close. Up to8 concurrent
+  effects, oldest evicted when full; no device-global gain changes.
+- Accepted Ui.button press arms one release cue. Disabled/blocked controls
+  retain existing hit gating. S toggles effects independently of M/music.
+  Saved key: epic-rust-sfx-muted. Capture modes stay silent and do not arm cues.
+- Only two decoded16-bit PCM WAVs embedded. Builder verifies original compressed
+  and PCM hashes/frame counts. New catalog hashes use UTF-8/LF for portability.
+- Native --check-sfx exercises two silent effect buffers beside active music,
+  checks actual buffer completion and native cleanup, and creates no player save.
+
+Validation:376 Rust tests (310 core,66 client),55 Python recovery tests,
+Clippy, Windows release, native SFX backend check and both UI smoke suites.
+Audio evidence/native API sources: analysis/native/ui-sfx-evidence.json.
+Runtime manifest: content/sfx-runtime.json. UI/API logs: verification.json.
+API acceptance does not verify physical speaker audibility or FMOD equivalence.
+
+Integration: ui-sfx.patch includes main.rs, all three new SFX Rust files,
+builder/native smoke scripts, runtime manifest and both binary WAV files.
+Forward check against cb514c0's index and reverse check against current source
+pass. source-bases.json uses UTF-8/LF for text and raw bytes for WAVs.
+Compare bases with newer agent work; coordinate edits and use git apply --check,
+then re-run tests on the combined tree. Transfer the native evidence/recovery
+tests and scope/README changes from this branch when applying the focused patch.
+
+Discovery correction: current audio.json DOES contain Character_Red_Attack_1,
+with character_red_attack_01/02/03. The older audio-cues handoff's zero-match
+conclusion is obsolete; a correction is preserved in that historical report.
+
+Still needed:
+- Exact authored per-control sound bindings. The initial generic button mapping
+  is semantic; native UIButtonSound/UIPlaySound phase gating is recovered, but
+  their serialized clip/volume/pitch fields have not been bound to every control.
+- Combat/animation/character/ambient sound routing, seven missing original
+  catalog bindings, native sound buses/gains/priorities/pitch and full music mixing.
+- macOS/iOS sound-effect backends and verification. No Apple SFX release is claimed.
+  macOS prior music/backend checks predate this milestone. iOS packaging/device
+  verification, and Windows/macOS/iOS distributable release work remain.
+- Other existing combat, scene and original-playthrough accuracy tasks.
+The full recreation remains unfinished. Do not resume Linux/Android/browser
+release work from an older list unless the user changes scope again.

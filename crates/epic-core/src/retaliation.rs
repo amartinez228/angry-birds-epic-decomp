@@ -12,7 +12,9 @@ impl Retaliation {
     pub fn damage(self, received: i32) -> i32 {
         match self {
             Self::Fixed { damage, .. } => damage.max(0),
-            Self::Reflected { percent, .. } => super::percent(received, percent).max(0),
+            Self::Reflected { percent, .. } => {
+                super::combat_math::normalize((received as f32 * percent) / 100.).max(0)
+            }
         }
     }
 }

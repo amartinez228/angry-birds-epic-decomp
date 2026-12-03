@@ -1,0 +1,824 @@
+diff --git a/CONTINUING.md b/CONTINUING.md
+index 4b85abc..6339832 100644
+--- a/CONTINUING.md
++++ b/CONTINUING.md
+@@ -1,3 +1,21 @@
++Victory playback and star sound checkpoint (2026-12-02)
++Frame-driven playback now records count start on the actual post-intro resume,
++awards at most one threshold star per counting update and flushes remaining
++eligible awards on completion. Stored event times drive both star gain animation
++and UI_Star_1/2/3 one-shot sounds. Reward collection waits one second after the
++actual completion update. Intro stalls postpone counting, with regression coverage.
++The native count/animation/audio event clock now replaces nominal gain sampling.
++398 Rust tests (310 core/88 client),61 recovery tests, Clippy, Windows release,
++seven concurrent native diagnostic voices and1292 captures across24 launches pass.
++The score capture advances real render/update frames and rejects early collection
++clicks before the ordinary button claims once. Save/reload reward checks pass.
++Runtime contains162 definitions/256 original WAVs. Star source manifest and packer
++regeneration reproduce their outputs. Separate DisplayScore, scoring loop, particles,
++full native frame scheduler, automatic victory/wheel choreography and Apple device
++verification remain unfinished. Renderer updates approximate coroutine resumes.
++Malformed nonpositive thresholds use bounded fallback behavior, with regression tests.
++Evidence analysis/victory-playback-checks and score-counting-evidence.json.
++
+ Victory star threshold checkpoint (2026-12-02)
+ Star gain timing now follows native43652 >=P,2P,3P score thresholds on the
+ continuous presentation clock. With shipped pacing2.5, normal gains begin
+diff --git a/RECONSTRUCTION.json b/RECONSTRUCTION.json
+index faa8897..2dd1132 100644
+--- a/RECONSTRUCTION.json
++++ b/RECONSTRUCTION.json
+@@ -85,7 +85,8 @@
+     "original_reward_sequence": "Original wheel sequence milestone (2026-12-01): replaced the provisional\n1.4-second cubic spin with original Unity5.6 quaternion and alpha curves\n(3 clips,12 scalar channels,95 keys) and the recovered native43664 phase order.\nStart0.75s -> End0.75s -> pacing/2 wait0.375s -> main/basic prize sound and\nconcurrent RewardGained highlight0.25s -> pacing wait0.75s -> controls ready.\nNominal prize at1.875s and controls at2.875s after spin start. Original coroutine\npolling adds frame quantization; the Rust clock uses continuous boundaries.\nThe index+1 landing snap is retained with a constant rebase for the adapted\nmarker layout. Original absolute scene/camera geometry and confirmed-crafting\nfollow-up remain unfinished. The missing UI_Wheel key and score ticker loop\nremain unresolved. Reroll availability now shares receipt readiness/leave state.\n391 Rust tests (310 core/81 client),58 Python recovery tests, Clippy, Windows\nrelease, seven native audio diagnostic voices and both UI smoke suites pass\n(1292 captures/24 launches). Final captures rerun after the index+1 correction.\nOriginal source identity, clip ownership, serialized controller bindings, gains,\nnative jump-table states, wait calls and constants are checked. No loot, gold,\nsimulation RNG or save format change. Active Desktop runtime/saves preserved.\nEvidence: content/reward-sequence.json; analysis/native/reward-sequence-evidence.json;\nhelper-work/wheel-sequence-native. Earlier provisional wheel timing notes are\nsuperseded by this milestone. Full recreation remains unfinished; planning\nestimate stays roughly76% (70-80%, low confidence), not measured code coverage.",
+     "score_counter_truncation": "Score counter precision checkpoint (2026-12-01)\nThe displayed victory score now truncates fractional contributions, matching\nnative43652 cvttss2si at0xa48d4f/0xa48d6d. A regression covers3 points at25%\nprogress, which must display0. Source391 Rust tests,59 recovery tests, Clippy,\nWindows release and HUD checks pass (148 captures/two launches).\nEvidence lives in analysis/native/score-counting-evidence.json and43652.asm.\nThe fixed score animation duration remains provisional. Native43652 derives\nits duration from score ratios and ScoringAnimationMaxTime2.5, which needs\nfurther tracing before changing timing or the score-counting sound loop.\nHUD evidence analysis/smoke-hud-1796183085809660800.",
+     "score_counter_duration": "Score duration checkpoint (2026-12-02)\nVictory counting starts after the original one-second entrance and now uses\nScoringAnimationMaxTime * score / (4 * points_per_star). The shipped pacing\nvalue is2.5 seconds. Native43652 truncates needed-three-star-score/3 to obtain\nthe threshold, then multiplies that threshold by4. ResultScore.per_star feeds\nthe live display. Regression cases cover score-dependent and threshold-dependent\ndurations, fractional truncation, zero score and an invalid-threshold fallback.\n391 Rust tests,60 recovery tests, Clippy, Windows release and148 HUD captures\nacross two launches pass. Evidence analysis/smoke-hud-1796198640457288400.\nNative fields and instructions are checked in score-counting-evidence.json,\n43652.asm and fields-43592-34763.json. The earlier fixed timing is superseded.\nUnity frame quantization, star trigger timing, separate native DisplayScore,\nand the scoring sound loop remain unfinished. Invalid nonpositive thresholds\nshow the final score after entrance to avoid division by zero.",
+-    "victory_star_threshold_timing": "Victory star threshold checkpoint (2026-12-02)\nStar gain timing now follows native43652 >=P,2P,3P score thresholds on the\ncontinuous presentation clock. With shipped pacing2.5, normal gains begin\nat1.625/2.25/2.875 seconds after victory visibility. A score belowP receives\nits minimum first star on counting completion, including an explicit zero\nscore fallback. The previous .75+.25*index schedule is superseded.\nOriginal Star_Gained clip2 is exactly equivalent to the three existing scale/\nsaturation channels. Original ordered Animation bindings630/627/631 and all\nthree available UI_Star sound definitions are recorded by recover_star_gain.py\nand content/star-gain-original.json. Star sound playback remains pending.\n392 Rust tests,61 recovery tests, Clippy, Windows release and148 HUD captures\nacross two launches pass. Captures use the recovered nominal gain times.\nEvidence analysis/smoke-hud-1796198915003633200 and score-counting-evidence.json.\nNative in-progress counting awards one star per coroutine resume and completion\ncan flush several. Current rendering uses nominal times, so frame-stall parity,\nvictory-transition gating and scoring/star sound lifetimes remain unfinished."
++    "victory_star_threshold_timing": "Victory star threshold checkpoint (2026-12-02)\nStar gain timing now follows native43652 >=P,2P,3P score thresholds on the\ncontinuous presentation clock. With shipped pacing2.5, normal gains begin\nat1.625/2.25/2.875 seconds after victory visibility. A score belowP receives\nits minimum first star on counting completion, including an explicit zero\nscore fallback. The previous .75+.25*index schedule is superseded.\nOriginal Star_Gained clip2 is exactly equivalent to the three existing scale/\nsaturation channels. Original ordered Animation bindings630/627/631 and all\nthree available UI_Star sound definitions are recorded by recover_star_gain.py\nand content/star-gain-original.json. Star sound playback remains pending.\n392 Rust tests,61 recovery tests, Clippy, Windows release and148 HUD captures\nacross two launches pass. Captures use the recovered nominal gain times.\nEvidence analysis/smoke-hud-1796198915003633200 and score-counting-evidence.json.\nNative in-progress counting awards one star per coroutine resume and completion\ncan flush several. Current rendering uses nominal times, so frame-stall parity,\nvictory-transition gating and scoring/star sound lifetimes remain unfinished.",
++    "frame_driven_victory_playback": "Victory playback and star sound checkpoint (2026-12-02)\nFrame-driven playback now records count start on the actual post-intro resume,\nawards at most one threshold star per counting update and flushes remaining\neligible awards on completion. Stored event times drive both star gain animation\nand UI_Star_1/2/3 one-shot sounds. Reward collection waits one second after the\nactual completion update. Intro stalls postpone counting, with regression coverage.\nThe native count/animation/audio event clock now replaces nominal gain sampling.\n398 Rust tests (310 core/88 client),61 recovery tests, Clippy, Windows release,\nseven concurrent native diagnostic voices and1292 captures across24 launches pass.\nThe score capture advances real render/update frames and rejects early collection\nclicks before the ordinary button claims once. Save/reload reward checks pass.\nRuntime contains162 definitions/256 original WAVs. Star source manifest and packer\nregeneration reproduce their outputs. Separate DisplayScore, scoring loop, particles,\nfull native frame scheduler, automatic victory/wheel choreography and Apple device\nverification remain unfinished. Renderer updates approximate coroutine resumes.\nMalformed nonpositive thresholds use bounded fallback behavior, with regression tests.\nEvidence analysis/victory-playback-checks and score-counting-evidence.json."
+   },
+   "unfinished": [
+     "Original branch requirements, unlock tutorials, cutscenes, character recruitment and world map/camp/remaining battle HUD layout parity",
+@@ -114,7 +115,8 @@
+     "Continue SFX after exact21-actor/153-ID animation routing: implement looping/ambient and authored per-control cues,7 missing catalog bindings, original channel/pitch/priority/spatialization and interruption semantics. Validate AVAudioPlayer backend with Apple SDKs/devices; iOS music/session/interruption and signed Windows/macOS/iOS packaging remain unfinished. See animation-sfx-evidence.json and helper-work/animation-sfx-native. Wheel entrance/spin/main-basic prize routes are now integrated; exact native spin/reward-gained sequence, separate missing UI_Wheel key and score-counting loop remain pending. See reward-sfx-evidence.json.",
+     "Continue after original wheel phase recovery: frame-quantized coroutine resumption, source camera/absolute marker geometry and confirmed-crafting sequence, score-counting loop and separate missing UI_Wheel key remain unfinished. Entry/leave layout remains adapted. See reward-sequence-evidence.json; do not restore old1.4s spin or pre-end prize cue.",
+     "Complete native43652 frame-quantized counting, star gain triggers, separate m_DisplayScore and score_counting sound-loop lifetime. Intro and score-scaled duration now use the recovered source formula.",
+-    "After nominal native star-threshold timing, implement frame-resume-aware star event state, victory transition gating and UI_Star_1/2/3 playback from those events. Original curves and sound metadata are verified in star-gain-original.json."
++    "After nominal native star-threshold timing, implement frame-resume-aware star event state, victory transition gating and UI_Star_1/2/3 playback from those events. Original curves and sound metadata are verified in star-gain-original.json.",
++    "After frame-driven victory playback and star sound integration, continue native separate DisplayScore, scoring loop, particle triggers and automatic victory/wheel choreography. Rust render updates approximate native coroutine resumes."
+   ],
+   "completion_rule": "Do not mark complete while listed original systems or required build verification remain unfinished",
+   "required_platforms": [
+diff --git a/analysis/native/score-counting-evidence.json b/analysis/native/score-counting-evidence.json
+index 660ea3a..b153e1c 100644
+--- a/analysis/native/score-counting-evidence.json
++++ b/analysis/native/score-counting-evidence.json
+@@ -18,6 +18,7 @@
+     "Duration now uses ScoringAnimationMaxTime2.5 times m_Score/(4*truncate(m_NeededScoreFor3Stars/3)). Core ResultScore.per_star supplies the recovered threshold.",
+     "Original intro sharedassets10.assets clip16 BattleWon_Step1_Enter lasts1 second and is owned by level10 Animation651, referenced at byte144 of result controller1019.",
+     "Continuous display time approximates native realtime polling and coroutine frame resumption. Star animation triggers, display-score separation and score-counting loop remain unfinished.",
+-    "Native threshold branches award at >=P,2P,3P, giving continuous nominal gain times1+M/4,1+M/2,1+3M/4. A score belowP receives its minimum first star when counting completes. In-progress counting awards at most one star per resume, while completion may flush several before the one-second wait. Current rendering uses continuous nominal gain times."
++    "Native threshold branches award at >=P,2P,3P, giving continuous nominal gain times1+M/4,1+M/2,1+3M/4. A score belowP receives its minimum first star when counting completes. In-progress counting awards at most one star per resume, while completion may flush several before the one-second wait. Nominal times describe unstalled playback; current gain clocks use delivered frame events.",
++    "Frame-driven VictoryPlayback now records actual post-intro count start at the first resumed frame, emits one threshold star per in-progress update, flushes completion awards, starts gain clocks/sounds together and waits one second from actual completion before enabling collection. Captures exercise rejected early clicks through the normal UI."
+   ]
+ }
+diff --git a/content/sfx-runtime.json b/content/sfx-runtime.json
+index 6ce6185..c9725c8 100644
+--- a/content/sfx-runtime.json
++++ b/content/sfx-runtime.json
+@@ -3898,10 +3898,65 @@
+           "wave_sha256": "d926e6d94d32cdabc5ea50c5d1ac1366c10b1760486c2286c7383dae20182344"
+         }
+       ]
++    },
++    {
++      "id": "UI_Star_1",
++      "gain": 1.0,
++      "channel": 1,
++      "variants": [
++        {
++          "clip_sha256": "800f999ef133e0d68b60df4d0c91bb012412729ca32fa0d51013c87aa557450b",
++          "ogg": "assets/audio/800f999ef133e0d68b60df4d.ogg",
++          "ogg_sha256": "ba2a0cb46ab844f73b661e843cbdcd95dd1198d496c7d633e1b126fe593feb86",
++          "pcm_sha256": "ac0a4190e3299fbebddef987bc813a20a94f67b1ed3e12b232be1e7a844638a9",
++          "frames": 53220,
++          "channels": 1,
++          "sample_rate": 44100,
++          "wave": "assets/audio/800f999ef133e0d68b60df4d-sfx.wav",
++          "wave_sha256": "24006e2ba99a5591fd0c0af8c441fe491cd585331f62bc28e90bf2d2df72ffff"
++        }
++      ]
++    },
++    {
++      "id": "UI_Star_2",
++      "gain": 1.0,
++      "channel": 1,
++      "variants": [
++        {
++          "clip_sha256": "b27814649f6924383f2006a5c8eef0ae9c9d6a9674bf5c5dd17e3611f188256c",
++          "ogg": "assets/audio/b27814649f6924383f2006a5.ogg",
++          "ogg_sha256": "05ce1f31200b20c25dac6da29da44588f01402dbe40b20af30ed1c54b4d2c878",
++          "pcm_sha256": "1410e3be36294f8236a923fd2aa0661365be0b97dcfb100c9a9bde14dd28057d",
++          "frames": 61377,
++          "channels": 1,
++          "sample_rate": 44100,
++          "wave": "assets/audio/b27814649f6924383f2006a5-sfx.wav",
++          "wave_sha256": "8a5b64b36052ed1d10f61358245b2318a8cbce186535bca1a79c939b662663cc"
++        }
++      ]
++    },
++    {
++      "id": "UI_Star_3",
++      "gain": 1.0,
++      "channel": 1,
++      "variants": [
++        {
++          "clip_sha256": "f9060b9d476be68bc2c3721ea7ffc4faf28292869e552f9d735dc861e3f5ab09",
++          "ogg": "assets/audio/f9060b9d476be68bc2c3721e.ogg",
++          "ogg_sha256": "51648d1baa181f523cd6988c8c4afd165e3ccae4e6d7247f517923cdb004a274",
++          "pcm_sha256": "c80b88ba0a2d77758aa28ab0ad93bb9e65e9364c3d296a869b388a365240681f",
++          "frames": 94397,
++          "channels": 1,
++          "sample_rate": 44100,
++          "wave": "assets/audio/f9060b9d476be68bc2c3721e-sfx.wav",
++          "wave_sha256": "7d79fb1f19f5311005633be4a327b5f4e1353bd9f8e0b5eda4221f2a170aa5a5"
++        }
++      ]
+     }
+   ],
+   "actor_cues_sha256": "e7eb14bfe592ab9b1d9be0559d4c9747f241690abe06f88ebbba18b57df1be14",
+   "reward_cues_sha256": "1c019b1fbe947e23e584c40ff1990b1fc2870f26d1a78dc34c88afc6a80a6157",
++  "star_cues_sha256": "cac70648eeeb010876ec236164810b2f155ff92333199ef6a847c3089f8c01c9",
+   "limitations": [
+     "Initial generic button routing; exact authored per-control cues remain pending.",
+     "Native buses, spatialization, pitch/priority, looping ambient cues and full presentation parity remain pending.",
+diff --git a/content/star-gain-original.json b/content/star-gain-original.json
+index 02fa89f..02a676d 100644
+--- a/content/star-gain-original.json
++++ b/content/star-gain-original.json
+@@ -169,7 +169,7 @@
+       "clip_sha256": "800f999ef133e0d68b60df4d0c91bb012412729ca32fa0d51013c87aa557450b",
+       "frames": 53220,
+       "sample_rate": 44100,
+-      "runtime_status": "Available source audio; playback routing remains future work."
++      "runtime_status": "Original cue configuration verified against the audio catalog."
+     },
+     {
+       "id": "UI_Star_2",
+@@ -187,7 +187,7 @@
+       "clip_sha256": "b27814649f6924383f2006a5c8eef0ae9c9d6a9674bf5c5dd17e3611f188256c",
+       "frames": 61377,
+       "sample_rate": 44100,
+-      "runtime_status": "Available source audio; playback routing remains future work."
++      "runtime_status": "Original cue configuration verified against the audio catalog."
+     },
+     {
+       "id": "UI_Star_3",
+@@ -205,7 +205,7 @@
+       "clip_sha256": "f9060b9d476be68bc2c3721ea7ffc4faf28292869e552f9d735dc861e3f5ab09",
+       "frames": 94397,
+       "sample_rate": 44100,
+-      "runtime_status": "Available source audio; playback routing remains future work."
++      "runtime_status": "Original cue configuration verified against the audio catalog."
+     }
+   ],
+   "sound_manager": {
+diff --git a/crates/epic-client/src/main.rs b/crates/epic-client/src/main.rs
+index e54fce2..08f9884 100644
+--- a/crates/epic-client/src/main.rs
++++ b/crates/epic-client/src/main.rs
+@@ -21,6 +21,7 @@ mod sound_cues;
+ mod ui_motion;
+ mod ui_skin;
+ mod victory_stars;
++mod victory_playback;
+ use characters::{Actor, CharacterArt};
+ use epic_core::effects::{Side, Source};
+ use presentation::Presentation;
+@@ -596,6 +597,7 @@ async fn main() {
+     let mut reward_started_at = 0.;
+     let mut reward_motion = reward_motion::RewardMotion::default();
+     let mut victory_clock = victory_stars::VictoryClock::default();
++    let mut victory_playback = victory_playback::VictoryPlayback::default();
+     let mut mode = Mode::Attack;
+     let target = render_target(W as u32, H as u32);
+     target.texture.set_filter(FilterMode::Linear);
+@@ -641,6 +643,8 @@ async fn main() {
+     #[cfg(not(target_arch = "wasm32"))]
+     let mut capture_index = if hud_capture { 52usize } else { 0usize };
+     #[cfg(not(target_arch = "wasm32"))]
++    let mut capture_score_frame = 0u32;
++    #[cfg(not(target_arch = "wasm32"))]
+     let mut hud_target = 0usize;
+     #[cfg(not(target_arch = "wasm32"))]
+     let mut capture_opened_resources = false;
+@@ -1559,6 +1563,7 @@ async fn main() {
+         }
+         if screen != Screen::Battle {
+             victory_clock.observe(false, ui_now);
++            victory_playback.reset();
+         }
+         let mut changed = false;
+         let mut toggle_music = false;
+@@ -3160,7 +3165,11 @@ async fn main() {
+                     );
+                     #[cfg(not(target_arch = "wasm32"))]
+                     let victory_elapsed = if automated_capture && !hud_capture {
+-                        2.
++                        if exercise_score && capture_index == 6 {
++                            capture_score_frame as f32
++                        } else {
++                            2.
++                        }
+                     } else {
+                         victory_elapsed
+                     };
+@@ -3183,6 +3192,15 @@ async fn main() {
+                     } else {
+                         victory_elapsed
+                     };
++                    if fight.outcome == Outcome::Won && !presentation.busy(presentation_now) {
++                        if let Some(score) = fight.result_score() {
++                            for index in victory_playback.update(score, victory_elapsed) {
++                                sound_effects.cue(["UI_Star_1", "UI_Star_2", "UI_Star_3"][index]);
++                            }
++                        }
++                    } else {
++                        victory_playback.reset();
++                    }
+                     if (fight.outcome == Outcome::Won || fight.outcome == Outcome::Lost)
+                         && !presentation.busy(presentation_now)
+                     {
+@@ -3221,7 +3239,7 @@ async fn main() {
+                         if won {
+                             if let Some(score) = fight.result_score() {
+                                 victory_stars::draw(
+-                                    score,
++                                    &victory_playback.gains(),
+                                     victory_elapsed,
+                                     vec2(550., 390.),
+                                     0.65,
+@@ -3230,11 +3248,7 @@ async fn main() {
+                                     &format!(
+                                         "{} / 3 stars  |  {} points",
+                                         score.stars,
+-                                        victory_stars::score_points(
+-                                            score.points.max(0) as u32,
+-                                            score.per_star,
+-                                            victory_elapsed,
+-                                        )
++                                        victory_playback.points()
+                                     ),
+                                     345.,
+                                     455.,
+@@ -3278,7 +3292,7 @@ async fn main() {
+                             } else {
+                                 "Return to camp"
+                             },
+-                            true,
++                            !won || victory_playback.ready(),
+                         ) {
+                             if won {
+                                 match fight.claim(&mut profile) {
+@@ -3388,8 +3402,14 @@ async fn main() {
+             let score = battle.as_ref().unwrap().result_score().unwrap();
+             assert_eq!(score.points, 24000);
+             assert_eq!(score.stars, 3);
+-            assert_eq!(profile.stars[0], 3);
+-            assert_eq!(battle.as_ref().unwrap().outcome, Outcome::Claimed);
++            if victory_playback.ready() {
++                assert_eq!(profile.stars[0], 3);
++                assert_eq!(battle.as_ref().unwrap().outcome, Outcome::Claimed);
++                assert_eq!(screen, Screen::Rewards);
++            } else {
++                assert_eq!(battle.as_ref().unwrap().outcome, Outcome::Won);
++                assert_eq!(screen, Screen::Battle, "Early reward clicks must be rejected");
++            }
+         }
+         #[cfg(not(target_arch = "wasm32"))]
+         if capture_dir.is_some() && exercise_mastery && capture_index == 5 {
+@@ -3495,6 +3515,14 @@ async fn main() {
+         next_frame().await;
+         #[cfg(not(target_arch = "wasm32"))]
+         if let Some(directory) = &capture_dir {
++            if exercise_score && capture_index == 6 && screen != Screen::Rewards {
++                // Advance through real render/update frames while repeatedly
++                // clicking the disabled claim button. Export this capture only
++                // after normal playback readiness lets the real UI claim it.
++                assert!(capture_score_frame < 16, "Victory capture must become ready");
++                capture_score_frame += 1;
++                continue;
++            }
+             if capture_index == 23 && !capture_opened_resources {
+                 assert!(
+                     screen == Screen::Resources,
+diff --git a/crates/epic-client/src/sfx.rs b/crates/epic-client/src/sfx.rs
+index e960fe9..2b80eb6 100644
+--- a/crates/epic-client/src/sfx.rs
++++ b/crates/epic-client/src/sfx.rs
+@@ -183,8 +183,8 @@ pub fn check_backend() -> bool {
+             matches!(
+                 s.id,
+                 "UI_Gen_Button_Pressed" | "UI_Gen_Button_Released" | "Character_Red_Attack_1"
+-                    | "UI_Combat_WheelOfFortune_Enter" | "ui_combat_wheeloffortune_01"
+-                    | "ui_combat_wheeloffortune_basicprize_01" | "ui_combat_wheeloffortune_mainprize_01"
++                    | "ui_combat_wheeloffortune_mainprize_01"
++                    | "UI_Star_1" | "UI_Star_2" | "UI_Star_3"
+             )
+         }) {
+             // Exercise real native buffers silently; this checks API acceptance,
+@@ -226,7 +226,7 @@ mod tests {
+     use super::*;
+     #[test]
+     fn original_cues_decode_and_keep_distinct_native_gains() {
+-        assert_eq!(SOUNDS.len(), 159);
++        assert_eq!(SOUNDS.len(), 162);
+         assert_eq!(SOUNDS[0].id, "UI_Gen_Button_Pressed");
+         assert_eq!(SOUNDS[1].gain, 0.5);
+         assert!((SOUNDS[0].gain - 0.67).abs() < 0.00001);
+diff --git a/crates/epic-client/src/sfx_generated.rs b/crates/epic-client/src/sfx_generated.rs
+index bf00df9..8d40e47 100644
+--- a/crates/epic-client/src/sfx_generated.rs
++++ b/crates/epic-client/src/sfx_generated.rs
+@@ -159,4 +159,7 @@ const SOUNDS: &[Definition] = &[
+     Definition { id: "ui_combat_wheeloffortune_01", gain: f32::from_bits(0x3f800000), waves: &[include_bytes!("../../../assets/audio/fabdb9b3dea5e9ff9b5b2dd3-sfx.wav")] },
+     Definition { id: "ui_combat_wheeloffortune_basicprize_01", gain: f32::from_bits(0x3f400000), waves: &[include_bytes!("../../../assets/audio/c5377fbfacc949790ade3849-sfx.wav")] },
+     Definition { id: "ui_combat_wheeloffortune_mainprize_01", gain: f32::from_bits(0x3f400000), waves: &[include_bytes!("../../../assets/audio/b6de94a8f03a5e406ac48024-sfx.wav")] },
++    Definition { id: "UI_Star_1", gain: f32::from_bits(0x3f800000), waves: &[include_bytes!("../../../assets/audio/800f999ef133e0d68b60df4d-sfx.wav")] },
++    Definition { id: "UI_Star_2", gain: f32::from_bits(0x3f800000), waves: &[include_bytes!("../../../assets/audio/b27814649f6924383f2006a5-sfx.wav")] },
++    Definition { id: "UI_Star_3", gain: f32::from_bits(0x3f800000), waves: &[include_bytes!("../../../assets/audio/f9060b9d476be68bc2c3721e-sfx.wav")] },
+ ];
+diff --git a/crates/epic-client/src/victory_playback.rs b/crates/epic-client/src/victory_playback.rs
+new file mode 100644
+index 0000000..4f35ea8
+--- /dev/null
++++ b/crates/epic-client/src/victory_playback.rs
+@@ -0,0 +1,233 @@
++//! Frame-driven victory counting and star events from native coroutine43652.
++//! Gain clocks start when events are delivered, including after a frame stall.
++
++use epic_core::scoring::ResultScore;
++
++#[derive(Default)]
++pub struct VictoryPlayback {
++    score: Option<ResultScore>,
++    last_elapsed: Option<f32>,
++    count_started: Option<f32>,
++    points: u32,
++    gains: [Option<f32>; 3],
++    next_star: usize,
++    ready_at: Option<f32>,
++    ready: bool,
++}
++
++impl VictoryPlayback {
++    pub fn reset(&mut self) {
++        *self = Self::default();
++    }
++
++    pub fn gains(&self) -> [Option<f32>; 3] {
++        self.gains
++    }
++
++    pub fn ready(&self) -> bool {
++        self.ready
++    }
++
++    pub fn points(&self) -> u32 {
++        self.points
++    }
++
++    /// Call once per presented frame. A repeated timestamp can represent a new
++    /// coroutine resume, but a star index is emitted only once before reset.
++    pub fn update(&mut self, score: ResultScore, elapsed: f32) -> Vec<usize> {
++        let mut events = Vec::new();
++        if !elapsed.is_finite() {
++            return events;
++        }
++        if self.score != Some(score) || self.last_elapsed.is_some_and(|last| elapsed < last) {
++            self.reset();
++            self.score = Some(score);
++        }
++        self.last_elapsed = Some(elapsed);
++        if let Some(ready_at) = self.ready_at {
++            self.ready = elapsed >= ready_at;
++            return events;
++        }
++        if elapsed < 1. {
++            return events;
++        }
++        // Native captures realtime only when the intro wait resumes. A stall
++        // during entrance must postpone counting instead of skipping its start.
++        let count_started = *self.count_started.get_or_insert(elapsed);
++
++        let total = score.points.max(0) as u32;
++        let star_count = score.stars.min(3) as usize;
++        // The native resume checks the PREVIOUS count before calculating the
++        // current frame. Completion can therefore occur one frame after the
++        // label first reaches its final value.
++        if self.points >= total {
++            if self.next_star == 0 && star_count > 0 {
++                self.award(elapsed, &mut events);
++            }
++            while self.next_star < star_count && self.reached_threshold(score.per_star) {
++                self.award(elapsed, &mut events);
++            }
++            self.points = total;
++            self.ready_at = Some(elapsed + 1.);
++            return events;
++        }
++
++        self.points = crate::victory_stars::score_points(
++            total, score.per_star, 1. + elapsed - count_started,
++        ).min(total);
++        // In-progress counting awards at most one star per native resume.
++        if self.next_star < star_count && self.reached_threshold(score.per_star) {
++            self.award(elapsed, &mut events);
++        }
++        events
++    }
++
++    fn reached_threshold(&self, per_star: i32) -> bool {
++        // Invalid nonpositive thresholds use the caller's bounded star count.
++        // Widen the product so malformed thresholds cannot overflow playback.
++        self.points as i64 >= per_star as i64 * (self.next_star + 1) as i64
++    }
++
++    fn award(&mut self, elapsed: f32, events: &mut Vec<usize>) {
++        self.gains[self.next_star] = Some(elapsed);
++        events.push(self.next_star);
++        self.next_star += 1;
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    fn score(points: i32, stars: u8) -> ResultScore {
++        ResultScore {
++            points,
++            per_star: 10_000,
++            stars,
++        }
++    }
++
++    #[test]
++    fn intro_stall_starts_counting_when_the_wait_actually_resumes() {
++        let mut playback = VictoryPlayback::default();
++        let result = score(30_000, 3);
++        assert!(playback.update(result, 0.).is_empty());
++        assert!(playback.update(result, 5.).is_empty());
++        assert_eq!(playback.points(), 0);
++        assert_eq!(playback.update(result, 5.625), vec![0]);
++        assert_eq!(playback.points(), 10_000);
++        assert_eq!(playback.gains()[0], Some(5.625));
++    }
++
++    #[test]
++    fn thresholds_start_gain_clocks_on_their_delivered_frames() {
++        let mut playback = VictoryPlayback::default();
++        let result = score(30_000, 3);
++        assert!(playback.update(result, 1.).is_empty());
++        assert!(playback.update(result, 1.624).is_empty());
++        assert_eq!(playback.update(result, 1.625), vec![0]);
++        assert!(playback.update(result, 1.625).is_empty());
++        assert_eq!(playback.update(result, 2.25), vec![1]);
++        assert_eq!(playback.update(result, 2.875), vec![2]);
++        assert_eq!(playback.gains(), [Some(1.625), Some(2.25), Some(2.875)]);
++        assert_eq!(playback.points(), 30_000);
++        assert!(!playback.ready());
++    }
++
++    #[test]
++    fn frame_stall_awards_one_while_counting_then_flushes_on_completion() {
++        let mut playback = VictoryPlayback::default();
++        let result = score(30_000, 3);
++        playback.update(result, 1.);
++        assert_eq!(playback.update(result, 5.), vec![0]);
++        assert_eq!(playback.gains(), [Some(5.), None, None]);
++        // Another frame may have the same clock reading. The native completion
++        // branch flushes the remaining stars on that resume, without replaying0.
++        assert_eq!(playback.update(result, 5.), vec![1, 2]);
++        assert_eq!(playback.gains(), [Some(5.), Some(5.), Some(5.)]);
++        assert!(playback.update(result, 5.).is_empty());
++        assert!(!playback.ready());
++        playback.update(result, 5.999);
++        assert!(!playback.ready());
++        playback.update(result, 6.);
++        assert!(playback.ready());
++        assert!(playback.update(result, 20.).is_empty());
++    }
++
++    #[test]
++    fn in_progress_stall_still_awards_only_one_star_per_resume() {
++        let mut playback = VictoryPlayback::default();
++        let result = score(40_000, 3);
++        playback.update(result, 1.);
++        assert_eq!(playback.update(result, 2.875), vec![0]);
++        assert!(playback.points() < 40_000);
++        assert_eq!(playback.update(result, 2.875), vec![1]);
++        assert_eq!(playback.update(result, 2.875), vec![2]);
++        assert!(playback.update(result, 2.875).is_empty());
++        assert!(!playback.ready());
++    }
++
++    #[test]
++    fn low_and_zero_scores_receive_minimum_star_at_completion() {
++        let mut playback = VictoryPlayback::default();
++        let low = score(4_000, 1);
++        assert!(playback.update(low, 1.).is_empty());
++        assert!(playback.update(low, 1.25).is_empty());
++        assert_eq!(playback.points(), 4_000);
++        assert_eq!(playback.update(low, 1.3), vec![0]);
++        assert_eq!(playback.gains(), [Some(1.3), None, None]);
++        assert!(!playback.ready());
++        playback.update(low, 2.3);
++        assert!(playback.ready());
++
++        playback.reset();
++        let zero = score(0, 1);
++        assert!(playback.update(zero, 0.9).is_empty());
++        assert_eq!(playback.update(zero, 1.), vec![0]);
++        assert!(!playback.ready());
++        playback.update(zero, 2.);
++        assert!(playback.ready());
++    }
++
++    #[test]
++    fn score_change_backward_clock_and_explicit_reset_rearm_events() {
++        let mut playback = VictoryPlayback::default();
++        let first = score(30_000, 3);
++        assert!(playback.update(first, 1.).is_empty());
++        assert_eq!(playback.update(first, 2.), vec![0]);
++        assert!(playback.update(score(20_000, 2), 2.).is_empty());
++        assert_eq!(playback.gains(), [None; 3]);
++        assert_eq!(playback.update(score(20_000, 2), 3.), vec![0]);
++        assert!(playback.update(first, 0.).is_empty());
++        assert_eq!(playback.gains(), [None; 3]);
++        assert_eq!(playback.points(), 0);
++        assert!(playback.update(first, 1.).is_empty());
++        assert_eq!(playback.update(first, 2.), vec![0]);
++        assert!(playback.update(first, 0.5).is_empty());
++        assert_eq!(playback.gains(), [None; 3]);
++        playback.reset();
++        assert!(!playback.ready());
++        assert_eq!(playback.points(), 0);
++    }
++
++    #[test]
++    fn invalid_times_and_bounded_star_counts_do_not_duplicate_events() {
++        let mut playback = VictoryPlayback::default();
++        assert!(playback.update(score(30_000, 3), f32::NAN).is_empty());
++        assert!(playback.update(score(30_000, 3), f32::INFINITY).is_empty());
++        let no_stars = score(30_000, 0);
++        assert!(playback.update(no_stars, 5.).is_empty());
++        assert!(playback.update(no_stars, 5.).is_empty());
++        assert_eq!(playback.gains(), [None; 3]);
++
++        let malformed = ResultScore {
++            per_star: 0,
++            ..score(10, 255)
++        };
++        assert_eq!(playback.update(malformed, 1.), vec![0]);
++        assert_eq!(playback.update(malformed, 5.), vec![1]);
++        assert_eq!(playback.update(malformed, 5.), vec![2]);
++        assert!(playback.update(malformed, 5.).is_empty());
++        assert_eq!(playback.gains(), [Some(1.), Some(5.), Some(5.)]);
++    }
++}
+diff --git a/crates/epic-client/src/victory_stars.rs b/crates/epic-client/src/victory_stars.rs
+index d195a08..3d271c2 100644
+--- a/crates/epic-client/src/victory_stars.rs
++++ b/crates/epic-client/src/victory_stars.rs
+@@ -107,32 +107,10 @@ struct Pose {
+     rect: Rect,
+     saturation: f32,
+ }
+-/// Nominal threshold times on the continuous presentation clock. Native
+-/// coroutine resumption can move gains to later frames, especially after stalls.
+-fn gain_started(score: epic_core::scoring::ResultScore, index: usize) -> Option<f32> {
+-    if index >= score.stars.min(3) as usize {
+-        return None;
+-    }
+-    let points = score.points.max(0) as f32;
+-    let threshold = score.per_star as f32;
+-    if threshold <= 0. {
+-        return Some(1.);
+-    }
+-    let required = threshold * (index + 1) as f32;
+-    let pacing = original_pacing::SCORING_ANIMATION_MAX_TIME;
+-    if points >= required {
+-        Some(1. + pacing * (index + 1) as f32 / 4.)
+-    } else if index == 0 {
+-        Some(1. + pacing * (points / (threshold * 4.)))
+-    } else {
+-        None
+-    }
+-}
+-
+-fn pose(index: usize, score: epic_core::scoring::ResultScore, elapsed: f32, origin: Vec2, scale: f32) -> Pose {
++fn pose(index: usize, gains: &[Option<f32>; 3], elapsed: f32, origin: Vec2, scale: f32) -> Pose {
+     let star = &STARS[index];
+     let group = vec2(sample_keys(ENTER_X, elapsed), sample_keys(ENTER_Y, elapsed)) * scale;
+-    let gain_time = gain_started(score, index).map(|start| elapsed - start);
++    let gain_time = gains[index].map(|start| elapsed - start);
+     let earned = gain_time.is_some_and(|age| age >= 0.);
+     let gain_time = gain_time.unwrap_or(0.);
+     let (gain, saturation) = if earned {
+@@ -162,11 +140,11 @@ fn pose(index: usize, score: epic_core::scoring::ResultScore, elapsed: f32, orig
+     }
+ }
+ 
+-pub fn draw(score: epic_core::scoring::ResultScore, elapsed: f32, origin: Vec2, scale: f32) {
++pub fn draw(gains: &[Option<f32>; 3], elapsed: f32, origin: Vec2, scale: f32) {
+     TEXTURE.with(|slot| {
+         let texture = slot.get().expect("Initialized victory stars");
+         for (index, star) in STARS.iter().enumerate() {
+-            let p = pose(index, score, elapsed, origin, scale);
++            let p = pose(index, gains, elapsed, origin, scale);
+             // Blend the two original images using the recovered saturation
+             // curve. Exact original material shader equivalence is unverified.
+             for (rect, alpha) in [(star.desaturated, 1.), (star.colored, p.saturation)] {
+@@ -192,8 +170,8 @@ pub fn draw(score: epic_core::scoring::ResultScore, elapsed: f32, origin: Vec2,
+ #[cfg(test)]
+ mod tests {
+     use super::*;
+-    fn result(stars: u8) -> epic_core::scoring::ResultScore {
+-        epic_core::scoring::ResultScore { points: stars as i32 * 10_000, per_star: 10_000, stars }
++    fn gains(stars: u8) -> [Option<f32>; 3] {
++        [0, 1, 2].map(|index| (index < stars as usize).then_some(1.625 + index as f32 * 0.625))
+     }
+     fn near(a: f32, b: f32) {
+         assert!((a - b).abs() < 0.0001, "{a} != {b}");
+@@ -201,7 +179,7 @@ mod tests {
+ 
+     #[test]
+     fn gain_preserves_original_overshoot_and_parent_pivot() {
+-        let p = pose(0, result(3), 1.625 + 1. / 12., Vec2::ZERO, 1.);
++        let p = pose(0, &gains(3), 1.625 + 1. / 12., Vec2::ZERO, 1.);
+         near(p.rect.w, 178. * 1.25);
+         near(p.rect.center().x, -80. - 87. * 1.25);
+         near(p.rect.center().y, -(4. + 86. * 1.25));
+@@ -216,26 +194,13 @@ mod tests {
+     fn one_two_and_three_star_results_keep_unearned_stars_desaturated() {
+         for count in 0..=3 {
+             for (index, star) in STARS.iter().enumerate() {
+-                let p = pose(index, result(count), 5., Vec2::ZERO, 1.);
++                let p = pose(index, &gains(count), 5., Vec2::ZERO, 1.);
+                 near(p.saturation, if index < count as usize { 1. } else { 0. });
+                 near(p.rect.w, star.size[0]);
+             }
+         }
+-        near(pose(1, result(3), 2.2, Vec2::ZERO, 1.).saturation, 0.);
+-        near(pose(2, result(3), 2.8, Vec2::ZERO, 1.).saturation, 0.);
+-    }
+-
+-    #[test]
+-    fn gains_follow_score_thresholds_and_minimum_star_completion() {
+-        let three = result(3);
+-        assert_eq!((0..3).map(|i| gain_started(three, i)).collect::<Vec<_>>(),
+-            vec![Some(1.625), Some(2.25), Some(2.875)]);
+-        let low = epic_core::scoring::ResultScore { points: 4_000, per_star: 10_000, stars: 1 };
+-        near(gain_started(low, 0).unwrap(), 1.25);
+-        assert!(gain_started(low, 1).is_none());
+-        assert_eq!(gain_started(epic_core::scoring::ResultScore { points: 0, ..low }, 0), Some(1.));
+-        near(pose(0, three, 1.624, Vec2::ZERO, 1.).saturation, 0.);
+-        near(pose(0, three, 1.625 + 1. / 12., Vec2::ZERO, 1.).saturation, 1.);
++        near(pose(1, &gains(3), 2.2, Vec2::ZERO, 1.).saturation, 0.);
++        near(pose(2, &gains(3), 2.8, Vec2::ZERO, 1.).saturation, 0.);
+     }
+ 
+     #[test]
+diff --git a/handoff.txt b/handoff.txt
+index 26ff61d..aa500d9 100644
+--- a/handoff.txt
++++ b/handoff.txt
+@@ -1,3 +1,21 @@
++Victory playback and star sound checkpoint (2026-12-02)
++Frame-driven playback now records count start on the actual post-intro resume,
++awards at most one threshold star per counting update and flushes remaining
++eligible awards on completion. Stored event times drive both star gain animation
++and UI_Star_1/2/3 one-shot sounds. Reward collection waits one second after the
++actual completion update. Intro stalls postpone counting, with regression coverage.
++The native count/animation/audio event clock now replaces nominal gain sampling.
++398 Rust tests (310 core/88 client),61 recovery tests, Clippy, Windows release,
++seven concurrent native diagnostic voices and1292 captures across24 launches pass.
++The score capture advances real render/update frames and rejects early collection
++clicks before the ordinary button claims once. Save/reload reward checks pass.
++Runtime contains162 definitions/256 original WAVs. Star source manifest and packer
++regeneration reproduce their outputs. Separate DisplayScore, scoring loop, particles,
++full native frame scheduler, automatic victory/wheel choreography and Apple device
++verification remain unfinished. Renderer updates approximate coroutine resumes.
++Malformed nonpositive thresholds use bounded fallback behavior, with regression tests.
++Evidence analysis/victory-playback-checks and score-counting-evidence.json.
++
+ Victory star threshold checkpoint (2026-12-02)
+ Star gain timing now follows native43652 >=P,2P,3P score thresholds on the
+ continuous presentation clock. With shipped pacing2.5, normal gains begin
+diff --git a/tools/build_sfx_runtime.py b/tools/build_sfx_runtime.py
+index 4c23e55..2e4fbcf 100644
+--- a/tools/build_sfx_runtime.py
++++ b/tools/build_sfx_runtime.py
+@@ -1,4 +1,4 @@
+-"""Pack original button and authored actor one-shots without changing audio.json."""
++"""Pack original button, actor, reward and star one-shots from recovered bindings."""
+ import hashlib
+ import json
+ import struct
+@@ -18,8 +18,14 @@ def build():
+     authored = json.loads(cue_source.read_text(encoding='utf-8'))
+     reward_source = ROOT / 'content/reward-sound-cues.json'
+     reward = json.loads(reward_source.read_text(encoding='utf-8'))
++    star_source = ROOT / 'content/star-gain-original.json'
++    stars = json.loads(star_source.read_text(encoding='utf-8'))
++    star_sounds = {sound['id']: sound for sound in stars['sounds']}
++    if len(star_sounds) != len(stars['sounds']):
++        raise ValueError('Duplicate original star sound binding')
+     wanted = (['UI_Gen_Button_Pressed', 'UI_Gen_Button_Released']
+-              + authored['reachable_sound_ids'] + reward['runtime_sound_ids'])
++              + authored['reachable_sound_ids'] + reward['runtime_sound_ids']
++              + list(star_sounds))
+     tracks = {}
+     rust = ['// Generated by tools/build_sfx_runtime.py.', 'const SOUNDS: &[Definition] = &[']
+     for identifier in dict.fromkeys(wanted):
+@@ -30,6 +36,14 @@ def build():
+         if (sound['muted'] or sound['looping'] or not sound['one_shot']
+                 or not sound['clips'] or sound['parameters'] != [[1, 0.0]]):
+             raise ValueError('Unimplemented sound configuration: ' + identifier)
++        if identifier in star_sounds:
++            star = star_sounds[identifier]
++            if ((sound['volume'], sound['channel'], sound['parameters'], sound['asset_names'], sound['clips'])
++                    != (star['gain'], star['channel'], star['parameters'], star['asset_names'], [star['clip_sha256']])):
++                raise ValueError('Star binding differs from original sound catalog: ' + identifier)
++            clip = clips[star['clip_sha256']]
++            if (clip['sample_count'], clip['sample_rate']) != (star['frames'], star['sample_rate']):
++                raise ValueError('Star clip format differs from recovered binding: ' + identifier)
+         variants = []
+         for digest in sound['clips']:
+             if digest not in tracks:
+@@ -65,6 +79,7 @@ def build():
+         source_hash_format='UTF-8 text with LF line endings', format='EPICSFX02', sounds=rows,
+         actor_cues_sha256=hashlib.sha256(cue_source.read_text(encoding='utf-8').encode('utf-8')).hexdigest(),
+         reward_cues_sha256=hashlib.sha256(reward_source.read_text(encoding='utf-8').encode('utf-8')).hexdigest(),
++        star_cues_sha256=hashlib.sha256(star_source.read_text(encoding='utf-8').encode('utf-8')).hexdigest(),
+         limitations=['Initial generic button routing; exact authored per-control cues remain pending.',
+                      'Native buses, spatialization, pitch/priority, looping ambient cues and full presentation parity remain pending.',
+                      'Apple AVAudioPlayer implementation needs Apple SDK/device verification.']), indent=2) + '\n', encoding='utf-8')
+diff --git a/tools/recover_star_gain.py b/tools/recover_star_gain.py
+index a3f9a30..91cb648 100644
+--- a/tools/recover_star_gain.py
++++ b/tools/recover_star_gain.py
+@@ -92,7 +92,7 @@ def recover():
+                            parameters=parameters, asset_names=original['asset_names'],
+                            clip_sha256=sound_clip['sha256'], frames=sound_clip['sample_count'],
+                            sample_rate=sound_clip['sample_rate'],
+-                           runtime_status='Available source audio; playback routing remains future work.'))
++                           runtime_status='Original cue configuration verified against the audio catalog.'))
+ 
+     return dict(source_build='com.rovio.gold 3.0.27463.4821',
+                 clip=dict(source=source, path_id=2, name=parsed['name'], duration=parsed['max_key_time'],
+diff --git a/tools/smoke_sfx.py b/tools/smoke_sfx.py
+index e5dbae5..6d32bf1 100644
+--- a/tools/smoke_sfx.py
++++ b/tools/smoke_sfx.py
+@@ -32,15 +32,14 @@ def main():
+     sounds = json.loads((ROOT / 'content/sfx-runtime.json').read_text(encoding='utf-8'))['sounds']
+     for sound in sounds:
+         if sound['id'] not in ['UI_Gen_Button_Pressed', 'UI_Gen_Button_Released', 'Character_Red_Attack_1',
+-                               'UI_Combat_WheelOfFortune_Enter', 'ui_combat_wheeloffortune_01',
+-                               'ui_combat_wheeloffortune_basicprize_01', 'ui_combat_wheeloffortune_mainprize_01']:
++                               'ui_combat_wheeloffortune_mainprize_01', 'UI_Star_1', 'UI_Star_2', 'UI_Star_3']:
+             continue
+         assert f'{sound["id"]}: accepted' in output, output
+     assert 'Music and independent SFX buffers: accepted' in output, output
+     assert 'SFX concurrent completion and cleanup: passed' in output, output
+     assert result.returncode == 0 and not result.stderr, output
+     assert not (directory / 'local.data').exists(), 'Audio check wrote player preferences'
+-    print('PASS: button, Red attack and all four reward cues accepted as independent native voices beside music.')
++    print('PASS: button, Red attack, main prize and all three star cues accepted as independent native voices beside music.')
+     print('PASS: buffers completed, native cleanup succeeded, and no player save was created.')
+     print('Evidence:', directory)
+ 
+diff --git a/tools/test_recovery.py b/tools/test_recovery.py
+index 485f093..2e97bf6 100644
+--- a/tools/test_recovery.py
++++ b/tools/test_recovery.py
+@@ -30,10 +30,19 @@ class RecoveryTests(unittest.TestCase):
+     def test_original_star_gain_assets_and_native_threshold_branches(self):
+         from recover_star_gain import recover
+         report = recover()
+-        self.assertEqual(report, json.loads((ROOT/'content/star-gain-original.json').read_text(encoding='utf-8')))
++        import hashlib
++        star_data = (ROOT/'content/star-gain-original.json').read_text(encoding='utf-8')
++        runtime = json.loads((ROOT/'content/sfx-runtime.json').read_text(encoding='utf-8'))
++        self.assertEqual(hashlib.sha256(star_data.encode('utf-8')).hexdigest(), runtime['star_cues_sha256'])
++        self.assertEqual(report, json.loads(star_data))
+         self.assertEqual(report['clip']['duration'], 1.0)
+         self.assertEqual([owner['animation_id'] for owner in report['owners']], [630, 627, 631])
+         _, native, _, _, offset = self._native_evidence('score-counting-evidence.json')
++        for address, target in [(0xa48be0, 0x17755ca), (0xa49075, 0x10c6754),
++                                (0xa49399, 0x10c6754), (0xa497e4, 0x10c6754)]:
++            at = offset(address)
++            self.assertEqual(native[at], 0xe8)
++            self.assertEqual(address+5+struct.unpack_from('<i',native,at+1)[0], target)
+         for address, encoded in [(0xa49537, '6b4f0803'), (0xa4953b, '394f10'),
+                                  (0xa4953e, '0f8c'), (0xa49551, '3b4f08'),
+                                  (0xa49554, '0f8c'), (0xa48ddd, '837f1400')]:
+@@ -106,7 +115,7 @@ class RecoveryTests(unittest.TestCase):
+         original = sound_manager(Scene(Extractor()).file('level1')[0][111][1])
+         by_hash = {clip['sha256']: clip for clip in catalog['clips']}
+         decoder = AudioDecoder()
+-        self.assertEqual(len(runtime['sounds']), 159)
++        self.assertEqual(len(runtime['sounds']), 162)
+         seen = set()
+         for sound in runtime['sounds']:
+             native = next(s for s in original['sounds'] if s['id'] == sound['id'])
+@@ -132,7 +141,7 @@ class RecoveryTests(unittest.TestCase):
+                     self.assertEqual((audio.getnframes(), audio.getnchannels(), audio.getframerate(), audio.getsampwidth()),
+                                      (frames, channels, rate, 2))
+                     self.assertEqual(audio.readframes(frames), pcm)
+-        self.assertEqual(len(seen), 253)
++        self.assertEqual(len(seen), 256)
+ 
+     def test_original_reward_sound_components_entry_event_and_native_prize_branch(self):
+         import hashlib

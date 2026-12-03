@@ -79,6 +79,26 @@ impl Battle {
         self.trace_state();
         Ok(())
     }
+
+    /// In Arena PvP, knocked-out birds auto-revive every 2 rounds while the party remains active.
+    pub fn revive_pvp_knockouts(&mut self) {
+        if !self.arena || self.outcome != Outcome::Active || self.round.is_multiple_of(2) {
+            return;
+        }
+        let mut revived = Vec::new();
+        for hero in &mut self.heroes {
+            if hero.knocked_out && hero.hp <= 0 {
+                hero.hp = hero.max_hp;
+                hero.knocked_out = false;
+                hero.acted = false;
+                revived.push(hero.name.clone());
+            }
+        }
+        if !revived.is_empty() {
+            self.say(format!("Arena revival: {} returned!", revived.join(", ")));
+            self.trace_state();
+        }
+    }
 }
 
 #[cfg(test)]

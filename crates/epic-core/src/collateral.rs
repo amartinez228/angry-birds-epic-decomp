@@ -82,9 +82,10 @@ impl Battle {
             // Native reads ModifiedAttack afresh and ignores the callback's
             // primary-damage argument. Primary death/shield/overkill cannot
             // reduce this damage base. Source death does not cancel this hook.
-            let power = self.collateral_unit(source).attack_value();
-            let amount = crate::percent(power, skill.parameter("collateral_damage_in_percent", 0.));
-            let damage = self.collateral_unit_mut(target).damage(amount);
+            let power = self.collateral_unit(source).attack_float_value();
+            let raw = power * skill.parameter("collateral_damage_in_percent", 0.) / 100.;
+            let amount = self.collateral_unit(target).damage_amount(raw);
+            let damage = self.collateral_unit_mut(target).receive_normalized_damage(amount);
             total += damage;
             let retaliation = self
                 .collateral_unit(target)
@@ -129,7 +130,8 @@ impl Battle {
         ) {
             let rolled = (self.random_index(1_000_000) as f32) < chance * 10000.;
             if rolled && self.collateral_unit(target).alive() {
-                self.collateral_unit_mut(target).effects.apply(
+                self.apply_target_effect(
+                    target,
                     skill.id,
                     source,
                     skill.parameter("stun_duration", 0.) as i32,
@@ -143,6 +145,142 @@ impl Battle {
             }
         }
         self.trace_state();
+    }
+
+    /// Applies an effect to `target`, honoring `MirrorDebuffsSkill` blessings on curses.
+    pub(crate) fn apply_target_effect(
+        &mut self,
+        target: Source,
+        skill_id: &'static str,
+        source: Source,
+        turns: i32,
+        kind: EffectKind,
+    ) {
+        if turns == 0 {
+            return;
+        }
+        if kind.is_curse() {
+            if self.collateral_unit(target).effects.is_immune_to_curses() {
+                return;
+            }
+            if matches!(kind, EffectKind::Taunt(_))
+                && self.collateral_unit(target).effects.is_immune_to_taunt()
+            {
+                return;
+            }
+            let resist_chances = self.collateral_unit(target).effects.curse_resist_chances();
+            for chance in resist_chances {
+                if self.roll_percent(chance) {
+                    return;
+                }
+            }
+            let mirrors = self.collateral_unit(target).effects.mirror_debuffs();
+            let mut blocked = false;
+            for (chance, immune) in mirrors {
+                if self.roll_percent(chance) {
+                    if self.collateral_unit(source).alive() {
+                        self.collateral_unit_mut(source)
+                            .effects
+                            .apply(skill_id, target, turns, kind);
+                    }
+                    if immune {
+                        blocked = true;
+                    }
+                }
+            }
+            if blocked {
+                return;
+            }
+        }
+        self.collateral_unit_mut(target)
+            .effects
+            .apply(skill_id, source, turns, kind);
+    }
+
+    /// Triggers `AttackAndApplyAoeCurse` (`EffectType 0x23`): when a cursed unit
+    /// takes damage, every other living ally in its faction takes `damage_spread%`.
+    pub(crate) fn trigger_aoe_curse(&mut self, target: Source, damage_taken: i32) -> i32 {
+        if damage_taken <= 0 {
+            return 0;
+        }
+        let spreads = self.collateral_unit(target).effects.aoe_curse_spreads();
+        if spreads.is_empty() {
+            return 0;
+        }
+        let len = match target.side {
+            Side::Birds => self.heroes.len(),
+            Side::Pigs => self.enemies.len(),
+        };
+        let mut total = 0;
+        for spread in spreads {
+            let raw = damage_taken as f32 * (spread / 100.);
+            for index in 0..len {
+                if index == target.index {
+                    continue;
+                }
+                let ally = Source {
+                    side: target.side,
+                    index,
+                };
+                if !self.collateral_unit(ally).alive() {
+                    continue;
+                }
+                let hit = self.collateral_unit(ally).damage_amount(raw);
+                let dealt = self.collateral_unit_mut(ally).receive_normalized_damage(hit);
+                total += dealt;
+                self.say(format!(
+                    "AoE curse spreads {dealt} damage to {}.",
+                    self.collateral_unit(ally).name
+                ));
+            }
+        }
+        self.trace_state();
+        total
+    }
+
+    /// Triggers `AttackAndApplyVolleySkill` (`EffectType 0x22`): when a cursed
+    /// unit takes damage, it takes an extra `volley_in_percent%` of that damage.
+    pub(crate) fn trigger_volley(&mut self, target: Source, damage_taken: i32) -> i32 {
+        if damage_taken <= 0 {
+            return 0;
+        }
+        let percents = self.collateral_unit(target).effects.volley_percents();
+        if percents.is_empty() {
+            return 0;
+        }
+        let mut total = 0;
+        for percent in percents {
+            if !self.collateral_unit(target).alive() {
+                break;
+            }
+            let raw = damage_taken as f32 * (percent / 100.);
+            let hit = self.collateral_unit(target).damage_amount(raw);
+            let dealt = self.collateral_unit_mut(target).receive_normalized_damage(hit);
+            total += dealt;
+            self.say(format!(
+                "Volley deals {dealt} extra damage to {}.",
+                self.collateral_unit(target).name
+            ));
+        }
+        self.trace_state();
+        total
+    }
+
+    /// Checks attacker `MissChance` curses and defender `EvadeChance` blessings.
+    pub(crate) fn attack_missed(&mut self, attacker: Source, defender: Source) -> bool {
+        let miss_chances = self.collateral_unit(attacker).effects.miss_chances();
+        for chance in miss_chances {
+            if self.roll_percent(chance) {
+                return true;
+            }
+        }
+        let evade_chances = self.collateral_unit(defender).effects.evade_chances();
+        for chance in evade_chances {
+            if self.roll_percent(chance) {
+                return true;
+            }
+        }
+        false
     }
 }
 

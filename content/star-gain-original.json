@@ -1,0 +1,221 @@
+{
+  "source_build": "com.rovio.gold 3.0.27463.4821",
+  "clip": {
+    "source": "sharedassets10.assets",
+    "path_id": 2,
+    "name": "Star_Gained",
+    "duration": 1.0,
+    "wrap": 1,
+    "sha256": "4b669ee1dd095783fcc79f0101c50edcfd2125701e54daacdaf6d630d9402533"
+  },
+  "controller": {
+    "source": "level10",
+    "path_id": 1019,
+    "sha256": "f44f14920d56ace5d2ffd8e62630008dc13e5748374e368ec6b89396654140e2"
+  },
+  "owners": [
+    {
+      "source": "level10",
+      "animation_id": 630,
+      "animation_sha256": "4a96f9243aec804521d09bc43af0e37140ea4038de46c3bc8c85f7e266a81cd4",
+      "game_object": 28,
+      "game_object_name": "Star_1",
+      "controller_pointer_offset": 408
+    },
+    {
+      "source": "level10",
+      "animation_id": 627,
+      "animation_sha256": "50c9819141f33d7f5308aa15e0257c7b208bd5c463b881e1d7b730c559f859bf",
+      "game_object": 7,
+      "game_object_name": "Star_2",
+      "controller_pointer_offset": 420
+    },
+    {
+      "source": "level10",
+      "animation_id": 631,
+      "animation_sha256": "af5cf1e0942f11e7cbf26de2b88df3641f40510140a6d6ce30c91d87129f59f5",
+      "game_object": 31,
+      "game_object_name": "Star_3",
+      "controller_pointer_offset": 432
+    }
+  ],
+  "channels": [
+    {
+      "key": "gain_x",
+      "path": "",
+      "keys": [
+        [
+          0.0,
+          1.0,
+          4.221609115600586,
+          4.221609115600586
+        ],
+        [
+          0.0833333358168602,
+          1.25,
+          0.0,
+          0.0
+        ],
+        [
+          0.125,
+          1.25,
+          0.0,
+          0.0
+        ],
+        [
+          0.2083333283662796,
+          0.8999999761581421,
+          0.0,
+          0.0
+        ],
+        [
+          0.3333333134651184,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "matches_visual_reference": true
+    },
+    {
+      "key": "gain_y",
+      "path": "",
+      "keys": [
+        [
+          0.0,
+          1.0,
+          4.093369960784912,
+          4.093369960784912
+        ],
+        [
+          0.0833333358168602,
+          1.25,
+          0.0,
+          0.0
+        ],
+        [
+          0.125,
+          1.25,
+          0.0,
+          0.0
+        ],
+        [
+          0.2083333283662796,
+          0.8999999761581421,
+          0.0,
+          0.0
+        ],
+        [
+          0.3333333134651184,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "matches_visual_reference": true
+    },
+    {
+      "key": "saturation",
+      "path": "Star",
+      "keys": [
+        [
+          0.0,
+          0.0,
+          3.000000238418579,
+          12.00000286102295
+        ],
+        [
+          0.08333331346511841,
+          1.0,
+          12.00000286102295,
+          -0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "matches_visual_reference": true
+    }
+  ],
+  "sounds": [
+    {
+      "id": "UI_Star_1",
+      "gain": 1.0,
+      "channel": 1,
+      "parameters": [
+        [
+          1,
+          0.0
+        ]
+      ],
+      "asset_names": [
+        "ui_star_1"
+      ],
+      "clip_sha256": "800f999ef133e0d68b60df4d0c91bb012412729ca32fa0d51013c87aa557450b",
+      "frames": 53220,
+      "sample_rate": 44100,
+      "runtime_status": "Original cue configuration verified against the audio catalog."
+    },
+    {
+      "id": "UI_Star_2",
+      "gain": 1.0,
+      "channel": 1,
+      "parameters": [
+        [
+          1,
+          0.0
+        ]
+      ],
+      "asset_names": [
+        "ui_star_2"
+      ],
+      "clip_sha256": "b27814649f6924383f2006a5c8eef0ae9c9d6a9674bf5c5dd17e3611f188256c",
+      "frames": 61377,
+      "sample_rate": 44100,
+      "runtime_status": "Original cue configuration verified against the audio catalog."
+    },
+    {
+      "id": "UI_Star_3",
+      "gain": 1.0,
+      "channel": 1,
+      "parameters": [
+        [
+          1,
+          0.0
+        ]
+      ],
+      "asset_names": [
+        "ui_star_3"
+      ],
+      "clip_sha256": "f9060b9d476be68bc2c3721ea7ffc4faf28292869e552f9d735dc861e3f5ab09",
+      "frames": 94397,
+      "sample_rate": 44100,
+      "runtime_status": "Original cue configuration verified against the audio catalog."
+    }
+  ],
+  "sound_manager": {
+    "source": "level1",
+    "path_id": 111,
+    "sha256": "73fbbab42da21989add67f15d3c622dab498486cc6cdcfde4b0023c6cda13355"
+  },
+  "limitations": [
+    "Native star trigger timing and frame-quantized playback require separate recovery.",
+    "Curve equality preserves separate original Unity5.6 and Unity6 visual provenance.",
+    "Sound configurations are recorded for future routing; this recovery packs no audio."
+  ]
+}

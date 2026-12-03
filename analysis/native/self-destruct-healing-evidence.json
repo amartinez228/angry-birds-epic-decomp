@@ -1,0 +1,60 @@
+{
+  "native_sha256": "d2f3744be679b3cb3cae4095799225dc0d677ab8e8a30e7d67e0079cf179fe19",
+  "metadata_sha256": "a4dcf49bce8425947cc92980cefcd99cb8eb1ebfa2e865957faa7a00866934cf",
+  "disassembly_hash_format": "UTF-8 text with LF line endings",
+  "methods": [
+    {
+      "metadata_index": 38760,
+      "method": "ABH.GameDatas.Battle.Skills.SelfDestructAndHeal::Init",
+      "address": 21084227,
+      "disassembly": "38760.asm",
+      "sha256": "f75c2d5373fce44bfc6d776f98cc808aa427d28ceb20c35befd8ce8b076eec8c"
+    },
+    {
+      "metadata_index": 38765,
+      "method": "ABH.GameDatas.Battle.Skills.SelfDestructAndHeal+<DoAction>c__Iterator0::MoveNext",
+      "address": 21085514,
+      "disassembly": "38765.asm",
+      "sha256": "3de804543167d7667234eb8b47a589109c1a89540295bf7de10229935cb77023"
+    },
+    {
+      "metadata_index": 38771,
+      "method": "ABH.GameDatas.Battle.Skills.SelfDestructAndHeal+<DoAction>c__Iterator0+<DoAction>c__AnonStorey1::<>m__0",
+      "address": 21087687,
+      "disassembly": "38771.asm",
+      "sha256": "8056d01b0b5ca7d2d39279a8112a3072c4f1b5b400f2013c69fee89e346acdba"
+    },
+    {
+      "metadata_index": 40966,
+      "method": "ABH.Services.Logic.BattleService::HealCurrentTurn",
+      "address": 5284271,
+      "disassembly": "40966.asm",
+      "sha256": "0c5c789f3326bc2117a1ce6587d89a3c1591cb233efe5f2d6008f6e2276ee1ac"
+    }
+  ],
+  "field_layout": "fields-38760-38765.json",
+  "findings": [
+    "Init38760 reads only health_in_percent at+0x3c, charge at+0x40 and all key presence at+0x44. It does not read invoker, first_target, additional_percent_on_target or cleanse options.",
+    "MoveNext38765 calls EvaluateCharge at0x141bf52 before target collection/healing. m_All at0x141bf90 chooses a faction-filtered list; otherwise iterator.target is added at0x141c03d..0x141c055. Predicate38771 compares recipient/source faction via ICombatant slot47; it has no positive-HP test.",
+    "Each recipient is read at0x141c14e/0x141c168. Its ModifiedHealth is fetched via ICombatant slot25 at0x141c1a0..0x141c1cc and kept as f32.0x141c205 multiplies it by m_HealthInPercent;0x141c20a divides by100.",
+    "0x141c237..0x141c27d queues that raw value with ICombatant.HealDamage slot112.0x141c2ba branches back to0x141c0c2, which calls HealCurrentTurn40966 at0x141c10b before advancing the recipient index. There is no zero-percentage guard or cleanse/chance operation.",
+    "After the recipient loop ends, the caster CurrentHealth is read via slot31 at0x141c33e..0x141c36a. It is queued as self-damage through ICombatant.ReceiveDamage slot111 at0x141c3aa..0x141c3f0. DealDamageFromCurrentTurn is called at0x141c452, followed by caster gameObject.SetActive(false) at0x141c4e6.",
+    "The current change recovers healing rules only. Its existing caster hp=0 disappearance approximation is retained; native self-damage/perk/death/visibility scheduling is now explicitly documented as unfinished."
+  ],
+  "runtime_change": "Dedicated SelfDestructAndHeal pig support branch uses recipient effective_max_hp float, always queues/resolves percentage healing including zero, honors all-key presence or selected target, and avoids unrelated templates health-base/bonus/cleanse flags. Keeps current living-recipient filter, charge model and caster disappearance approximation.",
+  "regressions": [
+    "All three original Healing Flash/Healing Egg variants use each recipients fractional health",
+    "Native rounding before healing curses; negative effects retained",
+    "Zero percentage drains queued contributions, including caster queue, before disappearance",
+    "Unrelated invoker/first-target/bonus/cleanse options are ignored",
+    "No-all fallback heals only selected recipient",
+    "Explicit integer maximum-health overrides retained",
+    "Charge wait/release reads updated recipient health"
+  ],
+  "limitations": [
+    "Native all predicate filters faction only; runtime living-recipient participation filter remains. Native defeated-recipient/knockout eligibility remains unresolved.",
+    "Caster self-damage is still approximated by hp=0. Full ReceiveDamage/DealDamageFromCurrentTurn modifiers, perk/death/Undead behavior, rage, ordering and GameObject visibility must be recovered before replacing it.",
+    "Native charge/initiative timing and original animation/effect choreography remain unfinished. The release regression protects the existing charge clock, not full native timing equivalence.",
+    "Full HealCurrentTurn triggers, fractional HP/caps/buffs, heal links, scene/layout/platform fidelity and original playthrough comparison remain unfinished."
+  ]
+}

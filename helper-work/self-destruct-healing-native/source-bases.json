@@ -1,0 +1,11 @@
+{
+  "base_commit": "f63281ff7901d835a4340a6746eb011c7031569f",
+  "files": [
+    {
+      "path": "crates/epic-core/src/enemy.rs",
+      "base_sha256_utf8_lf": "659702eb39d862dbbfdaaee17bbe503b59885265663e3719e9f6b498e473823e",
+      "new_sha256_utf8_lf": "3c3d487782a55f51ef8b1d845ff5bf6652e89f2147404b41f15fd7e7678fcf82"
+    }
+  ],
+  "patch_sha256": "8d9eed17d4b9fdff5eccbecfaf307eaa0121911fa881a1774b91448dc55f96c9"
+}

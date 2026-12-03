@@ -21,4 +21,22 @@ pub const MUSIC: &[MusicDefinition] = &[
     MusicDefinition { id: "music_battle_lose", looping: false, tracks: &[
         MusicTrack { name: "BattleLost", wave: include_bytes!("../../../assets/audio/27fccd5cb7b09553c90d494b.wav") },
     ] },
+    MusicDefinition { id: "music_battle_03", looping: true, tracks: &[
+        MusicTrack { name: "Battle_04", wave: include_bytes!("../../../assets/audio/13da164c2f717fc98e22758d.wav") },
+    ] },
+    MusicDefinition { id: "music_battle_04", looping: true, tracks: &[
+        MusicTrack { name: "Battle_05", wave: include_bytes!("../../../assets/audio/8a6cf8162c2d4abec25fd839.wav") },
+    ] },
+    MusicDefinition { id: "Movie_Battle", looping: true, tracks: &[
+        MusicTrack { name: "Movie_Battle", wave: include_bytes!("../../../assets/audio/4f4391352aa48ebdc1836acf.wav") },
+    ] },
+    MusicDefinition { id: "SonicDash_Battle", looping: true, tracks: &[
+        MusicTrack { name: "SonicDash_Battle", wave: include_bytes!("../../../assets/audio/26135226bbe033c036632c51.wav") },
+    ] },
+    MusicDefinition { id: "SonicDash_Bossbattle_Zazz", looping: true, tracks: &[
+        MusicTrack { name: "SonicDash_Bossbattle_Zazz", wave: include_bytes!("../../../assets/audio/e0956b33a2a1629f9ce38c0d.wav") },
+    ] },
+    MusicDefinition { id: "SonicDash_Bossbattle_Eggman", looping: true, tracks: &[
+        MusicTrack { name: "SonicDash_Bossbattle_Eggman", wave: include_bytes!("../../../assets/audio/fbe0b7739691fe381e68adcc.wav") },
+    ] },
 ];

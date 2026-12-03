@@ -1,0 +1,89 @@
+{
+  "native_sha256": "d2f3744be679b3cb3cae4095799225dc0d677ab8e8a30e7d67e0079cf179fe19",
+  "metadata_sha256": "a4dcf49bce8425947cc92980cefcd99cb8eb1ebfa2e865957faa7a00866934cf",
+  "disassembly_hash_format": "UTF-8 text with LF line endings",
+  "methods": [
+    {
+      "metadata_index": 31990,
+      "class": "BattleMgr+<DoNextStep>c__IteratorB",
+      "method": "MoveNext",
+      "address": 16388383,
+      "disassembly": "31990.asm",
+      "sha256": "9e0b7bbed29a83035abdd714f1841d80363649c04b86b1eb2a8019fe201e0df9"
+    },
+    {
+      "metadata_index": 40966,
+      "class": "ABH.Services.Logic.BattleService",
+      "method": "HealCurrentTurn",
+      "address": 5284271,
+      "disassembly": "40966.asm",
+      "sha256": "0c5c789f3326bc2117a1ce6587d89a3c1591cb233efe5f2d6008f6e2276ee1ac"
+    },
+    {
+      "metadata_index": 40965,
+      "class": "ABH.Services.Logic.BattleService",
+      "method": "DealDamageFromCurrentTurn",
+      "address": 5279009,
+      "disassembly": "40965.asm",
+      "sha256": "c88e5c9f3ce5b21738dc3a9e3d6c74ce565e050126fb89c04a1652ae8ac8f3df"
+    },
+    {
+      "metadata_index": 34825,
+      "class": "ABH.GameDatas.Battle.BattleGameData",
+      "method": "RaiseBirdsTurnStarted",
+      "address": 15481450,
+      "disassembly": "34825.asm",
+      "sha256": "837f1cb3a632f0957172d449e74e9fb389525caa74def574c813b24e3b8ade32"
+    },
+    {
+      "metadata_index": 34826,
+      "class": "ABH.GameDatas.Battle.BattleGameData",
+      "method": "RaisePigsTurnStarted",
+      "address": 15481553,
+      "disassembly": "34826.asm",
+      "sha256": "93aaa25a280308862337df85f85b429125d9cfc853ba1e6b5d4d3bbb353d7fad"
+    }
+  ],
+  "periodic_branches": [
+    {
+      "trigger_instruction": 16396038,
+      "apply_effects_call": 16396048,
+      "heal_call": 16396171,
+      "damage_call": 16396276
+    },
+    {
+      "trigger_instruction": 16400230,
+      "apply_effects_call": 16400240,
+      "heal_call": 16400363,
+      "damage_call": 16400469
+    }
+  ],
+  "targets": {
+    "apply_effects": 5277763,
+    "heal": 5284271,
+    "damage": 5279009
+  },
+  "faction_event_calls": [
+    {
+      "call": 16389017,
+      "target": 15481450,
+      "name": "RaiseBirdsTurnStarted"
+    },
+    {
+      "call": 16389845,
+      "target": 15481553,
+      "name": "RaisePigsTurnStarted"
+    }
+  ],
+  "findings": [
+    "Original BattleMgr.DoNextStep.MoveNext31990 contains both faction event calls and two periodic-processing branches.",
+    "Both periodic branches call ApplyEffectsOnTriggerType(trigger4), then HealCurrentTurn(ignoreZero=true), then DealDamageFromCurrentTurn. On the ordinary successful path these calls are sequential without a coroutine yield between them.",
+    "Runtime now uses one periodic-effects helper for both factions, resolving existing healing queue/reductions/cap before applying existing poison magnitude. Healing can prevent otherwise-lethal poison; overheal is capped before damage, not netted.",
+    "No change made to advance_effect_clock or faction expiry placement based on the helper submission."
+  ],
+  "limitations": [
+    "Full faction-start/expiry/coroutine and initiative ordering remains unresolved; native final pig tick is not claimed established.",
+    "Poison magnitude, direct HP subtraction, source participation/knockout transitions, damage triggers/perks and fractional HP remain the existing incomplete models.",
+    "Runtime phase-level periodic processing remains an approximation of the original scheduler; this change only establishes healing-before-damage order within that processing."
+  ]
+}

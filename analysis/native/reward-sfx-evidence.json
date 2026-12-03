@@ -1,0 +1,52 @@
+{
+  "native_sha256": "d2f3744be679b3cb3cae4095799225dc0d677ab8e8a30e7d67e0079cf179fe19",
+  "metadata_sha256": "a4dcf49bce8425947cc92980cefcd99cb8eb1ebfa2e865957faa7a00866934cf",
+  "disassembly_hash_format": "UTF-8 text with LF line endings",
+  "methods": [
+    {
+      "metadata_index": 31828,
+      "method": "OnTriggerEventFired",
+      "address": 17596648,
+      "disassembly": "31828.asm",
+      "sha256": "846d5a015ecf36f664abe377fb614f0863f71ee81e85bb6b25845e1bf13fb683",
+      "class": "SoundTriggerList"
+    },
+    {
+      "metadata_index": 31829,
+      "method": "OnTriggerEventStop",
+      "address": 17597144,
+      "disassembly": "31829.asm",
+      "sha256": "9936fe386c8586edb58c783e1515a803870d34556f9948f5f487520215e14db2",
+      "class": "SoundTriggerList"
+    },
+    {
+      "metadata_index": 31831,
+      "method": "PlaySound",
+      "address": 16930226,
+      "disassembly": "31831.asm",
+      "sha256": "e22839f1e93a592da7b8e701eec958e279e011161b8021a2fb1e7b19fb7c85c2",
+      "class": "TriggerSoundByAnimation"
+    },
+    {
+      "metadata_index": 43664,
+      "method": "MoveNext",
+      "address": 10780141,
+      "disassembly": "43664.asm",
+      "sha256": "b2676ed8945d5a8592f6658dec7d869ceb20341dab5eeed169bb94fe33a9d1fd",
+      "class": "BattleResultWon+<SpinWheelSequence>c__Iterator5"
+    }
+  ],
+  "enums": {},
+  "findings": [
+    "Original level10 Popup_BattleWon SoundTriggerList1021 owns exact wheel_spinning, score_counting, reward_main and reward_base bindings. Native31828 compares tags exactly and plays all matches;31829 stops all matches.",
+    "Original sharedassets10.assets clip18 plays UI_Combat_WheelOfFortune_Enter at0.1666666716337204 seconds through descendant Animation632 and TriggerSoundByAnimation851.",
+    "Native43664 starts StartSpinning then fires wheel_spinning. It selects reward_main for stars>0 and index0, or stars>=2/index7, or stars>=3/index6. All other paths select reward_base.",
+    "UI_Wheel is a separate direct native key absent from the catalog. Its returned handle is stopped by interface dispatch; the mapped wheel_spinning one-shot is not explicitly stopped in this coroutine.",
+    "The receipt routes original one-shot cues using current provisional entry/spin/end phases. Rerolls reset cue latches; page changes do not replay cues. No loot, save or economy rules change.",
+    "Retained actor reactions now reschedule only sounds after overriding actions end, matching resumed visuals. Real ZombiePig resurrection regression confirms hidden cues omitted and three resumed bounces delivered once."
+  ],
+  "limitations": [
+    "Original spin coroutine/pacing and reward-gained animation/camera sequence remain unfinished.",
+    "Score ticker loops, full original source lifetime/mixer and Apple SDK/device verification remain unfinished."
+  ]
+}

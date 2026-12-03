@@ -74,9 +74,13 @@ pub fn stars_for_score(points: i32, per_star: i32) -> u8 {
     }
 }
 
+pub(crate) fn pig_strength(pig: usize) -> i32 {
+    PIG_STRENGTHS.get(pig).copied().unwrap_or(10)
+}
+
 impl Battle {
     pub(crate) fn score_pig_defeat(&mut self, pig: usize, wave_strength: i32) {
-        let strength = PIG_STRENGTHS[pig];
+        let strength = pig_strength(pig);
         let points = pig_points(
             definition(self.stage).strategy,
             strength,
@@ -125,12 +129,99 @@ impl Battle {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct StarRewardTier {
+    pub id: &'static str,
+    pub flag_id: &'static str,
+    pub stars_required: u32,
+    pub description: &'static str,
+}
+
+/// Star-collection milestone offers from `BuyableShopOfferBalancingData` (`star_rewards`).
+pub const STAR_REWARD_TIERS: [StarRewardTier; 6] = [
+    StarRewardTier {
+        id: "offer_star_reward_01",
+        flag_id: "star_aquiredreward_01",
+        stars_required: 75,
+        description: "3x XP Potion",
+    },
+    StarRewardTier {
+        id: "offer_star_reward_02",
+        flag_id: "star_aquiredreward_02",
+        stars_required: 100,
+        description: "Mastery Badge",
+    },
+    StarRewardTier {
+        id: "offer_star_reward_03",
+        flag_id: "star_aquiredreward_03",
+        stars_required: 240,
+        description: "3x Chili Cake",
+    },
+    StarRewardTier {
+        id: "offer_star_reward_04",
+        flag_id: "star_aquiredreward_04",
+        stars_required: 490,
+        description: "Avenger (or 1000 Gold)",
+    },
+    StarRewardTier {
+        id: "offer_star_reward_05",
+        flag_id: "star_aquiredreward_05",
+        stars_required: 725,
+        description: "3x Purify Potion",
+    },
+    StarRewardTier {
+        id: "offer_star_reward_06",
+        flag_id: "star_aquiredreward_06",
+        stars_required: 1000,
+        description: "Golden Pig Advanced",
+    },
+];
+
 impl Profile {
     pub fn collected_stars(&self) -> u32 {
         self.stars.iter().map(|&stars| stars as u32).sum()
     }
     pub fn mastery_badge_available(&self) -> bool {
         self.collected_stars() >= crate::mastery::UNLOCK_STARS
+    }
+    pub fn can_claim_star_reward(&self, tier_index: usize) -> bool {
+        let Some(tier) = STAR_REWARD_TIERS.get(tier_index) else {
+            return false;
+        };
+        self.collected_stars() >= tier.stars_required
+            && self.resources.get(tier.flag_id).is_none()
+    }
+    pub fn claim_star_reward(&mut self, tier_index: usize) -> Result<&'static str, &'static str> {
+        let tier = STAR_REWARD_TIERS
+            .get(tier_index)
+            .ok_or("Unknown star reward tier")?;
+        if self.collected_stars() < tier.stars_required {
+            return Err("Not enough stars collected");
+        }
+        if self.resources.get(tier.flag_id).is_some() {
+            return Err("Star reward already claimed");
+        }
+        let mut updated = self.clone();
+        match tier_index {
+            0 => updated.resources.deposit("potion_xp_01", 3, 1)?,
+            1 => updated.resources.deposit("unlock_mastery_badge", 1, 1)?,
+            2 => updated.resources.deposit("potion_damage_all_01", 3, 1)?,
+            3 => {
+                if updated.owns_class("class_avenger") {
+                    updated.gold = updated.gold.checked_add(1000).ok_or("Gold wallet full")?;
+                } else if let Some(hat_idx) =
+                    crate::HATS.iter().position(|h| h.id == "skin_avenger")
+                {
+                    updated.owned[hat_idx] = true;
+                }
+            }
+            4 => updated.resources.deposit("potion_purify_01", 3, 1)?,
+            5 => updated.resources.deposit("story_goldenpig_advanced", 1, 1)?,
+            _ => unreachable!(),
+        }
+        updated.resources.deposit(tier.flag_id, 1, 1)?;
+        *self = updated;
+        Ok(tier.description)
     }
     pub(crate) fn encode_stars(&self) -> String {
         let rows: Vec<_> = self
@@ -310,5 +401,36 @@ mod tests {
         profile.stars[33] = 1;
         assert_eq!(profile.collected_stars(), 100);
         assert!(profile.mastery_badge_available());
+    }
+
+    #[test]
+    fn star_shop_claims_milestones_once_and_falls_back_to_gold_for_owned_avenger() {
+        let mut profile = Profile::default();
+        assert!(!profile.can_claim_star_reward(0));
+        assert_eq!(profile.claim_star_reward(0), Err("Not enough stars collected"));
+
+        // 495 stars unlocks tiers 0..=3.
+        profile.stars[..165].fill(3);
+        assert!(profile.can_claim_star_reward(0));
+        assert!(profile.can_claim_star_reward(3));
+        assert!(!profile.can_claim_star_reward(4));
+
+        profile.claim_star_reward(0).unwrap();
+        assert_eq!(profile.resources.get("potion_xp_01").unwrap().value, 3);
+        assert_eq!(profile.claim_star_reward(0), Err("Star reward already claimed"));
+
+        // Claiming tier 3 unlocks skin_avenger when not owned.
+        profile.claim_star_reward(3).unwrap();
+        let avenger_idx = crate::HATS.iter().position(|h| h.id == "skin_avenger").unwrap();
+        assert!(profile.owned[avenger_idx]);
+        assert_eq!(Profile::decode(&profile.encode()), Ok(profile.clone()));
+
+        // When Avenger is already owned on a fresh milestone claim, tier 3 awards 1000 gold.
+        let mut owned_profile = Profile::default();
+        owned_profile.stars[..165].fill(3);
+        owned_profile.owned[avenger_idx] = true;
+        let start_gold = owned_profile.gold;
+        owned_profile.claim_star_reward(3).unwrap();
+        assert_eq!(owned_profile.gold, start_gold + 1000);
     }
 }

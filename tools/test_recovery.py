@@ -27,6 +27,502 @@ from recover_loot import entry as decode_loot_entry
 
 
 class RecoveryTests(unittest.TestCase):
+    def test_cave_hotspot_types_and_combat_variant_counts_match_original(self):
+        from recover_crafting import parse_pb
+        self._native_evidence('cave-hotspots-evidence.json')
+        tables, _ = load_tables()
+        rows = [parse_pb(r) for r in tables['ChronicleCaveHotspotBalancingData']]
+        combat = [r for r in rows if r.get(2, [0])[0] == 1]
+        nodes = [r for r in rows if r.get(2, [0])[0] == 3]
+        self.assertEqual((len(combat), len(nodes)), (260, 52))
+        self.assertEqual(sum(len(r.get(3, [])) for r in combat), 520)
+        self.assertEqual(sum(len(r.get(3, [])) for r in nodes), 51)
+
+    def test_original_star_gain_assets_and_native_threshold_branches(self):
+        from recover_star_gain import recover
+        report = recover()
+        import hashlib
+        star_data = (ROOT/'content/star-gain-original.json').read_text(encoding='utf-8')
+        runtime = json.loads((ROOT/'content/sfx-runtime.json').read_text(encoding='utf-8'))
+        self.assertEqual(hashlib.sha256(star_data.encode('utf-8')).hexdigest(), runtime['star_cues_sha256'])
+        self.assertEqual(report, json.loads(star_data))
+        self.assertEqual(report['clip']['duration'], 1.0)
+        self.assertEqual([owner['animation_id'] for owner in report['owners']], [630, 627, 631])
+        _, native, _, _, offset = self._native_evidence('score-counting-evidence.json')
+        for address, target in [(0xa48be0, 0x17755ca), (0xa48cde, 0x10c80e8),
+                                (0xa494ed, 0x10c82d8), (0xa49075, 0x10c6754),
+                                (0xa49399, 0x10c6754), (0xa497e4, 0x10c6754)]:
+            at = offset(address)
+            self.assertEqual(native[at], 0xe8)
+            self.assertEqual(address+5+struct.unpack_from('<i',native,at+1)[0], target)
+        # Separate cvttss2si truncations for m_Score and m_DisplayScore.
+        self.assertEqual(native[offset(0xa48d4f):offset(0xa48d4f)+3], b'\xf3\x0f\x2c')
+        self.assertEqual(native[offset(0xa48d6d):offset(0xa48d6d)+3], b'\xf3\x0f\x2c')
+        for address, encoded in [(0xa49537, '6b4f0803'), (0xa4953b, '394f10'),
+                                 (0xa4953e, '0f8c'), (0xa49551, '3b4f08'),
+                                 (0xa49554, '0f8c'), (0xa48ddd, '837f1400')]:
+            value = bytes.fromhex(encoded)
+            self.assertEqual(native[offset(address):offset(address)+len(value)], value)
+
+    def test_native_score_counter_truncates_fractional_contributions(self):
+        _, native, _, _, offset = self._native_evidence('score-counting-evidence.json')
+        for address, instruction in [(0xa48d4f, bytes.fromhex('f30f2cc9')), (0xa48d6d, bytes.fromhex('f30f2cd0'))]:
+            at = offset(address)
+            self.assertEqual(native[at:at+len(instruction)], instruction)
+
+    def test_native_score_duration_ratio_and_intro(self):
+        from native_field_layout import layouts
+        field_map = {f['name']: f['offset'] for f in layouts([34763])['layouts'][0]['fields']}
+        self.assertEqual([field_map[k] for k in ['m_NeededScoreFor3Stars', 'm_Score', 'm_DisplayScore']], [36, 48, 52])
+        scene = Scene(Extractor())
+        intro = clip(scene.file('sharedassets10.assets')[0][16][1])
+        self.assertEqual((intro['name'], intro['max_key_time']), ('BattleWon_Step1_Enter', 1.0))
+        self.assertEqual(struct.unpack_from('<iq', scene.file('level10')[0][1019][1], 144), (0, 651))
+        _, native, _, _, offset = self._native_evidence('score-counting-evidence.json')
+        for address, encoded in [(0xa48b44, 'f30f2a4124'), (0xa48b51, 'f30f2cc8'),
+                                 (0xa48b58, 'c1e102'), (0xa48b7a, 'f30f2a4030'),
+                                 (0xa48b83, 'f30f5ec1'), (0xa48bc7, 'f30f594718')]:
+            value = bytes.fromhex(encoded)
+            self.assertEqual(native[offset(address):offset(address)+len(value)], value)
+        self.assertEqual(struct.unpack_from('<f', native, offset(0x1f11f44-0x628cc8))[0], 3.)
+        pacing = json.loads((ROOT/'content/pacing.json').read_text(encoding='utf-8'))
+        self.assertEqual(pacing['values']['m_ScoringAnimationMaxTime'], 2.5)
+
+    def test_original_reward_sequence_curves_owners_and_native_phase_waits(self):
+        from recover_reward_sequence import recover
+        report, rust = recover()
+        self.assertEqual(report, json.loads((ROOT/'content/reward-sequence.json').read_text(encoding='utf-8')))
+        self.assertEqual(rust, (ROOT/'crates/epic-client/src/reward_sequence_generated.rs').read_text(encoding='utf-8'))
+        self.assertEqual([c['duration'] for c in report['clips']], [0.75, 0.75, 0.25])
+        self.assertEqual(report['reward_wait'], 0.75)
+        _, native, _, _, offset = self._native_evidence('reward-sequence-evidence.json')
+        for address, target in [(0xa47faf, 0x14f700f), (0xa47ffc, 0x14f700f),
+                                (0xa48174, 0x14f700f), (0xa48543, 0x78198e),
+                                (0xa481a8, 0x78198e), (0xa48589, 0x177a9d1),
+                                (0xa481d6, 0x177a9d1), (0xa48369, 0x14f72b9)]:
+            at = offset(address)
+            self.assertEqual(native[at], 0xe8)
+            self.assertEqual(address+5+struct.unpack_from('<i',native,at+1)[0], target)
+        self.assertEqual(struct.unpack_from('<f',native,offset(0x1842f60))[0], 0.5)
+        self.assertEqual(struct.unpack_from('<f',native,offset(0x18e93c8))[0], 45.)
+        got = 0x1f11f44
+        jumps = struct.unpack_from('<6i', native, offset(got-0x6283c8))
+        self.assertEqual([got + v for v in jumps], [0xa47e47, 0xa47f8e, 0xa47fdb, 0xa4805d, 0xa48135, 0xa481f9])
+
+    def test_original_ui_audio_components_gate_press_release_and_click(self):
+        _, native, _, _, offset = self._native_evidence('ui-sfx-evidence.json')
+        for address, target in [(0x10551d5, 0x7617e2), (0x105529b, 0x7617e2),
+                                (0xe98c17, 0x7617e2), (0xe98cd5, 0x7617e2)]:
+            at = offset(address)
+            self.assertEqual(native[at], 0xe8)
+            self.assertEqual(address + 5 + struct.unpack_from('<i', native, at + 1)[0], target)
+        for address, expected in [(0x1055166, b'\x83\xf8\x03'), (0x105516d, b'\x83\xf8\x04')]:
+            at = offset(address)
+            self.assertEqual(native[at:at + len(expected)], expected)
+
+    def test_sound_runtime_preserves_original_bindings_gain_variants_and_pcm(self):
+        import hashlib
+        import wave
+        source = ROOT / 'content/audio.json'
+        catalog = json.loads(source.read_text(encoding='utf-8'))
+        runtime = json.loads((ROOT / 'content/sfx-runtime.json').read_text(encoding='utf-8'))
+        self.assertEqual(hashlib.sha256(source.read_text(encoding='utf-8').encode('utf-8')).hexdigest(), runtime['source_sha256'])
+        original = sound_manager(Scene(Extractor()).file('level1')[0][111][1])
+        by_hash = {clip['sha256']: clip for clip in catalog['clips']}
+        decoder = AudioDecoder()
+        self.assertEqual(len(runtime['sounds']), 169)
+        seen = set()
+        for sound in runtime['sounds']:
+            native = next(s for s in original['sounds'] if s['id'] == sound['id'])
+            recovered = next(s for s in catalog['sounds'] if s['id'] == sound['id'])
+            self.assertEqual((sound['gain'], sound['channel'], sound['looping']),
+                             (native['volume'], native['channel'], native['looping']))
+            self.assertEqual(native['asset_names'], recovered['asset_names'])
+            self.assertTrue(not native['muted'] and native['one_shot'] != native['looping'])
+            self.assertEqual(recovered['clips'], [v['clip_sha256'] for v in sound['variants']])
+            for variant in sound['variants']:
+                if variant['clip_sha256'] in seen:
+                    continue
+                seen.add(variant['clip_sha256'])
+                clip = by_hash[variant['clip_sha256']]
+                compressed = (ROOT / clip['ogg']).read_bytes()
+                self.assertEqual(hashlib.sha256(compressed).hexdigest(), variant['ogg_sha256'])
+                frames, channels, rate, pcm = decoder.decode(compressed)
+                self.assertEqual((frames, channels, rate),
+                                 (variant['frames'], variant['channels'], variant['sample_rate']))
+                self.assertEqual(hashlib.sha256(pcm).hexdigest(), clip['pcm_sha256'])
+                path = ROOT / variant['wave']
+                self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), variant['wave_sha256'])
+                with wave.open(str(path), 'rb') as audio:
+                    self.assertEqual((audio.getnframes(), audio.getnchannels(), audio.getframerate(), audio.getsampwidth()),
+                                     (frames, channels, rate, 2))
+                    self.assertEqual(audio.readframes(frames), pcm)
+        self.assertEqual(len(seen), 263)
+
+    def test_per_control_ui_sound_mapping_is_recovered_and_packed(self):
+        import hashlib
+        mapping_source = ROOT / 'content/ui-control-sounds.json'
+        mapping = json.loads(mapping_source.read_text(encoding='utf-8'))
+        catalog = {sound['id']: sound for sound in json.loads(
+            (ROOT / 'content/audio.json').read_text(encoding='utf-8'))['sounds']}
+        runtime = json.loads((ROOT / 'content/sfx-runtime.json').read_text(encoding='utf-8'))
+        packed = {sound['id'] for sound in runtime['sounds']}
+        self.assertEqual(
+            hashlib.sha256(mapping_source.read_text(encoding='utf-8').encode('utf-8')).hexdigest(),
+            runtime['ui_cues_sha256'])
+        identifiers = [row['sound_id'] for row in mapping['mapping']]
+        self.assertEqual(len(identifiers), len(set(identifiers)))
+        self.assertEqual(len(identifiers), 6)
+        for row in mapping['mapping']:
+            sound = catalog[row['sound_id']]
+            self.assertTrue(not sound['muted'] and sound['one_shot'] and not sound['looping'])
+            self.assertEqual(sound['parameters'], [[1, 0.0]])
+            self.assertTrue(sound['clips'])
+            self.assertIn(row['sound_id'], packed)
+
+    def test_original_reward_sound_components_entry_event_and_native_prize_branch(self):
+        import hashlib
+        from recover_reward_sound_cues import recover
+        report, rust = recover()
+        self.assertEqual(report, json.loads((ROOT/'content/reward-sound-cues.json').read_text(encoding='utf-8')))
+        self.assertEqual(rust, (ROOT/'crates/epic-client/src/reward_sound_cues.rs').read_text(encoding='utf-8'))
+        runtime = json.loads((ROOT/'content/sfx-runtime.json').read_text(encoding='utf-8'))
+        self.assertEqual(hashlib.sha256((ROOT/'content/reward-sound-cues.json').read_text(encoding='utf-8').encode('utf-8')).hexdigest(), runtime['reward_cues_sha256'])
+        self.assertTrue(set(report['runtime_sound_ids']) <= {s['id'] for s in runtime['sounds']})
+        self.assertEqual((report['animation_component'], report['entry_game_object'], report['entry_sound_component']), (632, 50, 851))
+        catalog = json.loads((ROOT/'content/audio.json').read_text(encoding='utf-8'))
+        self.assertNotIn('UI_Wheel', {s['id'] for s in catalog['sounds']})
+        _, native, _, _, offset = self._native_evidence('reward-sfx-evidence.json')
+        for address, target in [(0xa47f87, 0x10c80e8), (0xa482fc, 0x10c80e8),
+                                (0x10c81f4, 0xca24cf), (0x10c824a, 0x10c678a),
+                                (0x102568f, 0x10c6124)]:
+            at = offset(address)
+            self.assertEqual(native[at], 0xe8)
+            self.assertEqual(address + 5 + struct.unpack_from('<i', native, at + 1)[0], target)
+        for address, value in [(0xa480ac, b'\x83\xf9\x02'), (0xa480b5, b'\x83\xfa\x07'),
+                               (0xa480ba, b'\x83\xf9\x03'), (0xa480c3, b'\x83\xfa\x06')]:
+            self.assertEqual(native[offset(address):offset(address)+len(value)], value)
+
+    def test_authored_actor_sound_maps_match_original_components_and_native_callback(self):
+        from recover_sound_cues import recover
+        report, rust = recover()
+        self.assertEqual(report, json.loads((ROOT / 'content/character-sound-cues.json').read_text(encoding='utf-8')))
+        self.assertEqual(rust, (ROOT / 'crates/epic-client/src/sound_cues.rs').read_text(encoding='utf-8'))
+        self.assertEqual(len(report['actors']), 22)
+        self.assertEqual(len(report['reachable_sound_ids']), 153)
+        self.assertEqual(report['missing_sound_ids'], [])
+        _, native, _, _, offset = self._native_evidence('animation-sfx-evidence.json')
+        for address, target in [(0x1025a2e, 0xca24cf), (0x1025a9d, 0x10c6124)]:
+            at = offset(address)
+            self.assertEqual(native[at], 0xe8)
+            self.assertEqual(address + 5 + struct.unpack_from('<i', native, at + 1)[0], target)
+
+    def _native_evidence(self, filename):
+        import hashlib
+        report = json.loads((ROOT / 'analysis/native' / filename).read_text())
+        native = (ROOT / 'analysis/libil2cpp-x86.so').read_bytes()
+        meta = (ROOT / 'analysis/global-metadata.dat').read_bytes()
+        self.assertEqual(hashlib.sha256(native).hexdigest(), report['native_sha256'])
+        self.assertEqual(hashlib.sha256(meta).hexdigest(), report['metadata_sha256'])
+        linked = json.loads((ROOT / 'analysis/native-methods.json').read_text())
+        for entry in report['methods']:
+            key = entry.get('analysis_id', str(entry['metadata_index']))
+            row = next(r for r in linked['methods']
+                       if r.get('analysis_id', str(r['metadata_index'])) == key)
+            for field in ['metadata_index', 'class', 'method', 'address']:
+                self.assertEqual(row[field], entry[field])
+            text = (ROOT / 'analysis/native' / entry['disassembly']).read_text()
+            self.assertEqual(hashlib.sha256(text.encode()).hexdigest(), entry['sha256'])
+        for layout in report.get('field_layouts', []):
+            self.assertEqual(layouts(layout['methods']), json.loads(
+                (ROOT / 'analysis/native' / layout['file']).read_text()))
+        section = lambda n: struct.unpack_from('<II', meta, 8 + n * 8)
+        strings, _ = section(2)
+        name = lambda i: meta[strings+i:meta.index(b'\0', strings+i)].decode()
+        types_at, types_size = section(19)
+        fields_at, _ = section(11)
+        defaults_at, defaults_size = section(7)
+        blob, _ = section(8)
+        defaults = {f: v for f, _, v in (struct.unpack_from('<iii', meta, at)
+                    for at in range(defaults_at, defaults_at + defaults_size, 12))}
+        recovered = {}
+        for at in range(types_at, types_at + types_size, 104):
+            enum = name(struct.unpack_from('<I', meta, at)[0])
+            if enum not in report['enums']:
+                continue
+            start = struct.unpack_from('<i', meta, at + 48)[0]
+            count = struct.unpack_from('<H', meta, at + 84)[0]
+            recovered[enum] = {}
+            for i in range(start, start + count):
+                field = name(struct.unpack_from('<I', meta, fields_at + i * 16)[0])
+                if field in report['enums'][enum]:
+                    recovered[enum][field] = struct.unpack_from('<i', meta, blob + defaults[i])[0]
+        self.assertEqual(recovered, report['enums'])
+        phoff = struct.unpack_from('<I', native, 28)[0]
+        phsize, phcount = struct.unpack_from('<HH', native, 42)
+        segments = [struct.unpack_from('<8I', native, phoff + i * phsize) for i in range(phcount)]
+
+        def offset(address):
+            for kind, start, virtual, _, length, *_ in segments:
+                if kind == 1 and virtual <= address < virtual + length:
+                    return start + address - virtual
+            self.fail('Address outside original ELF')
+
+        return report, native, meta, linked, offset
+
+    def test_revive_on_death_registration_constants_and_native_handler(self):
+        report, native, meta, linked, offset = self._native_evidence('revive-on-death-evidence.json')
+        count, pointer = struct.unpack_from('<II', native, linked['metadata_registration_file_offset'] + 56)
+        slots = {struct.unpack_from('<I', native, offset(pointer) + i * 4)[0]: i for i in range(count)}
+        destination = slots[linked['global_offset_table'] + report['registration']['got_offset']]
+        pairs_at, pairs_size = struct.unpack_from('<II', meta, 200)
+        usages = dict(struct.unpack_from('<II', meta, at) for at in range(pairs_at, pairs_at + pairs_size, 8))
+        self.assertEqual(usages[destination], (3 << 29) | 41090)
+        for constant in report['constants']:
+            self.assertEqual(struct.unpack_from('<f', native, offset(
+                linked['global_offset_table'] + constant['got_offset']))[0], constant['value'])
+        for address, value in [(0x14c1426, 21), (0x14c143e, 57)]:
+            at = offset(address)
+            self.assertEqual(native[at:at+4], b'\xc7\x44\x24\x04')
+            self.assertEqual(struct.unpack_from('<I', native, at + 4)[0], value)
+        for address, target in [(0x51e4a3, 0x50a1af), (0x51e4dd, 0xebe37e)]:
+            at = offset(address)
+            self.assertEqual(native[at], 0xe8)
+            self.assertEqual(address + 5 + struct.unpack_from('<i', native, at + 1)[0], target)
+        # Original revival formula is float maximum health * percentage /100 -1.
+        at = offset(0x51e2b2)
+        self.assertEqual(native[at:at+22].hex(), 'f30f59442448f30f5e83d4039bfff30f5883e4039bff')
+
+    def test_self_damage_queues_immediate_effect_result_and_dispatches_lethal_trigger(self):
+        _, native, _, _, offset = self._native_evidence('self-damage-pipeline-evidence.json')
+        for address, target in [(0x16049d4, 0x50bd48), (0x509028, 0x509d43),
+                                (0x50918f, 0x508843)]:
+            at = offset(address)
+            self.assertEqual(native[at], 0xe8)
+            self.assertEqual(address + 5 + struct.unpack_from('<i', native, at + 1)[0], target)
+        at = offset(0x16049e3)
+        self.assertEqual(native[at:at+16].hex(), 'f30f588680000000f30f118680000000')
+
+    def test_self_destruct_healing_native_arithmetic_and_resolution_order(self):
+        import hashlib
+        report = json.loads((ROOT / 'analysis/native/self-destruct-healing-evidence.json').read_text())
+        native = (ROOT / 'analysis/libil2cpp-x86.so').read_bytes()
+        metadata = (ROOT / 'analysis/global-metadata.dat').read_bytes()
+        self.assertEqual(hashlib.sha256(native).hexdigest(), report['native_sha256'])
+        self.assertEqual(hashlib.sha256(metadata).hexdigest(), report['metadata_sha256'])
+        for method in report['methods']:
+            text = (ROOT / 'analysis/native' / method['disassembly']).read_text()
+            self.assertEqual(hashlib.sha256(text.encode()).hexdigest(), method['sha256'])
+        self.assertEqual(layouts([38760, 38765]), json.loads(
+            (ROOT / 'analysis/native/fields-38760-38765.json').read_text()))
+        definitions = struct.unpack_from('<I', metadata, 48)[0]
+        for index, slot in [(35296, 25), (35302, 31), (35382, 111), (35383, 112)]:
+            self.assertEqual(struct.unpack_from('<H', metadata, definitions + index * 56 + 52)[0], slot)
+        phoff = struct.unpack_from('<I', native, 28)[0]
+        phsize, phcount = struct.unpack_from('<HH', native, 42)
+        segments = [struct.unpack_from('<8I', native, phoff + i * phsize)
+                    for i in range(phcount)]
+
+        def at(address):
+            for kind, start, virtual, _, length, _, _, _ in segments:
+                if kind == 1 and virtual <= address < virtual + length:
+                    return start + address - virtual
+            self.fail('Native evidence address is outside file-backed segments')
+
+        for address, target in [(0x141bf52, 0xeba86c), (0x141c10b, 0x50a1af),
+                                (0x141c452, 0x508d21), (0x141c4e6, 0x137e9a1)]:
+            offset = at(address)
+            self.assertEqual(native[offset], 0xe8)
+            self.assertEqual(address + 5 + struct.unpack_from('<i', native, offset + 1)[0], target)
+        for address, expected in [(0x141c205, 'f30f59413c'), (0x141c20a, 'f30f5e442434')]:
+            offset = at(address)
+            self.assertEqual(native[offset:offset + len(expected) // 2].hex(), expected)
+        # The healing body returns to the resolver before advancing its index.
+        offset = at(0x141c2ba)
+        self.assertEqual(native[offset:offset + 2], b'\x0f\x85')
+        self.assertEqual(0x141c2c0 + struct.unpack_from('<i', native, offset + 2)[0], 0x141c0c2)
+
+    def test_charged_healing_native_bases_zero_guard_and_resolver(self):
+        import hashlib
+        report = json.loads((ROOT / 'analysis/native/charged-healing-evidence.json').read_text())
+        native = (ROOT / 'analysis/libil2cpp-x86.so').read_bytes()
+        metadata = (ROOT / 'analysis/global-metadata.dat').read_bytes()
+        self.assertEqual(hashlib.sha256(native).hexdigest(), report['native_sha256'])
+        self.assertEqual(hashlib.sha256(metadata).hexdigest(), report['metadata_sha256'])
+        for method in report['methods']:
+            text = (ROOT / 'analysis/native' / method['disassembly']).read_text()
+            self.assertEqual(hashlib.sha256(text.encode()).hexdigest(), method['sha256'])
+        self.assertEqual(layouts([38510, 38505]), json.loads(
+            (ROOT / 'analysis/native/fields-38510-38505.json').read_text()))
+        phoff = struct.unpack_from('<I', native, 28)[0]
+        phsize, phcount = struct.unpack_from('<HH', native, 42)
+        segments = [struct.unpack_from('<8I', native, phoff + i * phsize)
+                    for i in range(phcount)]
+
+        def at(address):
+            for kind, start, virtual, _, length, _, _, _ in segments:
+                if kind == 1 and virtual <= address < virtual + length:
+                    return start + address - virtual
+            self.fail('Native evidence address is outside file-backed segments')
+
+        for address, target in [(0x14bc80a, 0xeba86c), (0x14bcc52, 0x50a1af)]:
+            offset = at(address)
+            self.assertEqual(native[offset], 0xe8)
+            self.assertEqual(address + 5 + struct.unpack_from('<i', native, offset + 1)[0], target)
+        for address, expected in [
+            (0x14bca16, 'f30f10413c'),  # m_Percent load.
+            (0x14bca25, '80794b00'),    # m_InvokersHealth presence flag.
+            (0x14bcb73, 'f30f59413c'),  # Float health * percentage.
+            (0x14bcbcb, 'f30f5e442428'),
+        ]:
+            offset = at(address)
+            self.assertEqual(native[offset:offset + len(expected) // 2].hex(), expected)
+        offset = at(0x14bca23)
+        self.assertEqual(native[offset], 0x7b)  # Zero percentage skips to next target.
+        self.assertEqual(0x14bca25 + struct.unpack_from('<b', native, offset + 1)[0], 0x14bc9ce)
+
+    def test_heal_cleanse_evidence_and_cleanse_before_resolution_calls(self):
+        import hashlib
+        report = json.loads((ROOT / 'analysis/native/heal-cleanse-evidence.json').read_text())
+        native = (ROOT / 'analysis/libil2cpp-x86.so').read_bytes()
+        metadata = (ROOT / 'analysis/global-metadata.dat').read_bytes()
+        self.assertEqual(hashlib.sha256(native).hexdigest(), report['native_sha256'])
+        self.assertEqual(hashlib.sha256(metadata).hexdigest(), report['metadata_sha256'])
+        for method in report['methods']:
+            text = (ROOT / 'analysis/native' / method['disassembly']).read_text()
+            self.assertEqual(hashlib.sha256(text.encode()).hexdigest(), method['sha256'])
+        self.assertEqual(layouts([38480]), json.loads(
+            (ROOT / 'analysis/native/fields-38480.json').read_text()))
+        phoff = struct.unpack_from('<I', native, 28)[0]
+        phsize, phcount = struct.unpack_from('<HH', native, 42)
+        segments = [struct.unpack_from('<8I', native, phoff + i * phsize)
+                    for i in range(phcount)]
+
+        def at(address):
+            for kind, start, virtual, _, length, _, _, _ in segments:
+                if kind == 1 and virtual <= address < virtual + length:
+                    return start + address - virtual
+            self.fail('Native evidence address is outside file-backed segments')
+
+        for address, target in [(0x14b9147, 0x167eb9e), (0x14b91a3, 0x516f72),
+                                (0x14b92d6, 0x50a1af)]:
+            offset = at(address)
+            self.assertEqual(native[offset], 0xe8)
+            self.assertEqual(address + 5 + struct.unpack_from('<i', native, offset + 1)[0], target)
+        # Shared HealDamage accumulates the float before any cleanse or resolver.
+        offset = at(0x1604a0e)
+        self.assertEqual(native[offset:offset + 21].hex(),
+                         'f30f108084000000f30f58450cf30f118084000000')
+
+    def test_periodic_healing_before_damage_is_bound_to_original_scheduler_calls(self):
+        import hashlib
+        report = json.loads((ROOT/'analysis/native/periodic-resolution-evidence.json').read_text())
+        native = (ROOT/'analysis/libil2cpp-x86.so').read_bytes()
+        meta = (ROOT/'analysis/global-metadata.dat').read_bytes()
+        self.assertEqual(hashlib.sha256(native).hexdigest(), report['native_sha256'])
+        self.assertEqual(hashlib.sha256(meta).hexdigest(), report['metadata_sha256'])
+        linked = json.loads((ROOT/'analysis/native-methods.json').read_text())
+        self.assertEqual(report['disassembly_hash_format'], 'UTF-8 text with LF line endings')
+        for entry in report['methods']:
+            row = linked['methods'][entry['metadata_index']]
+            for key in ['class', 'method', 'address']:
+                self.assertEqual(row[key], entry[key])
+            text = (ROOT/'analysis/native'/entry['disassembly']).read_text(encoding='utf-8')
+            self.assertEqual(hashlib.sha256(text.encode()).hexdigest(), entry['sha256'])
+        self.assertEqual(linked['methods'][31990]['class'], 'BattleMgr+<DoNextStep>c__IteratorB')
+        self.assertEqual(linked['methods'][31990]['address'], 0xfa111f)
+        phoff = struct.unpack_from('<I', native, 28)[0]
+        phsize, phcount = struct.unpack_from('<HH', native, 42)
+        segments = [struct.unpack_from('<8I', native, phoff+i*phsize) for i in range(phcount)]
+        def offset(address):
+            for kind, start, virtual, _, length, *_ in segments:
+                if kind == 1 and virtual <= address and address+8 <= virtual+length:
+                    return start+address-virtual
+            self.fail('Instruction outside file-backed ELF')
+        def call_target(address):
+            at = offset(address)
+            self.assertEqual(native[at], 0xe8)
+            return (address+5+struct.unpack_from('<i', native, at+1)[0]) & 0xffffffff
+        for branch in report['periodic_branches']:
+            trigger = offset(branch['trigger_instruction'])
+            self.assertEqual(native[trigger:trigger+8], b'\xc7\x44\x24\x08\x04\x00\x00\x00')
+            self.assertLess(branch['trigger_instruction'], branch['apply_effects_call'])
+            self.assertLess(branch['apply_effects_call'], branch['heal_call'])
+            self.assertLess(branch['heal_call'], branch['damage_call'])
+            self.assertEqual(call_target(branch['apply_effects_call']), 0x508843)
+            self.assertEqual(call_target(branch['heal_call']), 0x50a1af)
+            self.assertEqual(call_target(branch['damage_call']), 0x508d21)
+        for event in report['faction_event_calls']:
+            self.assertEqual(call_target(event['call']), event['target'])
+
+    def test_heal_and_hot_methods_fields_constants_and_original_operation_ids(self):
+        import hashlib
+        report = json.loads((ROOT/'analysis/native/heal-and-hot-evidence.json').read_text())
+        native = (ROOT/'analysis/libil2cpp-x86.so').read_bytes()
+        meta = (ROOT/'analysis/global-metadata.dat').read_bytes()
+        self.assertEqual(hashlib.sha256(native).hexdigest(), report['native_sha256'])
+        self.assertEqual(hashlib.sha256(meta).hexdigest(), report['metadata_sha256'])
+        linked = json.loads((ROOT/'analysis/native-methods.json').read_text())
+        self.assertEqual(report['disassembly_hash_format'], 'UTF-8 text with LF line endings')
+        expected = {38491:0x14ba2d5, 38492:0x14ba304, 38497:0x14bab8a,
+                    38503:0x14bbc52, 41136:0x529c03, 40972:0x4f0392, 40966:0x50a1af}
+        for entry in report['methods']:
+            row = linked['methods'][entry['metadata_index']]
+            for key in ['class', 'method', 'address']:
+                self.assertEqual(row[key], entry[key])
+            self.assertEqual(row['address'], expected[entry['metadata_index']])
+            text = (ROOT/'analysis/native'/entry['disassembly']).read_text(encoding='utf-8')
+            self.assertEqual(hashlib.sha256(text.encode()).hexdigest(), entry['sha256'])
+        stored = json.loads((ROOT/'analysis/native'/report['field_layouts']).read_text())
+        self.assertEqual(layouts([38492, 38497, 34757]), stored)
+        by_method = {row['method_index']:{f['name']:f['offset'] for f in row['fields']}
+                     for row in stored['layouts']}
+        self.assertEqual(by_method[38492]['m_HotPercent'], 0x48)
+        self.assertEqual(by_method[38492]['m_InvokersHealth'], 0x50)
+        self.assertEqual(by_method[34757]['m_Target'], 0x20)
+        self.assertEqual(by_method[34757]['m_Source'], 0x24)
+        phoff = struct.unpack_from('<I', native, 28)[0]
+        phsize, phcount = struct.unpack_from('<HH', native, 42)
+        segments = [struct.unpack_from('<8I', native, phoff+i*phsize) for i in range(phcount)]
+        def offset(address):
+            for kind, start, virtual, _, length, *_ in segments:
+                if kind == 1 and virtual <= address < virtual+length:
+                    return start+address-virtual
+            self.fail('Address outside ELF')
+        for key, expected_value in report['constants'].items():
+            address = linked['global_offset_table']-int(key.split('-')[1],16)
+            self.assertEqual(struct.unpack_from('<f', native, offset(address))[0], expected_value)
+        count, pointer = struct.unpack_from('<II', native, linked['metadata_registration_file_offset']+56)
+        slots = {struct.unpack_from('<I', native, offset(pointer)+i*4)[0]: i for i in range(count)}
+        pairs_at, pairs_size = struct.unpack_from('<II', meta, 200)
+        usages = dict(struct.unpack_from('<II', meta, at) for at in range(pairs_at, pairs_at+pairs_size, 8))
+        registration = report['handler_registration']
+        destination = slots[linked['global_offset_table']+registration['got_offset']]
+        self.assertEqual(usages[destination], (3 << 29) | 41136)
+        section = lambda number: struct.unpack_from('<II', meta, 8+number*8)
+        strings, _ = section(2)
+        def name(index):
+            return meta[strings+index:meta.index(b'\0', strings+index)].decode()
+        types_at, types_size = section(19)
+        fields_at, _ = section(11)
+        defaults_at, defaults_size = section(7)
+        blob, _ = section(8)
+        defaults = {field: value for field, _, value in
+                    (struct.unpack_from('<iii', meta, at) for at in range(defaults_at, defaults_at+defaults_size, 12))}
+        recovered = {}
+        for at in range(types_at, types_at+types_size, 104):
+            enum = name(struct.unpack_from('<I', meta, at)[0])
+            if enum not in report['enums']:
+                continue
+            start = struct.unpack_from('<i', meta, at+48)[0]
+            count = struct.unpack_from('<H', meta, at+84)[0]
+            recovered[enum] = {}
+            for index in range(start, start+count):
+                field = name(struct.unpack_from('<I', meta, fields_at+index*16)[0])
+                if field in report['enums'][enum]:
+                    recovered[enum][field] = struct.unpack_from('<i', meta, blob+defaults[index])[0]
+        self.assertEqual(recovered, report['enums'])
+
     def test_leech_native_callback_bindings_and_field_layouts(self):
         import hashlib
         report = json.loads((ROOT/'analysis/native/leech-healing-evidence.json').read_text())

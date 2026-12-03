@@ -2,8 +2,28 @@
 
 This is an unfinished standalone reconstruction prototype, not a complete port
 of Angry Birds Epic. A Windows release executable has been built successfully.
-The current source also builds and runs on macOS arm64. See the macOS commands
+An earlier baseline built and ran on macOS arm64; the current Apple SFX changes still need an Apple build. See the macOS commands
 below. Recovered original music now plays on Windows and macOS.
+
+The required release platforms are **Windows, macOS and iOS**. Linux, Android
+and browser releases are out of scope. Sound effects are now included in the
+work plan, superseding earlier exclusions in historical handoffs.
+
+The Windows preview also plays recovered reward-wheel entrance, spin and
+main/basic prize sounds. Resumed resurrection animations retain their later
+sound cues after an overriding attack. The wheel now uses original quaternion/alpha curves and recovered nominal
+start/end/prize/highlight waits. Frame-quantized Unity coroutine timing,
+absolute scene/camera layout and confirmed-crafting follow-up remain unfinished.
+
+The Windows preview plays original button sounds and animation-timed combat
+sounds: exact authored maps on21 actors bind153 sound IDs with247 original clip
+variants. Six per-control routes now use exact original catalog IDs for currency
+spend, equipment equip, crafting, chest opening and pause popup enter/leave;
+their mapping is recorded in `content/ui-control-sounds.json`. Press **S** to toggle effects independently, or
+**M** for music; both preferences are saved. Automated capture runs remain silent.
+Apple SFX backend source is included, but macOS/iOS SDK builds and device playback
+are unverified. Looping/ambient, popup/select/station/gate cues, native mixing and
+complete animation interruption behavior remain unfinished.
 
 The user's final visual reference is [DarkTerraYT/EpicWeb](https://github.com/DarkTerraYT/EpicWeb),
 a WebGL build identifying its game version as 3.0.1. The first visual pass
@@ -268,8 +288,10 @@ and uses the existing saved mute preference. Native checks accepted all nine
 buffers and verified positive decoded durations, playing state, original loop
 flags, repeated requests, mute/unmute, track changes, silent capture and cleanup.
 This verifies the native API path rather than speaker audibility or original
-FMOD mixer equivalence. Linux/mobile/browser audio, original channel gains, secondary music,
-crossfades, sound effects and exact screen/cue timing remain unfinished.
+FMOD mixer equivalence. iOS audio, macOS/iOS sound-effect backends, original
+channel gains, secondary music, crossfades and exact screen/combat cue timing
+remain unfinished. Windows button effects use separate native voices and the
+recovered per-sound gains; see `content/sfx-runtime.json` and `tools/smoke_sfx.py`.
 
 `tools/recover_audio.py` recovers all 622 bundled AudioClips and 460 serialized
 sound definitions (459 unique IDs), with five audio providers and exact resource
@@ -683,9 +705,13 @@ the bundled game data. All first-visit waves in this import use guaranteed fixed
 spawns. The map provides 14 pages, and battles support up to six enemies on screen.
 
 Unlocking is currently sequential: original branching requirements are preserved
-in `content/campaign.json` but are not yet executed. Replay weighted variants,
-Chronicle Caves, power-level scaling, custom victory conditions and environmental
-effects remain unfinished. Player XP/gear/mastery progression, remaining enemy AI and rage turn
+in `content/campaign.json` but are not yet executed. Chronicle Cave, event,
+dungeon and Arena battles now spawn their recovered party sizes instead of the
+tutorial's single bird. The cave screen exposes all 571 referenced hotspot battle
+variants across 312 hotspots with 12-per-page navigation. Replay weighted
+variants, multi-wave cave spawning (only the first recovered wave spawns today),
+custom victory conditions and the manual original-game comparison remain
+unfinished. Player XP/gear/mastery progression, remaining enemy AI and rage turn
 timing remain provisional. Original animation playback, audio, crafting,
 equipment, tutorials and remaining systems are also unfinished. This is an
 incremental reconstruction, not the full original game.
@@ -755,10 +781,10 @@ cargo run -p epic-client --release --locked
 ```
 
 After the dependencies have been fetched, add `--offline` to avoid network use.
-Native desktop is the initial build target. Android, iOS, and browser packaging
-are not yet configured or tested. Browser storage also needs the quad-storage
-JavaScript helpers. Cross-platform library support alone does not establish
-that this project works on those devices.
+The required targets are Windows, macOS and iOS. iOS packaging/device testing
+and distributable macOS packaging remain unfinished. Linux, Android and browser
+releases are out of scope. Library support alone does not establish a verified
+release for a device.
 
 ## Local evidence
 
@@ -938,6 +964,7 @@ recovery tests have not been rerun here.
 - Native renderer: 414 captures across eighteen launches, including campaign/shop/camp, six-enemy battle, Brute charging, all 22 actor previews, live attack timing and original Ninja Bowman arrow launch/flight/expiry, the Equipment screen, plus v3/v4/v5/v6/v7-to-v8 migration, XP display, single/free-party/paid-party revival buttons and recovery poses. Representative captures visually inspected. Animation blending, full attachment behavior and original camera framing still require comparison.
 - `python tools/smoke_scenery.py`: all 60 campaign backgrounds rendered as distinct 1100x720 native captures without writing a play save. Representative beach, cave, snow and castle scenes visually inspected. This checks static rendering, not original-game visual equivalence.
 - `python tools/smoke_audio.py`: Windows WinMM accepted all nine embedded music WAVE buffers, each stopped immediately; no play save written. This verifies the API path, not speaker audibility or original mixer behavior.
+- Full-content sweeps win, settle and claim all 167 imported main-island encounters plus 808 cave/event/dungeon/Arena battles (794 claimed victories and 14 verified defensive stalemates against dodge-plus-healing kits), and assert the recovered extra-mode party sizes. They are not a substitute for the manual original-game playthrough comparison.
 - A full manual campaign playthrough and mobile behavior remain unverified.
 
 For native render captures, run `Epic Rust.exe --capture-ui DIRECTORY` from an
@@ -1030,4 +1057,32 @@ sequencing and life-steal visuals remain incomplete. Evidence:
 the gold and hat-purchase overrides are unchanged.
 
 Life-steal milestone verified on Windows:234 Rust tests,46 Python tests,
+Clippy, release and both native UI suites (1,292 captures/24 launches) pass.
+
+
+Bard and the two bundled pig HealAndHotSkill supports now share native-derived
+healing math and per-target inclusive chance draws. Ongoing healing retains
+percentages and source/target selection, reads current maximum health and
+preserves fractional contributions through the existing healing queue. Seven
+new Rust regressions and a native evidence check cover the change. Evidence:
+`analysis/native/heal-and-hot-evidence.json`. Full initiative/expiry timing,
+especially the final pig tick, remains unresolved, along with native recipient
+eligibility, support/perk triggers, fractional HP, Unity RNG and visuals.
+Save format remains v9; gold and hat-purchase overrides are unchanged.
+
+Healing-over-time milestone verified on Windows:241 Rust tests,47 Python
+tests, Clippy, release and both native UI suites (1,292 captures/24 launches) pass.
+
+
+Periodic healing now resolves before poison damage, following both recovered
+BattleMgr scheduler branches. Healing reductions and HP caps apply first, so
+healing can prevent otherwise-lethal poison and capped overheal is not netted
+against damage. Four new Rust regressions and an original-ELF call-order check
+cover this change. Evidence: `analysis/native/periodic-resolution-evidence.json`.
+The external scheduling helper was reviewed separately; its expiry claims were
+unsupported and were not integrated. Full faction/expiry/initiative order,
+poison/damage precision and native knockout/perk behavior remain incomplete.
+Save format and the gold/hat overrides are unchanged.
+
+Periodic-order milestone verified on Windows:245 Rust tests,48 Python tests,
 Clippy, release and both native UI suites (1,292 captures/24 launches) pass.

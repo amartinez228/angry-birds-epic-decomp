@@ -1,0 +1,98 @@
+{
+  "native_sha256": "d2f3744be679b3cb3cae4095799225dc0d677ab8e8a30e7d67e0079cf179fe19",
+  "metadata_sha256": "a4dcf49bce8425947cc92980cefcd99cb8eb1ebfa2e865957faa7a00866934cf",
+  "disassembly_hash_format": "UTF-8 text with LF line endings",
+  "methods": [
+    {
+      "metadata_index": 38491,
+      "class": "ABH.GameDatas.Battle.Skills.HealAndHotSkill",
+      "method": ".ctor",
+      "address": 21734101,
+      "disassembly": "38491.asm",
+      "sha256": "645402a62713d48b4cea8b0ff724c7478c0f33ee77e826d418d47de3e9dc1f58"
+    },
+    {
+      "metadata_index": 38492,
+      "class": "ABH.GameDatas.Battle.Skills.HealAndHotSkill",
+      "method": "Init",
+      "address": 21734148,
+      "disassembly": "38492.asm",
+      "sha256": "2bf171e5c96cabb1d0f7f40dd8e392e032b31938648f5eabbacea8ab58d0c983"
+    },
+    {
+      "metadata_index": 38497,
+      "class": "ABH.GameDatas.Battle.Skills.HealAndHotSkill+<DoAction>c__Iterator0",
+      "method": "MoveNext",
+      "address": 21736330,
+      "disassembly": "38497.asm",
+      "sha256": "c52e673fb6c770f89bf538ee6c367186ced50c2b665dd249d5919fce6d2c4767"
+    },
+    {
+      "metadata_index": 38503,
+      "class": "ABH.GameDatas.Battle.Skills.HealAndHotSkill+<DoAction>c__Iterator0+<DoAction>c__AnonStorey1",
+      "method": "<>m__0",
+      "address": 21740626,
+      "disassembly": "38503.asm",
+      "sha256": "9495f5f1b9a15050d2d6889d02eba7059ddff4e9e4b79662ea5bccc2d840c0aa"
+    },
+    {
+      "metadata_index": 41136,
+      "class": "ABH.Services.Logic.BattleService",
+      "method": "<InitializeBattleEffects>m__53",
+      "address": 5413891,
+      "disassembly": "41136.asm",
+      "sha256": "935f59b98614fa377a5c1abb22020b1926eec7a9a12cd05172197b0257735069"
+    },
+    {
+      "metadata_index": 40972,
+      "class": "ABH.Services.Logic.BattleService",
+      "method": "InitializeBattleEffects",
+      "address": 5178258,
+      "disassembly": "40972.asm",
+      "sha256": "629fb5e08d63614b2410a9f751655e3a5d7c9f820d7cc5ea0c7b6554b82c6ef4"
+    },
+    {
+      "metadata_index": 40966,
+      "class": "ABH.Services.Logic.BattleService",
+      "method": "HealCurrentTurn",
+      "address": 5284271,
+      "disassembly": "40966.asm",
+      "sha256": "0c5c789f3326bc2117a1ce6587d89a3c1591cb233efe5f2d6008f6e2276ee1ac"
+    }
+  ],
+  "field_layouts": "fields-38492-38497-34757.json",
+  "enums": {
+    "EffectTriggerType": {
+      "OnDealDamagePerTurn": 4
+    },
+    "BattleEffectType": {
+      "DoHeal": 8
+    }
+  },
+  "handler_registration": {
+    "trigger": 4,
+    "operation": 8,
+    "got_offset": 307508,
+    "metadata_method_index": 41136
+  },
+  "constants": {
+    "GOT-0x64fc28": 1.0,
+    "GOT-0x64fc2c": 100.0
+  },
+  "behavior": [
+    "HealAndHotSkill.Init stores health_in_percent+0x3c, hot_chance+0x44, hot_in_percent+0x48; all/self/invoker are presence flags. invoker sets m_InvokersHealth(+0x50) to1, otherwise default0.",
+    "MoveNext at0x14bacaf branches on m_InvokersHealth>=0. Both reachable0/1 values read source.ModifiedHealth(slot25), then queue health_in_percent*health/100 via target.HealDamage(slot112).",
+    "At0x14bae51 rolls Random.value once per target and succeeds if sample<=hot_chance/100, including0/100 boundaries. Successful effect uses values[hot_in_percent, m_InvokersHealth], trigger4 and operation8, original source/target/duration.",
+    "HealCurrentTurn at0x14bb484 runs after chance/effect creation. isSupportSkill=true and source argument are retained in native; full support trigger35 is not implemented by this runtime.",
+    "InitializeBattleEffects at0x4f3f1b..0x4f3fc1 registers trigger4/operation8 to method41136 via GOT+0x4b134.",
+    "DoHeal handler0x529c03 tests values.Count==2 and values[1]==1: selects current source.ModifiedHealth; otherwise current target.ModifiedHealth. Queues percent*current health/100 on target, preserving float and source; no immediate integer conversion or flush in this operation.",
+    "Runtime now retains percentage/source selector through stat changes and combines raw tick contributions through the current heal queue and reduction pass. Existing legacy fixed Regeneration values remain supported for fixtures."
+  ],
+  "limitations": [
+    "Full native turn/initiative ordering is unresolved. Existing runtime ticks birds before their faction expiry and pigs after theirs; final pig tick/expiry parity is not established. No complete timing parity is claimed.",
+    "Runtime still filters live support recipients and living tick targets; native initiative membership, knockout/target eligibility, self-mode and source-object lifetime need further reconstruction.",
+    "HP and maximum HP remain integer; support trigger35, other healing triggers/perks and original cheer/heal effect timing remain incomplete.",
+    "Existing seeded runtime RNG preserves draw count/comparison but is not Unity RNG parity.",
+    "All three bundled HealAndHotSkill records contain invoker and all; absent-invoker behavior is tested from native branches, not a newly invented catalog skill."
+  ]
+}

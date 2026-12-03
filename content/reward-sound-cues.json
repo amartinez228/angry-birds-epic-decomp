@@ -1,0 +1,65 @@
+{
+  "source": "level10",
+  "game_object": 257,
+  "game_object_name": "Popup_BattleWon",
+  "component": 1021,
+  "component_sha256": "6e277874bfc4e4d7ef5744d7e255ac3279d019299306c25df0463b57b72bfde8",
+  "script": [
+    "globalgamemanagers.assets",
+    555
+  ],
+  "animation_component": 632,
+  "entry_game_object": 50,
+  "entry_sound_component": 851,
+  "bindings": [
+    {
+      "tag": "wheel_spinning",
+      "sound_id": "ui_combat_wheeloffortune_01"
+    },
+    {
+      "tag": "score_counting",
+      "sound_id": "ui_combat_resultticker_01"
+    },
+    {
+      "tag": "reward_main",
+      "sound_id": "ui_combat_wheeloffortune_mainprize_01"
+    },
+    {
+      "tag": "reward_base",
+      "sound_id": "ui_combat_wheeloffortune_basicprize_01"
+    }
+  ],
+  "entry_clip": {
+    "source": "sharedassets10.assets",
+    "path_id": 18,
+    "name": "BattleWon_Step2_Enter",
+    "sha256": "5d604442f9269c4dba694535eb0e8e0957b46f389e6b9d030a9a87ac21e2a966",
+    "event": {
+      "time": 0.1666666716337204,
+      "function": "PlaySound",
+      "string_parameter": "UI_Combat_WheelOfFortune_Enter",
+      "object_parameter": [
+        0,
+        0
+      ],
+      "float_parameter": 0.0,
+      "int_parameter": 0,
+      "message_options": 0
+    }
+  },
+  "runtime_sound_ids": [
+    "UI_Combat_WheelOfFortune_Enter",
+    "ui_combat_resultticker_01",
+    "ui_combat_wheeloffortune_01",
+    "ui_combat_wheeloffortune_basicprize_01",
+    "ui_combat_wheeloffortune_mainprize_01"
+  ],
+  "missing_native_sound_ids": [
+    "UI_Wheel"
+  ],
+  "limitations": [
+    "Native UI_Wheel ID is absent from the original catalog; no alias invented.",
+    "Frame-quantized coroutine resumption and camera/layout remain pending.",
+    "Receipt uses source-derived spin/gain phase waits with an adapted layout."
+  ]
+}

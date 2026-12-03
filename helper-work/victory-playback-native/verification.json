@@ -1,0 +1,16 @@
+{
+  "base_commit": "60d4ed30cd74dbe4f14f77778ea41c9eb69a5f39",
+  "rust_tests": 398,
+  "recovery_tests": 61,
+  "clippy": "pass",
+  "windows_release": "pass",
+  "smoke_checks": {
+    "smoke_sfx": 0,
+    "smoke_client": 0,
+    "smoke_hud": 0
+  },
+  "ui_captures": 1292,
+  "ui_launches": 24,
+  "exe_sha256": "c6e642649bd37bbfb1daa8c84aae200898e1b81398630d36c71507ac1202f829",
+  "apple_validation": "SDK/device verification pending"
+}

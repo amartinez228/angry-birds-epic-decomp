@@ -1,0 +1,23 @@
+{
+  "rust_tests": {
+    "core": 301,
+    "client": 61,
+    "total": 362
+  },
+  "python_recovery_tests": 51,
+  "clippy": "pass: workspace/all-targets/offline/locked/-D warnings",
+  "windows_release": "pass",
+  "executable_sha256": "c4f1dd3236262b70606a248e9cb034d3fb5573161d32b99dd291dd33358a9c8c",
+  "ui_smoke": {
+    "status": "pass",
+    "captures": 1292,
+    "launches": 24,
+    "evidence": [
+      "analysis/smoke-client-1796006664331412700",
+      "analysis/smoke-hud-1796006664296294900"
+    ]
+  },
+  "patch_validation": "Forward check againstf63281f index; reverse check against current worktree",
+  "baseline_regression_check": "Six of seven focused Healing Flash tests failed before the fix; all seven pass afterward.",
+  "limitations": "Healing rules recovered; caster self-damage/perk/death/visibility and other listed native gaps remain unfinished. Automated tests do not establish full native parity or total game completion."
+}

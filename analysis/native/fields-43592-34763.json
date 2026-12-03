@@ -1,0 +1,839 @@
+{
+  "metadata_sha256": "a4dcf49bce8425947cc92980cefcd99cb8eb1ebfa2e865957faa7a00866934cf",
+  "native_sha256": "d2f3744be679b3cb3cae4095799225dc0d677ab8e8a30e7d67e0079cf179fe19",
+  "layouts": [
+    {
+      "method_index": 43592,
+      "declaring_type_index": 5569,
+      "declaring_type": "BattleResultWon",
+      "fields": [
+        {
+          "metadata_index": 25117,
+          "name": "m_VideoAdButtonEvent",
+          "offset": 12,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 25118,
+          "name": "m_VideoAdButtonPvp",
+          "offset": 16,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 25119,
+          "name": "m_VideoAdRoot",
+          "offset": 20,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 25120,
+          "name": "m_VideoAdAnimation",
+          "offset": 24,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 25121,
+          "name": "m_VideoAdFeedbackAnimation",
+          "offset": 28,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 25122,
+          "name": "m_VideoAdUpdateMultipliers",
+          "offset": 32,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 29
+        },
+        {
+          "metadata_index": 25123,
+          "name": "m_VideoAdDescription",
+          "offset": 36,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 25124,
+          "name": "m_lastAdCancelledTime",
+          "offset": 40,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 12
+        },
+        {
+          "metadata_index": 25125,
+          "name": "m_lastAdCompletedTime",
+          "offset": 44,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 12
+        },
+        {
+          "metadata_index": 25126,
+          "name": "EVENTWON_PLACEMENT",
+          "offset": 0,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 14
+        },
+        {
+          "metadata_index": 25127,
+          "name": "ARENAWON_PLACEMENT",
+          "offset": 4,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 14
+        },
+        {
+          "metadata_index": 25128,
+          "name": "m_updatedLabelColor",
+          "offset": 48,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 17
+        },
+        {
+          "metadata_index": 25129,
+          "name": "m_rewardVideoWatched",
+          "offset": 64,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 2
+        },
+        {
+          "metadata_index": 25130,
+          "name": "m_eventVideoAvailable",
+          "offset": 65,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 2
+        },
+        {
+          "metadata_index": 25131,
+          "name": "m_arenaVideoAvailable",
+          "offset": 66,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 2
+        },
+        {
+          "metadata_index": 25132,
+          "name": "starCount",
+          "offset": 68,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 8
+        },
+        {
+          "metadata_index": 25133,
+          "name": "m_gameEndData",
+          "offset": 72,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 25134,
+          "name": "m_BattleData",
+          "offset": 76,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 25135,
+          "name": "m_StarsAnimation",
+          "offset": 80,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 25136,
+          "name": "m_WheelButton",
+          "offset": 84,
+          "attributes": 6,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 25137,
+          "name": "m_ScoreCountingAnimation",
+          "offset": 88,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 25138,
+          "name": "m_WheelAnimation",
+          "offset": 92,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 25139,
+          "name": "m_SpinningWheelAnimation",
+          "offset": 96,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 25140,
+          "name": "m_RewardItemAnimation",
+          "offset": 100,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 29
+        },
+        {
+          "metadata_index": 25141,
+          "name": "m_LootAndButtonAnimationRoot",
+          "offset": 104,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 25142,
+          "name": "m_LootItemSlots",
+          "offset": 108,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 29
+        },
+        {
+          "metadata_index": 25143,
+          "name": "m_ContiniueButton",
+          "offset": 112,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 25144,
+          "name": "m_RerollButton",
+          "offset": 116,
+          "attributes": 6,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 25145,
+          "name": "m_RetryButton",
+          "offset": 120,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 25146,
+          "name": "OnWheelSpinned",
+          "offset": 124,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 25147,
+          "name": "m_MajorLootItemSlot",
+          "offset": 128,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 25148,
+          "name": "m_LootResultItemSlots",
+          "offset": 132,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 25149,
+          "name": "m_StarGainedAnimation",
+          "offset": 136,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 29
+        },
+        {
+          "metadata_index": 25150,
+          "name": "m_StarSprite",
+          "offset": 140,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 29
+        },
+        {
+          "metadata_index": 25151,
+          "name": "m_StarGainedParticle",
+          "offset": 144,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 29
+        },
+        {
+          "metadata_index": 25152,
+          "name": "m_WheelRotateTransform",
+          "offset": 148,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 25153,
+          "name": "m_LootObjects",
+          "offset": 152,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 29
+        },
+        {
+          "metadata_index": 25154,
+          "name": "m_LootSprites",
+          "offset": 156,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 29
+        },
+        {
+          "metadata_index": 25155,
+          "name": "m_ScoreRoot",
+          "offset": 160,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 25156,
+          "name": "m_WheelOfLootRoot",
+          "offset": 164,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 25157,
+          "name": "m_LootAndButtonsRoot",
+          "offset": 168,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 25158,
+          "name": "m_CharactersRoot",
+          "offset": 172,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 25159,
+          "name": "m_ScoreText",
+          "offset": 176,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 25160,
+          "name": "m_ScoreHeader",
+          "offset": 180,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 25161,
+          "name": "m_CostBlind",
+          "offset": 184,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 25162,
+          "name": "DegreePercentageBorders",
+          "offset": 188,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 25163,
+          "name": "m_SoundTriggers",
+          "offset": 192,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 25164,
+          "name": "m_CharacterControllerCampPrefab",
+          "offset": 196,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 25165,
+          "name": "m_BirdPositionArray",
+          "offset": 200,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 29
+        },
+        {
+          "metadata_index": 25166,
+          "name": "m_PvPBirdPositionArray",
+          "offset": 204,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 29
+        },
+        {
+          "metadata_index": 25167,
+          "name": "m_Birds",
+          "offset": 208,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 25168,
+          "name": "m_PvPBirds",
+          "offset": 212,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 25169,
+          "name": "m_explodedObjects",
+          "offset": 216,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 25170,
+          "name": "m_Pig",
+          "offset": 220,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 25171,
+          "name": "m_PigPosition",
+          "offset": 224,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 25172,
+          "name": "m_BossPositions",
+          "offset": 228,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 29
+        },
+        {
+          "metadata_index": 25173,
+          "name": "m_BonusXpFrame",
+          "offset": 232,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 25174,
+          "name": "m_BonusXpGrid",
+          "offset": 236,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 25175,
+          "name": "m_initalAnimationSquenceDone",
+          "offset": 240,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 2
+        },
+        {
+          "metadata_index": 25176,
+          "name": "m_LootIconList",
+          "offset": 244,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 25177,
+          "name": "m_itemListContainer",
+          "offset": 248,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 25178,
+          "name": "gainedItemSlots",
+          "offset": 252,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 29
+        },
+        {
+          "metadata_index": 25179,
+          "name": "m_SpinDone",
+          "offset": 256,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 2
+        },
+        {
+          "metadata_index": 25180,
+          "name": "m_initialRotation",
+          "offset": 260,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 12
+        },
+        {
+          "metadata_index": 25181,
+          "name": "m_GoToWorldmapOnSentToBackground",
+          "offset": 264,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 2
+        },
+        {
+          "metadata_index": 25182,
+          "name": "m_mainHandTail",
+          "offset": 268,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 25183,
+          "name": "m_offHandTail",
+          "offset": 272,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 25184,
+          "name": "m_statChangeLabel",
+          "offset": 276,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 25185,
+          "name": "m_statChangeIcon",
+          "offset": 280,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 25186,
+          "name": "m_bubbleAnimator",
+          "offset": 284,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 25187,
+          "name": "m_animationCurveForFlyingReward",
+          "offset": 288,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 25188,
+          "name": "m_seasonRewardProgressUi",
+          "offset": 292,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 25189,
+          "name": "m_arenaRewardInProgress",
+          "offset": 296,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 2
+        },
+        {
+          "metadata_index": 25190,
+          "name": "m_timesRerolled",
+          "offset": 300,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 8
+        },
+        {
+          "metadata_index": 25191,
+          "name": "m_cachedSeasonReward",
+          "offset": 304,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 25192,
+          "name": "<>f__am$cache0",
+          "offset": 8,
+          "attributes": 17,
+          "static": true,
+          "type_kind": 21
+        }
+      ]
+    },
+    {
+      "method_index": 34763,
+      "declaring_type_index": 4473,
+      "declaring_type": "ABH.GameDatas.Battle.BattleEndGameData",
+      "fields": [
+        {
+          "metadata_index": 19908,
+          "name": "m_wheelLootEntries",
+          "offset": 8,
+          "attributes": 6,
+          "static": false,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 19909,
+          "name": "m_additionalLootTable",
+          "offset": 12,
+          "attributes": 6,
+          "static": false,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 19910,
+          "name": "m_wheelLoot",
+          "offset": 16,
+          "attributes": 6,
+          "static": false,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 19911,
+          "name": "m_additionalLoot",
+          "offset": 20,
+          "attributes": 6,
+          "static": false,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 19912,
+          "name": "m_lostLoot",
+          "offset": 24,
+          "attributes": 6,
+          "static": false,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 19913,
+          "name": "m_WinnerFaction",
+          "offset": 28,
+          "attributes": 6,
+          "static": false,
+          "type_kind": 17
+        },
+        {
+          "metadata_index": 19914,
+          "name": "m_BattlePerformanceStars",
+          "offset": 32,
+          "attributes": 6,
+          "static": false,
+          "type_kind": 8
+        },
+        {
+          "metadata_index": 19915,
+          "name": "m_NeededScoreFor3Stars",
+          "offset": 36,
+          "attributes": 6,
+          "static": false,
+          "type_kind": 8
+        },
+        {
+          "metadata_index": 19916,
+          "name": "m_ThrownWheelIndex",
+          "offset": 40,
+          "attributes": 6,
+          "static": false,
+          "type_kind": 8
+        },
+        {
+          "metadata_index": 19917,
+          "name": "m_LastWaveIndex",
+          "offset": 44,
+          "attributes": 6,
+          "static": false,
+          "type_kind": 8
+        },
+        {
+          "metadata_index": 19918,
+          "name": "m_Score",
+          "offset": 48,
+          "attributes": 6,
+          "static": false,
+          "type_kind": 8
+        },
+        {
+          "metadata_index": 19919,
+          "name": "m_DisplayScore",
+          "offset": 52,
+          "attributes": 6,
+          "static": false,
+          "type_kind": 8
+        },
+        {
+          "metadata_index": 19920,
+          "name": "m_BattleEndTime",
+          "offset": 56,
+          "attributes": 6,
+          "static": false,
+          "type_kind": 17
+        },
+        {
+          "metadata_index": 19921,
+          "name": "m_Level",
+          "offset": 68,
+          "attributes": 6,
+          "static": false,
+          "type_kind": 8
+        },
+        {
+          "metadata_index": 19922,
+          "name": "m_GoldenPigFinishState",
+          "offset": 72,
+          "attributes": 6,
+          "static": false,
+          "type_kind": 17
+        },
+        {
+          "metadata_index": 19923,
+          "name": "m_IsDungeon",
+          "offset": 76,
+          "attributes": 6,
+          "static": false,
+          "type_kind": 2
+        },
+        {
+          "metadata_index": 19924,
+          "name": "m_IsPvp",
+          "offset": 77,
+          "attributes": 6,
+          "static": false,
+          "type_kind": 2
+        },
+        {
+          "metadata_index": 19925,
+          "name": "m_VideoAdMultiplier",
+          "offset": 80,
+          "attributes": 6,
+          "static": false,
+          "type_kind": 12
+        },
+        {
+          "metadata_index": 19926,
+          "name": "m_ReviveUsed",
+          "offset": 84,
+          "attributes": 6,
+          "static": false,
+          "type_kind": 8
+        },
+        {
+          "metadata_index": 19927,
+          "name": "m_DamageDealt",
+          "offset": 88,
+          "attributes": 6,
+          "static": false,
+          "type_kind": 8
+        },
+        {
+          "metadata_index": 19928,
+          "name": "m_DamageTaken",
+          "offset": 92,
+          "attributes": 6,
+          "static": false,
+          "type_kind": 8
+        },
+        {
+          "metadata_index": 19929,
+          "name": "m_PigsLeft",
+          "offset": 96,
+          "attributes": 6,
+          "static": false,
+          "type_kind": 8
+        },
+        {
+          "metadata_index": 19930,
+          "name": "m_PigsHealthLeft",
+          "offset": 100,
+          "attributes": 6,
+          "static": false,
+          "type_kind": 8
+        },
+        {
+          "metadata_index": 19931,
+          "name": "m_HealedHealth",
+          "offset": 104,
+          "attributes": 6,
+          "static": false,
+          "type_kind": 8
+        },
+        {
+          "metadata_index": 19932,
+          "name": "m_RageUsedByBird",
+          "offset": 108,
+          "attributes": 6,
+          "static": false,
+          "type_kind": 21
+        },
+        {
+          "metadata_index": 19933,
+          "name": "m_wheelLootTable",
+          "offset": 112,
+          "attributes": 6,
+          "static": false,
+          "type_kind": 18
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Declared fields only; inherited fields remain in base layouts. Static offsets refer to static storage, not the object instance."
+  ]
+}

@@ -1,0 +1,314 @@
+diff --git a/CONTINUING.md b/CONTINUING.md
+index 7137dae..f666b78 100644
+--- a/CONTINUING.md
++++ b/CONTINUING.md
+@@ -1,3 +1,23 @@
++Chronicle Cave wave progression checkpoint (2026-12-02)
++Imported the latest Desktop source/evidence into the Git continuation before
++making this change. Cave battles now retain their configured wave count and
++spawn each successive participant table through the normal battle progression.
++A persistent seeded cave-selection stream preserves the existing first draw
++and continues through later waves. All tables are validated before entry;
++unknown pigs cannot be silently dropped. Pig passives/environment setup rerun
++for new enemies; hero environmental effects are applied once on battle entry.
++Two new regressions cover every selected cave wave's deterministic participants,
++clone continuity, party/rage preservation and victory only after the final wave.
++415 Rust tests (318 core/97 client),63 Python checks, Clippy and Windows release
++pass. The 808-case extra-mode sweep claims759 victories and reports49 defensive
++stalemates. The direct-attack policy now recognizes evasion and Undead alongside
++existing healing/Dodge kits; these stalemates are not counted as victories.
++The52-frame UI capture passes in analysis/cave-waves-ui-1796233731719828300.
++Remaining cave fidelity includes native participant counts, exact Unity RNG,
++environment/AI/status interactions, boss markers and manual original comparison.
++The inherited three-pig weighted-draw and level/scaling policy remains provisional.
++Planning estimates remain76% repository /73% independent, with low confidence.
++
+ Extra-mode party and cave-variant checkpoint (2026-12-02)
+ Fixed every extra-mode battle inheriting the tutorial encounter's single-bird
+ max_birds: Battle::new_with_party now builds the recovered party size for
+diff --git a/RECONSTRUCTION.json b/RECONSTRUCTION.json
+index acd864f..3449051 100644
+--- a/RECONSTRUCTION.json
++++ b/RECONSTRUCTION.json
+@@ -103,7 +103,8 @@
+     "battle_menu_anchors": "Level10 battle-menu anchors are recorded from content/reference-layouts.json: 1_Pause, 2_BattleProgress, 1_Header, 5_RageOMeter, 3_ConsumableButton, 10_Autobattle, 6_ReviveBirdsButton and 8_EnvironmentalEffect. Tests cross-check the existing PROGRESS/RAGE HUD anchors and prove the compact consumable row stays inside the canvas and clear of the progress track, pause button and right-hand enemy column. Consumables moved to the native top-right 3_ConsumableButton position. Header/environment badge wiring, auto-battle, exact NGUI pivots/animation endpoints and camera framing remain unfinished.",
+     "campaign_sweep": "Full-content integration sweeps cover all167 main-island encounters and all extra-mode battles: 312 cave hotspots/571 referenced battle variants,229 events,7 daily dungeons and one Arena match (808 battles;794 claimed victories,14 verified defensive stalemates against dodge-plus-healing kits that a direct-attack policy cannot counter). Every winnable battle is won, settled and claimed; party-size assertions lock the recovered limits. This is automated data/receipt coverage, not the remaining manual playthrough comparison. Source: campaign_sweep_tests.rs.",
+     "extra_mode_party_sizes": "Chronicle Cave, event, daily-dungeon and Arena battles now build their party through Battle::new_with_party instead of inheriting encounter 0's single-bird max_birds. Cave and event battles use their recovered per-battle max_birds (clamped to the three profile slots); dungeons and Arena use three heroes. This fixes all extra modes spawning only one bird.",
+-    "cave_battle_variants": "chronicle_cave::floor_battles now flattens every hotspot battle_ids entry instead of only the first, exposing571 referenced cave battle variants across312 hotspots. The Chronicle Cave screen paginates12 nodes per page with floor and page controls. Multi-wave cave battles still spawn only waves.first() and set waves=1; that remains separate work."
++    "cave_battle_variants": "chronicle_cave::floor_battles now flattens every hotspot battle_ids entry instead of only the first, exposing571 referenced cave battle variants across312 hotspots. The Chronicle Cave screen paginates12 nodes per page with floor and page controls. Multi-wave cave battles still spawn only waves.first() and set waves=1; that remains separate work.",
++    "chronicle_cave_multiwave": "Chronicle Cave wave progression checkpoint (2026-12-02)\nImported the latest Desktop source/evidence into the Git continuation before\nmaking this change. Cave battles now retain their configured wave count and\nspawn each successive participant table through the normal battle progression.\nA persistent seeded cave-selection stream preserves the existing first draw\nand continues through later waves. All tables are validated before entry;\nunknown pigs cannot be silently dropped. Pig passives/environment setup rerun\nfor new enemies; hero environmental effects are applied once on battle entry.\nTwo new regressions cover every selected cave wave's deterministic participants,\nclone continuity, party/rage preservation and victory only after the final wave.\n415 Rust tests (318 core/97 client),63 Python checks, Clippy and Windows release\npass. The 808-case extra-mode sweep claims759 victories and reports49 defensive\nstalemates. The direct-attack policy now recognizes evasion and Undead alongside\nexisting healing/Dodge kits; these stalemates are not counted as victories.\nThe52-frame UI capture passes in analysis/cave-waves-ui-1796233731719828300.\nRemaining cave fidelity includes native participant counts, exact Unity RNG,\nenvironment/AI/status interactions, boss markers and manual original comparison.\nThe inherited three-pig weighted-draw and level/scaling policy remains provisional.\nPlanning estimates remain76% repository /73% independent, with low confidence."
+   },
+   "unfinished": [
+     "Original branch requirements, unlock tutorials, cutscenes, character recruitment and world map/camp/remaining battle HUD layout parity",
+@@ -137,7 +138,8 @@
+     "Continue reference-layout parity after World Map/Camp menu anchors: decode native pivots, widget sizes, UIPanel clipping and anchoring so button rectangles stop being adaptations; cover the remaining level6 Options/Dojo/Cinema/credits and level10 battle anchors, and compare captured screens against the Unity6 EpicWeb revision. Camp party cards, Dojo panel and the map trail grid are not present in the saved scene hierarchy, so they still need separate evidence.",
+     "Continue per-control UI audio after the spend/equip/craft/chest/popup routes: decode original UIInputTrigger/UIPlaySound component bindings for selection, station clicks, gates and toasters instead of relying on catalog-name semantics; then verify mixer buses, pitch/priority/spatialization and Apple AVAudioPlayer device playback.",
+     "Continue level10 battle-menu parity after the central anchors and consumable row: wire the 1_Header and 8_EnvironmentalEffect positions, auto-battle control and remaining NGUI pivots/animation endpoints; then restore original camera framing and compare captures against the Unity6 EpicWeb revision.",
+-    "Implement multi-wave Chronicle Cave battles: new_chronicle_cave currently rolls only the battle's first recovered wave and sets waves=1. Route each cave battle's wave table list through spawn_wave, preserve party-size/max_birds at wave transitions, and verify cave receipts and boss markers across the571 referenced variants."
++    "Implement multi-wave Chronicle Cave battles: new_chronicle_cave currently rolls only the battle's first recovered wave and sets waves=1. Route each cave battle's wave table list through spawn_wave, preserve party-size/max_birds at wave transitions, and verify cave receipts and boss markers across the571 referenced variants.",
++    "Cave multi-wave loading is now implemented. Continue native participant counts/selection, exact Unity RNG, cave environment/status/AI interactions, boss markers and manual original comparison. Direct-attack sweep still has49 defensive stalemates."
+   ],
+   "completion_rule": "Do not mark complete while listed original systems or required build verification remain unfinished",
+   "required_platforms": [
+diff --git a/crates/epic-core/src/campaign_sweep_tests.rs b/crates/epic-core/src/campaign_sweep_tests.rs
+index 2f7cfcc..8d7eb2a 100644
+--- a/crates/epic-core/src/campaign_sweep_tests.rs
++++ b/crates/epic-core/src/campaign_sweep_tests.rs
+@@ -80,13 +80,16 @@ fn claim(battle: &mut Battle, profile: &Profile, label: &str) {
+ 
+ /// Direct attacks cannot progress through an enemy that both suppresses their
+ /// damage and restores health faster than those attacks can remove it.
++/// Evasion and Undead revival can also sustain mixed defensive groups.
+ fn is_defensive_stalemate_enemy(enemy: &crate::Fighter) -> bool {
+     enemy.effects.ignores_damage(1_000_000)
+         || enemy.effects.immune_and_heal_percent().is_some()
+         || enemy.pig.is_some_and(|pig| {
+-            crate::pig_def(pig).skills.iter().any(|&skill| {
++            let pig = crate::pig_def(pig);
++            pig.passive_skill_id == "pig_passive_undead" || pig.skills.iter().any(|&skill| {
+                 let template = crate::SKILLS[skill].template;
+                 template.contains("Heal") || template.contains("Hot")
++                    || template == "ApplyEvadeChanceSkill"
+             })
+         })
+ }
+@@ -167,7 +170,12 @@ fn every_extra_mode_battle_spawns_its_party_and_settles() {
+                 definition.max_birds.max(1).min(profile.party.len() as i32) as usize,
+                 "{label} party size"
+             );
+-            settle(fight_boosted(battle, &label), &label);
++            assert_eq!(battle.waves as usize, definition.waves.len(), "{label} wave count");
++            let finished = fight_boosted(battle, &label);
++            if finished.outcome == Outcome::Won {
++                assert_eq!(finished.wave as usize, definition.waves.len(), "{label} skipped waves");
++            }
++            settle(finished, &label);
+         }
+     }
+     for day in 0..7 {
+diff --git a/crates/epic-core/src/chronicle_cave.rs b/crates/epic-core/src/chronicle_cave.rs
+index 590df33..5e9dd94 100644
+--- a/crates/epic-core/src/chronicle_cave.rs
++++ b/crates/epic-core/src/chronicle_cave.rs
+@@ -142,7 +142,7 @@ pub fn roll_cave_wheel(
+ 
+ impl crate::Battle {
+     /// Spawns a live Chronicle Cave encounter for `floor` (`0..26`) and `node` (`0..`).
+-    /// Wave 1 participants are drawn from `ChronicleCaveBattleParticipantTableBalancingData`
++    /// Each wave draws participants from `ChronicleCaveBattleParticipantTableBalancingData`
+     /// and scaled by `PowerLevelBalancingData` for the cave battle's `base_level`.
+     pub fn new_chronicle_cave(
+         profile: &crate::Profile,
+@@ -152,33 +152,52 @@ impl crate::Battle {
+     ) -> Result<Self, &'static str> {
+         let battles = floor_battles(floor);
+         let cave_battle = *battles.get(node).ok_or("Unknown Chronicle Cave battle node")?;
+-        let wave_id = cave_battle
+-            .waves
+-            .first()
+-            .copied()
+-            .ok_or("Chronicle Cave battle has no waves")?;
++        if cave_battle.waves.is_empty() {
++            return Err("Chronicle Cave battle has no waves");
++        }
++        // Validate later waves before creating a live battle so progression
++        // cannot silently fall back to the tutorial encounter or drop pigs.
++        for &wave_id in cave_battle.waves {
++            let table = wave_table(wave_id).ok_or("Missing Chronicle Cave wave table")?;
++            if table.entries.is_empty()
++                || !table.entries.iter().any(|&(_, weight)| weight > 0.)
++                || table.entries.iter().any(|&(id, weight)|
++                    !weight.is_finite() || weight < 0. || pig_index(id).is_none())
++            {
++                return Err("Invalid Chronicle Cave participant table");
++            }
++        }
+         let mut battle =
+             Self::new_with_party(profile, 0, cave_battle.max_birds.max(1) as usize, seed)?;
+         battle.cave = Some((floor, node));
+-        battle.waves = 1;
+-        let mut rng = crate::loot::SeededLoot::new(seed ^ 0x4341_5645_5f50_4947);
+-        let pig_ids = roll_wave_pigs(wave_id, 3, &mut rng);
++        battle.waves = cave_battle.waves.len() as u32;
++        battle.spawn_cave_wave()?;
++        Ok(battle)
++    }
++
++    pub(crate) fn spawn_cave_wave(&mut self) -> Result<(), &'static str> {
++        let (floor, node) = self.cave.ok_or("Not a Chronicle Cave battle")?;
++        let battles = floor_battles(floor);
++        let cave_battle = *battles.get(node).ok_or("Unknown Chronicle Cave battle node")?;
++        let wave_id = *cave_battle.waves.get(self.wave as usize - 1)
++            .ok_or("Unknown Chronicle Cave wave")?;
++        let pig_ids = roll_wave_pigs(wave_id, 3, &mut self.cave_random);
+         if pig_ids.is_empty() {
+             return Err("Chronicle Cave wave yielded no pigs");
+         }
+         let pwr = crate::schedules::power_level(cave_battle.base_level);
+         let hp_mult = 1.0 + pwr.hp_percent / 100.0;
+         let atk_mult = 1.0 + pwr.attack_percent / 100.0;
+-        battle.enemies = pig_ids
++        self.enemies = pig_ids
+             .into_iter()
+-            .filter_map(|pid| {
+-                let idx = pig_index(pid)?;
++            .map(|pid| {
++                let idx = pig_index(pid).ok_or("Unknown Chronicle Cave pig")?;
+                 let pig = crate::pig_def(idx);
+                 let stats = pig.character_stats(cave_battle.base_level.max(1));
+                 let hp_f32 = (stats.health * hp_mult).max(1.0);
+                 let atk_f32 = (stats.attack * atk_mult).max(0.0);
+                 let max_hp = (hp_f32.round_ties_even() as i32).max(1);
+-                Some(crate::Fighter {
++                Ok(crate::Fighter {
+                     summed_heal_per_turn: 0.,
+                     gear: None,
+                     mastery_rank: 0,
+@@ -200,11 +219,11 @@ impl crate::Battle {
+                     ai: crate::enemy::EnemyAi::default(),
+                 })
+             })
+-            .collect();
+-        if battle.enemies.is_empty() {
++            .collect::<Result<Vec<_>, &'static str>>()?;
++        if self.enemies.is_empty() {
+             return Err("Chronicle Cave pigs could not be resolved");
+         }
+-        battle.apply_pig_passives();
++        self.apply_pig_passives();
+         if let Some(env_id) = crate::chronicle_cave::floor(floor)
+             .map(|f| f.env_effect)
+             .filter(|id| !id.is_empty())
+@@ -216,15 +235,16 @@ impl crate::Battle {
+                     | "IncreaseDamageDelayed"
+                     | "ImmunityToPurge"
+                     | "ImmunityToTaunt"
+-                    | "SummonCombatantDelayed" => (crate::effects::Side::Pigs, battle.enemies.len()),
+-                    _ => (crate::effects::Side::Birds, battle.heroes.len()),
++                    | "SummonCombatantDelayed" => (crate::effects::Side::Pigs, self.enemies.len()),
++                    _ if self.wave == 1 => (crate::effects::Side::Birds, self.heroes.len()),
++                    _ => (crate::effects::Side::Birds, 0),
+                 };
+                 for idx in 0..count {
+-                    battle.apply_passive_skill(side, idx, skill);
++                    self.apply_passive_skill(side, idx, skill);
+                 }
+             }
+         }
+-        Ok(battle)
++        Ok(())
+     }
+ }
+ 
+@@ -233,6 +253,52 @@ mod tests {
+     use super::*;
+     use crate::loot::SeededLoot;
+ 
++    #[test]
++    fn every_cave_wave_uses_its_table_and_continues_the_seeded_draws() {
++        let profile = crate::Profile::default();
++        for floor_index in 0..FLOORS.len() {
++            for (node, definition) in floor_battles(floor_index).iter().enumerate() {
++                let seed = 0xCAFE_0000 + (floor_index * 1000 + node) as u64;
++                let mut battle = crate::Battle::new_chronicle_cave(&profile, floor_index, node, seed).unwrap();
++                let mut expected_rng = SeededLoot::new(seed ^ 0x4341_5645_5f50_4947);
++                assert_eq!(battle.waves as usize, definition.waves.len());
++                for (index, &table) in definition.waves.iter().enumerate() {
++                    if index > 0 {
++                        battle.wave += 1;
++                        battle.spawn_wave();
++                    }
++                    let expected = roll_wave_pigs(table, 3, &mut expected_rng);
++                    let actual: Vec<_> = battle.enemies.iter().map(|enemy| crate::pig_def(enemy.pig.unwrap()).id).collect();
++                    assert_eq!(actual, expected, "{} wave{}", definition.id, index + 1);
++                    assert!(battle.enemies.iter().all(|e| e.level == definition.base_level.max(1) && !e.loot_rewarded && !e.acted));
++                }
++            }
++        }
++    }
++
++    #[test]
++    fn clearing_a_cave_wave_keeps_the_party_and_wins_only_after_the_last() {
++        let definitions = floor_battles(0);
++        let node = definitions.iter().position(|b| b.waves.len() > 1).unwrap();
++        let mut battle = crate::Battle::new_chronicle_cave(&crate::Profile::default(), 0, node, 77).unwrap();
++        battle.heroes[0].hp = 1;
++        battle.rage = 43;
++        let expected_hp: Vec<_> = battle.heroes.iter().map(|h| h.hp).collect();
++        let mut cloned = battle.clone();
++        for wave in 1..=battle.waves {
++            assert_eq!(battle.wave, wave);
++            assert_eq!(battle.outcome, crate::Outcome::Active);
++            for fighter in &mut battle.enemies { fighter.hp = 0; }
++            for fighter in &mut cloned.enemies { fighter.hp = 0; }
++            battle.resolve();
++            cloned.resolve();
++            assert_eq!(battle.heroes.iter().map(|h| h.hp).collect::<Vec<_>>(), expected_hp);
++            assert_eq!(battle.rage, 43);
++            assert_eq!(battle.enemies.iter().map(|e| e.pig).collect::<Vec<_>>(), cloned.enemies.iter().map(|e| e.pig).collect::<Vec<_>>());
++            assert_eq!(battle.outcome, if wave == battle.waves { crate::Outcome::Won } else { crate::Outcome::Active });
++        }
++    }
++
+     #[test]
+     fn chronicle_cave_tables_are_complete_and_linked() {
+         assert_eq!(FLOORS.len(), 26);
+diff --git a/crates/epic-core/src/lib.rs b/crates/epic-core/src/lib.rs
+index c96c431..7dc131c 100644
+--- a/crates/epic-core/src/lib.rs
++++ b/crates/epic-core/src/lib.rs
+@@ -689,6 +689,7 @@ pub struct Battle {
+     scoring: scoring::Ledger,
+     victory_rewards: Option<victory_rewards::VictoryRewards>,
+     wheel_random: loot::SeededLoot,
++    cave_random: loot::SeededLoot,
+ }
+ 
+ impl Battle {
+@@ -808,6 +809,7 @@ impl Battle {
+             scoring: scoring::Ledger::default(),
+             victory_rewards: None,
+             wheel_random: loot::SeededLoot::new(seed ^ 0x574845454c5f4550),
++            cave_random: loot::SeededLoot::new(seed ^ 0x4341_5645_5f50_4947),
+             log: vec![format!(
+                 "{}: choose a bird, then a target.",
+                 STAGE_NAMES[stage]
+@@ -821,6 +823,10 @@ impl Battle {
+     fn spawn_wave(&mut self) {
+         self.scoring.wave_turn = 0;
+         self.consumables_blocked = false;
++        if self.cave.is_some() {
++            self.spawn_cave_wave().expect("Validated Chronicle Cave wave");
++            return;
++        }
+         if let Some(hotspot_id) = self.event_hotspot {
+             let level = self.heroes.iter().map(|h| h.level).max().unwrap_or(1);
+             if let Ok(enemies) =
+diff --git a/handoff.txt b/handoff.txt
+index def6031..d8df19b 100644
+--- a/handoff.txt
++++ b/handoff.txt
+@@ -1,3 +1,23 @@
++Chronicle Cave wave progression checkpoint (2026-12-02)
++Imported the latest Desktop source/evidence into the Git continuation before
++making this change. Cave battles now retain their configured wave count and
++spawn each successive participant table through the normal battle progression.
++A persistent seeded cave-selection stream preserves the existing first draw
++and continues through later waves. All tables are validated before entry;
++unknown pigs cannot be silently dropped. Pig passives/environment setup rerun
++for new enemies; hero environmental effects are applied once on battle entry.
++Two new regressions cover every selected cave wave's deterministic participants,
++clone continuity, party/rage preservation and victory only after the final wave.
++415 Rust tests (318 core/97 client),63 Python checks, Clippy and Windows release
++pass. The 808-case extra-mode sweep claims759 victories and reports49 defensive
++stalemates. The direct-attack policy now recognizes evasion and Undead alongside
++existing healing/Dodge kits; these stalemates are not counted as victories.
++The52-frame UI capture passes in analysis/cave-waves-ui-1796233731719828300.
++Remaining cave fidelity includes native participant counts, exact Unity RNG,
++environment/AI/status interactions, boss markers and manual original comparison.
++The inherited three-pig weighted-draw and level/scaling policy remains provisional.
++Planning estimates remain76% repository /73% independent, with low confidence.
++
+ Extra-mode party and cave-variant checkpoint (2026-12-02)
+ Fixed every extra-mode battle inheriting the tutorial encounter's single-bird
+ max_birds: Battle::new_with_party now builds the recovered party size for

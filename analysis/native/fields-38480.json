@@ -1,0 +1,104 @@
+{
+  "metadata_sha256": "a4dcf49bce8425947cc92980cefcd99cb8eb1ebfa2e865957faa7a00866934cf",
+  "native_sha256": "d2f3744be679b3cb3cae4095799225dc0d677ab8e8a30e7d67e0079cf179fe19",
+  "layouts": [
+    {
+      "method_index": 38480,
+      "declaring_type_index": 4973,
+      "declaring_type": "ABH.GameDatas.Battle.Skills.HealAndCleanseSkill",
+      "fields": [
+        {
+          "metadata_index": 22361,
+          "name": "m_PercentBanner",
+          "offset": 60,
+          "attributes": 4,
+          "static": false,
+          "type_kind": 12
+        },
+        {
+          "metadata_index": 22362,
+          "name": "m_Percent",
+          "offset": 64,
+          "attributes": 4,
+          "static": false,
+          "type_kind": 12
+        },
+        {
+          "metadata_index": 22363,
+          "name": "m_Fixed",
+          "offset": 68,
+          "attributes": 4,
+          "static": false,
+          "type_kind": 12
+        },
+        {
+          "metadata_index": 22364,
+          "name": "m_CleanseChance",
+          "offset": 72,
+          "attributes": 4,
+          "static": false,
+          "type_kind": 12
+        },
+        {
+          "metadata_index": 22365,
+          "name": "m_AdditionalPercentOnTarget",
+          "offset": 76,
+          "attributes": 4,
+          "static": false,
+          "type_kind": 12
+        },
+        {
+          "metadata_index": 22366,
+          "name": "m_All",
+          "offset": 80,
+          "attributes": 4,
+          "static": false,
+          "type_kind": 2
+        },
+        {
+          "metadata_index": 22367,
+          "name": "m_Self",
+          "offset": 81,
+          "attributes": 4,
+          "static": false,
+          "type_kind": 2
+        },
+        {
+          "metadata_index": 22368,
+          "name": "m_CleanseOnlyTarget",
+          "offset": 82,
+          "attributes": 4,
+          "static": false,
+          "type_kind": 2
+        },
+        {
+          "metadata_index": 22369,
+          "name": "m_InvokersHealth",
+          "offset": 83,
+          "attributes": 4,
+          "static": false,
+          "type_kind": 2
+        },
+        {
+          "metadata_index": 22370,
+          "name": "m_FirsTargetHealth",
+          "offset": 84,
+          "attributes": 4,
+          "static": false,
+          "type_kind": 2
+        },
+        {
+          "metadata_index": 22371,
+          "name": "m_ChargeRounds",
+          "offset": 88,
+          "attributes": 4,
+          "static": false,
+          "type_kind": 12
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Declared fields only; inherited fields remain in base layouts. Static offsets refer to static storage, not the object instance."
+  ]
+}

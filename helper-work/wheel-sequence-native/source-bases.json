@@ -1,0 +1,95 @@
+{
+  "base_commit": "ea640b497affdfc9f464e64e237df13c839ad7df",
+  "files": [
+    {
+      "path": "CONTINUING.md",
+      "normalization": "UTF-8/LF",
+      "base_sha256": "e8d4e1fee8eea6365e80a73814cf207e79fdc316303eae8a0c1d6c3e250280cb",
+      "new_sha256": "777af50373c88958930353a32d4e23dac1e604784a16b154fe3c099d618cc52c"
+    },
+    {
+      "path": "README.md",
+      "normalization": "UTF-8/LF",
+      "base_sha256": "0a87023bf8d9ec12c3ae60bc314d70a875ac5e55e03625c9825362a63b7c6c2e",
+      "new_sha256": "6cf95c3617049ff7c7c9c0a5f9c59195a6ad44b5b4f04a2f8191b7e3378131b9"
+    },
+    {
+      "path": "RECONSTRUCTION.json",
+      "normalization": "UTF-8/LF",
+      "base_sha256": "70610e1e762eae70ca2ed68fd8b06a36cfcc1179069e006735771a3634c88aeb",
+      "new_sha256": "4c0ef3dd31da0b59a37285aba5b0c95143fe904accdb893f1d0a772926b70505"
+    },
+    {
+      "path": "analysis/native/reward-sequence-evidence.json",
+      "normalization": "UTF-8/LF",
+      "base_sha256": null,
+      "new_sha256": "dcb825dc2c193fe61d4cd006f421bf9c2a0c94ad557aa19f6c7fa2ec95a4943a"
+    },
+    {
+      "path": "content/reward-sequence.json",
+      "normalization": "UTF-8/LF",
+      "base_sha256": null,
+      "new_sha256": "4a25394d8717724e005c2cf132bbffb707c6950aa41d0263df0be9dbdf47c7cf"
+    },
+    {
+      "path": "content/reward-sound-cues.json",
+      "normalization": "UTF-8/LF",
+      "base_sha256": "fc6240b3ab7bac28b46a5fe1fe02d95bec8b48a8ee0cf47b913ee22b271b0016",
+      "new_sha256": "1c019b1fbe947e23e584c40ff1990b1fc2870f26d1a78dc34c88afc6a80a6157"
+    },
+    {
+      "path": "content/sfx-runtime.json",
+      "normalization": "UTF-8/LF",
+      "base_sha256": "9a6239ee1a161ccbd8f8070922ba390dd8e2b43791bf8b351cc6274b6d2c9cd2",
+      "new_sha256": "8dbfbbf79ffacd15c26384d6e181779e1a54f16c653672847cc071650a7c8da9"
+    },
+    {
+      "path": "crates/epic-client/src/main.rs",
+      "normalization": "UTF-8/LF",
+      "base_sha256": "fc80936db9717b98a94d528a92c5e4810f3e110e7c859c553cc4167bf30afe38",
+      "new_sha256": "bdfb7e9b1a513d6b12c8c9bce7223bf1e31c647570f22faf02419b84311b708f"
+    },
+    {
+      "path": "crates/epic-client/src/reward_motion.rs",
+      "normalization": "UTF-8/LF",
+      "base_sha256": "3a3416e82e7630689317629543b57af455a7de14f40e62983f3903fb2f84f215",
+      "new_sha256": "a7c86b9a3670d3ff0d50c38d8294485ce111e7c3a95aa29c19f4869f86bbc3c5"
+    },
+    {
+      "path": "crates/epic-client/src/reward_sequence_generated.rs",
+      "normalization": "UTF-8/LF",
+      "base_sha256": null,
+      "new_sha256": "016ca220d19ba93c646f33a1fab3e8f1e38c2c7e925dad7a6d75c87878368fe7"
+    },
+    {
+      "path": "crates/epic-client/src/rewards.rs",
+      "normalization": "UTF-8/LF",
+      "base_sha256": "6cd53b97653b7f367f02858d18f2e85d735c79fd82abe488119afeff5f2469f8",
+      "new_sha256": "bc505634d997fdb8331726db9a0f2918e0cabc8dba3dd3beec444b4ed96fc010"
+    },
+    {
+      "path": "handoff.txt",
+      "normalization": "UTF-8/LF",
+      "base_sha256": "e6ee154cd78c91a5286cf95ac63695f32945635bd91c2b6621b66d1e6a15bee2",
+      "new_sha256": "e0d2829e4087788a4ff8abcd9ce9cc0b9f237b2a3a49b6ef794a3ebe66e71b6e"
+    },
+    {
+      "path": "tools/recover_reward_sequence.py",
+      "normalization": "UTF-8/LF",
+      "base_sha256": null,
+      "new_sha256": "ec6f31ab4d2d0411fe0d67b1a8b209cd2225f46f8ec68a6e33cf78c2cdb43fe5"
+    },
+    {
+      "path": "tools/recover_reward_sound_cues.py",
+      "normalization": "UTF-8/LF",
+      "base_sha256": "a95331653979648f888b936f006b2979815f6694216dd52c6c5007210320fdc2",
+      "new_sha256": "15d3dfef7f24b8e360cddecb08c56ca2b3098eae8555432393c0a23963ec89d9"
+    },
+    {
+      "path": "tools/test_recovery.py",
+      "normalization": "UTF-8/LF",
+      "base_sha256": "3114d3ed572f17290ddd3d5029a80233e32269dd0edd06a184bf88548ea31c12",
+      "new_sha256": "d79be8ab89cd53fc26004227bc35b5d7eaff9c0d78a61151c80760978b5172b5"
+    }
+  ]
+}

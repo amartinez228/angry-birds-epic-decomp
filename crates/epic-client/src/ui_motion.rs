@@ -109,7 +109,7 @@ pub fn duration(clip: &str) -> f32 {
 }
 
 pub fn is_boss(id: &str) -> bool {
-    BOSS_IDS.contains(&id)
+    BOSS_IDS.contains(&id) || id.contains("hogrider")
 }
 
 fn art(name: &str) -> &Art {

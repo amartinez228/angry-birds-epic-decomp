@@ -1,0 +1,1352 @@
+diff --git a/CONTINUING.md b/CONTINUING.md
+index 58fbb27..1c0d4cf 100644
+--- a/CONTINUING.md
++++ b/CONTINUING.md
+@@ -1,3 +1,25 @@
++Original wheel sequence milestone (2026-12-01): replaced the provisional
++1.4-second cubic spin with original Unity5.6 quaternion and alpha curves
++(3 clips,12 scalar channels,95 keys) and the recovered native43664 phase order.
++Start0.75s -> End0.75s -> pacing/2 wait0.375s -> main/basic prize sound and
++concurrent RewardGained highlight0.25s -> pacing wait0.75s -> controls ready.
++Nominal prize at1.875s and controls at2.875s after spin start. Original coroutine
++polling adds frame quantization; the Rust clock uses continuous boundaries.
++The index+1 landing snap is retained with a constant rebase for the adapted
++marker layout. Original absolute scene/camera geometry and confirmed-crafting
++follow-up remain unfinished. The missing UI_Wheel key and score ticker loop
++remain unresolved. Reroll availability now shares receipt readiness/leave state.
++391 Rust tests (310 core/81 client),58 Python recovery tests, Clippy, Windows
++release, seven native audio diagnostic voices and both UI smoke suites pass
++(1292 captures/24 launches). Final captures rerun after the index+1 correction.
++Original source identity, clip ownership, serialized controller bindings, gains,
++native jump-table states, wait calls and constants are checked. No loot, gold,
++simulation RNG or save format change. Active Desktop runtime/saves preserved.
++Evidence: content/reward-sequence.json; analysis/native/reward-sequence-evidence.json;
++helper-work/wheel-sequence-native. Earlier provisional wheel timing notes are
++superseded by this milestone. Full recreation remains unfinished; planning
++estimate stays roughly76% (70-80%, low confidence), not measured code coverage.
++
+ Reward sound and resumed-reaction milestone (2026-12-01): original wheel
+ entrance, spin, main-prize and basic-prize sounds are now routed in the receipt.
+ Original level10 SoundTriggerList1021 and entry clip18 supply exact IDs/timing;
+diff --git a/README.md b/README.md
+index a9da25b..8636d52 100644
+--- a/README.md
++++ b/README.md
+@@ -11,8 +11,9 @@ work plan, superseding earlier exclusions in historical handoffs.
+ 
+ The Windows preview also plays recovered reward-wheel entrance, spin and
+ main/basic prize sounds. Resumed resurrection animations retain their later
+-sound cues after an overriding attack. Wheel spin/prize scheduling still uses
+-the adapted receipt choreography; exact native coroutine timing is pending.
++sound cues after an overriding attack. The wheel now uses original quaternion/alpha curves and recovered nominal
++start/end/prize/highlight waits. Frame-quantized Unity coroutine timing,
++absolute scene/camera layout and confirmed-crafting follow-up remain unfinished.
+ 
+ The Windows preview plays original button sounds and animation-timed combat
+ sounds: exact authored maps on21 actors bind153 sound IDs with247 original clip
+diff --git a/RECONSTRUCTION.json b/RECONSTRUCTION.json
+index 047155c..1939198 100644
+--- a/RECONSTRUCTION.json
++++ b/RECONSTRUCTION.json
+@@ -81,7 +81,8 @@
+     "revive_on_death_native": "Corrected HealOnDeath/Reborn/Save Me! from ally-healing post-death behavior to a consumed wearer revival on lethal damage. Uses native float ModifiedHealth*percent/100 -1, combined raw heal queue with standard effects bypass, HP1/residual damage and no one-value RNG. Nine regressions include original set skills, once-only/nonlethal behavior, float/integer bases, queue/curse bypass, guards, poison, edge cases and last-bird real attack.371 Rust/53 recovery tests, Clippy and Windows release pass. Evidence revive-on-death-evidence.json; patch helper-work/revive-on-death-native against8a1cbec. Native delayed status cleanup, ReviveTriggeredDoNotExplode, summed damage/full death and ally-death callbacks, stacked/two-value resurrection, callback hit amounts and Healing Flash caster self-damage remain unfinished. Desktop runtime/saves, gold/hat behavior preserved.",
+     "ui_sound_effects": "Initial Windows button press/release cues use verified original PCM and recovered0.67/0.5 gains. Independent WinMM voices coexist with music; event-owned buffers, capped polyphony and cleanup checks. SFX mute keyS and separate saved preference; captures remain silent.376 Rust/55 recovery tests, Clippy, release, native sound and UI checks pass. Evidence ui-sfx-evidence.json, sfx-runtime.json and helper-work/ui-sfx-native. Exact authored per-control/combat/ambient routing, native mixer behavior and macOS/iOS sound-effect backends remain unfinished. Required platforms Windows/macOS/iOS; Linux/Android/browser releases out of scope. Superseded by the authored_animation_sound_effects milestone for combat routing and Apple backend source status.",
+     "authored_animation_sound_effects": "Authored animation sound milestone (2026-12-01): exact original\nTriggerSoundByBoneAnimation mappings now drive presentation-timed combat sounds.\nRecovered sound components on21 of22 actors bind153 sound IDs/247 clips; with\nbuttons the runtime packs155 definitions/249 verified original WAV clips.\nRaw tag equality and duplicate matches are preserved; no prefix/typo guessing.\nReady cues survive frame jumps and wave changes; interrupted future layers are\ncancelled. Variant randomness is cosmetic and independent of combat RNG.\n385 Rust tests (310 core/75 client),56 Python recovery tests, Clippy, Windows\nrelease and native audio/UI checks pass. See helper-work/animation-sfx-native.\nApple AVAudioPlayer source is included with portable WAV tests; Apple SDK\ncompilation, linking, device playback, iOS music/session policy and packaging\nremain unverified. Full native mixer, looping/ambient/per-control routing and\nanimation interruption parity remain unfinished. Active Desktop runtime and\nsaves are preserved; only the separate Codex Preview executable is updated.",
+-    "reward_sound_effects": "Reward sound and resumed-reaction milestone (2026-12-01): original wheel\nentrance, spin, main-prize and basic-prize sounds are now routed in the receipt.\nOriginal level10 SoundTriggerList1021 and entry clip18 supply exact IDs/timing;\nnative43664 supplies the eight-slot/performance-star prize condition. The spin\nand prize phases still follow the adapted receipt's provisional choreography.\nThe separate native UI_Wheel key is absent from the source catalog and is not\naliased. Score ticker looping and full native spin/camera sequence are pending.\nFixed retained resurrection reactions losing later audio after an overriding\nattack: hidden cues stay suppressed, resumed cues fire once on their original\nclock. The failing-before-fix regression uses real ZombiePig/Mummy assets.\n389 Rust tests (310 core/79 client),57 Python recovery tests, Clippy, Windows\nrelease, all seven native diagnostic voices and both UI smoke suites pass\n(1292 captures/24 launches). Runtime packs159 definitions/253 original WAVs.\nEvidence: analysis/native/reward-sfx-evidence.json; helper-work/reward-sfx-native.\nApple SDK builds/device checks and full original mixer/source lifecycle remain\nunverified. No loot/economy/save format change; active Desktop runtime preserved."
++    "reward_sound_effects": "Reward sound and resumed-reaction milestone (2026-12-01): original wheel\nentrance, spin, main-prize and basic-prize sounds are now routed in the receipt.\nOriginal level10 SoundTriggerList1021 and entry clip18 supply exact IDs/timing;\nnative43664 supplies the eight-slot/performance-star prize condition. The spin\nand prize phases still follow the adapted receipt's provisional choreography.\nThe separate native UI_Wheel key is absent from the source catalog and is not\naliased. Score ticker looping and full native spin/camera sequence are pending.\nFixed retained resurrection reactions losing later audio after an overriding\nattack: hidden cues stay suppressed, resumed cues fire once on their original\nclock. The failing-before-fix regression uses real ZombiePig/Mummy assets.\n389 Rust tests (310 core/79 client),57 Python recovery tests, Clippy, Windows\nrelease, all seven native diagnostic voices and both UI smoke suites pass\n(1292 captures/24 launches). Runtime packs159 definitions/253 original WAVs.\nEvidence: analysis/native/reward-sfx-evidence.json; helper-work/reward-sfx-native.\nApple SDK builds/device checks and full original mixer/source lifecycle remain\nunverified. No loot/economy/save format change; active Desktop runtime preserved.",
++    "original_reward_sequence": "Original wheel sequence milestone (2026-12-01): replaced the provisional\n1.4-second cubic spin with original Unity5.6 quaternion and alpha curves\n(3 clips,12 scalar channels,95 keys) and the recovered native43664 phase order.\nStart0.75s -> End0.75s -> pacing/2 wait0.375s -> main/basic prize sound and\nconcurrent RewardGained highlight0.25s -> pacing wait0.75s -> controls ready.\nNominal prize at1.875s and controls at2.875s after spin start. Original coroutine\npolling adds frame quantization; the Rust clock uses continuous boundaries.\nThe index+1 landing snap is retained with a constant rebase for the adapted\nmarker layout. Original absolute scene/camera geometry and confirmed-crafting\nfollow-up remain unfinished. The missing UI_Wheel key and score ticker loop\nremain unresolved. Reroll availability now shares receipt readiness/leave state.\n391 Rust tests (310 core/81 client),58 Python recovery tests, Clippy, Windows\nrelease, seven native audio diagnostic voices and both UI smoke suites pass\n(1292 captures/24 launches). Final captures rerun after the index+1 correction.\nOriginal source identity, clip ownership, serialized controller bindings, gains,\nnative jump-table states, wait calls and constants are checked. No loot, gold,\nsimulation RNG or save format change. Active Desktop runtime/saves preserved.\nEvidence: content/reward-sequence.json; analysis/native/reward-sequence-evidence.json;\nhelper-work/wheel-sequence-native. Earlier provisional wheel timing notes are\nsuperseded by this milestone. Full recreation remains unfinished; planning\nestimate stays roughly76% (70-80%, low confidence), not measured code coverage."
+   },
+   "unfinished": [
+     "Original branch requirements, unlock tutorials, cutscenes, character recruitment and world map/camp/remaining battle HUD layout parity",
+@@ -107,7 +108,8 @@
+     "Restore exact native callback ordering across simultaneous triggers (Fighter::base_hp_f32 and base_attack_f32 now preserve fractional base stats through attack_float_value and hp_ratio before final damage normalization in lib.rs).",
+     "Recover SelfDestructAndHeal caster self-damage/perk/death/visibility scheduling: native38765 queues CurrentHealth(slot31) through ReceiveDamage(slot111), calls DealDamageFromCurrentTurn40965@0x508d21, then SetActive(false). Replace current hp=0 only after damage modifiers, flags, death/Undead and presentation implications are verified. Healing arithmetic is now recovered separately; see self-destruct-healing-evidence.json.",
+     "Complete native ReviveOnDeath cleanup and death/callback integration: handler41090 schedules0.05s curse/blessing cleanup, sets ReviveTriggeredDoNotExplode and summed damage, resolves raw healing with ignore flags, removes the effect and returns residual damage. Core wearer revival is recovered; remaining status lifetime, callback amounts, other chance-based/stacked resurrection and full OnAllHealthLost/OnAllyDeath order need verification. See revive-on-death-evidence.json and self-damage-pipeline-evidence.json.",
+-    "Continue SFX after exact21-actor/153-ID animation routing: implement looping/ambient and authored per-control cues,7 missing catalog bindings, original channel/pitch/priority/spatialization and interruption semantics. Validate AVAudioPlayer backend with Apple SDKs/devices; iOS music/session/interruption and signed Windows/macOS/iOS packaging remain unfinished. See animation-sfx-evidence.json and helper-work/animation-sfx-native. Wheel entrance/spin/main-basic prize routes are now integrated; exact native spin/reward-gained sequence, separate missing UI_Wheel key and score-counting loop remain pending. See reward-sfx-evidence.json."
++    "Continue SFX after exact21-actor/153-ID animation routing: implement looping/ambient and authored per-control cues,7 missing catalog bindings, original channel/pitch/priority/spatialization and interruption semantics. Validate AVAudioPlayer backend with Apple SDKs/devices; iOS music/session/interruption and signed Windows/macOS/iOS packaging remain unfinished. See animation-sfx-evidence.json and helper-work/animation-sfx-native. Wheel entrance/spin/main-basic prize routes are now integrated; exact native spin/reward-gained sequence, separate missing UI_Wheel key and score-counting loop remain pending. See reward-sfx-evidence.json.",
++    "Continue after original wheel phase recovery: frame-quantized coroutine resumption, source camera/absolute marker geometry and confirmed-crafting sequence, score-counting loop and separate missing UI_Wheel key remain unfinished. Entry/leave layout remains adapted. See reward-sequence-evidence.json; do not restore old1.4s spin or pre-end prize cue."
+   ],
+   "completion_rule": "Do not mark complete while listed original systems or required build verification remain unfinished",
+   "required_platforms": [
+diff --git a/analysis/native/reward-sequence-evidence.json b/analysis/native/reward-sequence-evidence.json
+new file mode 100644
+index 0000000..df74732
+--- /dev/null
++++ b/analysis/native/reward-sequence-evidence.json
+@@ -0,0 +1,26 @@
++{
++  "native_sha256": "d2f3744be679b3cb3cae4095799225dc0d677ab8e8a30e7d67e0079cf179fe19",
++  "metadata_sha256": "a4dcf49bce8425947cc92980cefcd99cb8eb1ebfa2e865957faa7a00866934cf",
++  "methods": [
++    {
++      "metadata_index": 43664,
++      "class": "BattleResultWon+<SpinWheelSequence>c__Iterator5",
++      "method": "MoveNext",
++      "address": 10780141,
++      "disassembly": "43664.asm",
++      "sha256": "b2676ed8945d5a8592f6658dec7d869ceb20341dab5eeed169bb94fe33a9d1fd"
++    }
++  ],
++  "enums": {},
++  "findings": [
++    "Jump table states0..5 select start, poll start, poll end, fire prize/gain, poll first concurrent gain, complete.",
++    "Start/end/gain original clip durations0.75/0.75/0.25 seconds; original pacing0.75. After end stops, wait pacing*0.5 before prize; after first concurrent gain stops, wait full pacing before enabling controls.",
++    "Nominal prize time1.875s and ready time2.875s after spin start, plus original yield/poll frame quantization.",
++    "Original quaternion z/w curves replace provisional cubic three-turn spin. Rotation uses screen-coordinate sign conversion; adapted marker/slot geometry remains.",
++    "Source gain alpha starts at1/255 and reaches1 after0.25s on both highlight halves. All earned rewards start simultaneously; no sequential per-star delay."
++  ],
++  "limitations": [
++    "Continuous presentation clock approximates native frame-quantized coroutine polling.",
++    "Original camera/layout and confirmed-crafting follow-up remain unfinished; missing UI_Wheel ID remains unresolved."
++  ]
++}
+diff --git a/content/reward-sequence.json b/content/reward-sequence.json
+new file mode 100644
+index 0000000..579d1cd
+--- /dev/null
++++ b/content/reward-sequence.json
+@@ -0,0 +1,723 @@
++{
++  "source_build": "com.rovio.gold 3.0.27463.4821",
++  "clips": [
++    {
++      "phase": "start",
++      "source": "sharedassets10.assets",
++      "path_id": 7,
++      "name": "WheelOfLoot_StartSpinning",
++      "sha256": "fa2117b46ff3d5890c4d18f8da3a082d68fbfa066f527570d7e539b79d2e9de6",
++      "animation_component": 635,
++      "owner_id": 84,
++      "owner_name": "2_Wheel",
++      "duration": 0.75,
++      "wrap": 1,
++      "curves": [
++        {
++          "path": "Control/Animation",
++          "property": "rotation.z",
++          "keys": [
++            [
++              0.0,
++              0.0,
++              -0.6885160803794861,
++              -0.6885160803794861
++            ],
++            [
++              0.0416666679084301,
++              -0.02868817187845707,
++              -1.36171293258667,
++              -1.36171293258667
++            ],
++            [
++              0.0833333358168602,
++              -0.11347607523202896,
++              -2.66544771194458,
++              -2.66544771194458
++            ],
++            [
++              0.125,
++              -0.25080880522727966,
++              -3.8200764656066895,
++              -3.8200764656066895
++            ],
++            [
++              0.1666666716337204,
++              -0.4318158030509949,
++              -4.639081001281738,
++              -4.639081001281738
++            ],
++            [
++              0.2083333432674408,
++              -0.6373989582061768,
++              -4.822668075561523,
++              -4.822668075561523
++            ],
++            [
++              0.25,
++              -0.8337047696113586,
++              -4.00192403793335,
++              -4.00192403793335
++            ],
++            [
++              0.2916666567325592,
++              -0.9708925485610962,
++              -1.864021897315979,
++              -1.864021897315979
++            ],
++            [
++              0.3333333134651184,
++              -0.9890398979187012,
++              1.6368074417114258,
++              1.6368074417114258
++            ],
++            [
++              0.3749999701976776,
++              -0.8344919681549072,
++              6.030830383300781,
++              6.030830383300781
++            ],
++            [
++              0.4166666269302368,
++              -0.4864708185195923,
++              10.173681259155273,
++              10.173681259155273
++            ],
++            [
++              0.458333283662796,
++              0.013314655981957912,
++              12.36671257019043,
++              12.36671257019043
++            ],
++            [
++              0.4999999403953552,
++              0.5440883636474609,
++              10.918710708618164,
++              10.918710708618164
++            ],
++            [
++              0.5416666269302368,
++              0.9232072830200195,
++              5.1152753829956055,
++              5.1152753829956055
++            ],
++            [
++              0.5833333134651184,
++              0.9703615307807922,
++              -3.7944493293762207,
++              -3.7944493293762207
++            ],
++            [
++              0.625,
++              0.6070030331611633,
++              -12.32193374633789,
++              -12.32193374633789
++            ],
++            [
++              0.6666666865348816,
++              -0.05646674335002899,
++              -15.87596321105957,
++              -15.87596321105957
++            ],
++            [
++              0.7083333730697632,
++              -0.7159945368766785,
++              -11.32239818572998,
++              -11.32239818572998
++            ],
++            [
++              0.75,
++              -1.0,
++              -6.816137790679932,
++              -6.816137790679932
++            ]
++          ]
++        },
++        {
++          "path": "Control/Animation",
++          "property": "rotation.w",
++          "keys": [
++            [
++              0.0,
++              1.0,
++              -0.009877681732177734,
++              -0.009877681732177734
++            ],
++            [
++              0.0416666679084301,
++              0.9995884299278259,
++              -0.07751154899597168,
++              -0.07751154899597168
++            ],
++            [
++              0.0833333358168602,
++              0.9935407042503357,
++              -0.378621369600296,
++              -0.378621369600296
++            ],
++            [
++              0.125,
++              0.9680366516113281,
++              -1.0989466905593872,
++              -1.0989466905593872
++            ],
++            [
++              0.1666666716337204,
++              0.9019618034362793,
++              -2.3700318336486816,
++              -2.3700318336486816
++            ],
++            [
++              0.2083333432674408,
++              0.7705339789390564,
++              -4.197017669677734,
++              -4.197017669677734
++            ],
++            [
++              0.25,
++              0.5522103905677795,
++              -6.372224807739258,
++              -6.372224807739258
++            ],
++            [
++              0.2916666567325592,
++              0.23951537907123566,
++              -8.398308753967285,
++              -8.398308753967285
++            ],
++            [
++              0.3333333134651184,
++              -0.14764851331710815,
++              -9.486427307128906,
++              -9.486427307128906
++            ],
++            [
++              0.3749999701976776,
++              -0.551020085811615,
++              -8.712581634521484,
++              -8.712581634521484
++            ],
++            [
++              0.4166666269302368,
++              -0.8736968040466309,
++              -5.386696815490723,
++              -5.386696815490723
++            ],
++            [
++              0.458333283662796,
++              -0.999911367893219,
++              0.4160271883010864,
++              0.4160271883010864
++            ],
++            [
++              0.4999999403953552,
++              -0.8390278816223145,
++              7.38730525970459,
++              7.38730525970459
++            ],
++            [
++              0.5416666269302368,
++              -0.38430240750312805,
++              12.968221664428711,
++              12.968221664428711
++            ],
++            [
++              0.5833333134651184,
++              0.24165776371955872,
++              14.148015975952148,
++              14.148015975952148
++            ],
++            [
++              0.625,
++              0.794699490070343,
++              9.080955505371094,
++              9.080955505371094
++            ],
++            [
++              0.6666666865348816,
++              0.9984045028686523,
++              -1.1591229438781738,
++              -1.1591229438781738
++            ],
++            [
++              0.7083333730697632,
++              0.6981058716773987,
++              -11.980859756469727,
++              -11.980859756469727
++            ],
++            [
++              0.75,
++              1.3907092011322675e-07,
++              -16.754554748535156,
++              -16.754554748535156
++            ]
++          ]
++        },
++        {
++          "path": "Control/Animation/Wheel_Spinning_Right",
++          "property": "mColor.a",
++          "keys": [
++            [
++              0.0,
++              0.0,
++              0.0,
++              -0.0
++            ],
++            [
++              0.375,
++              0.0,
++              0.0,
++              3.4285712242126465
++            ],
++            [
++              0.6666666865348816,
++              1.0,
++              3.4285712242126465,
++              3.4285712242126465
++            ]
++          ]
++        },
++        {
++          "path": "Control/Animation/Wheel_Spinning_Left",
++          "property": "mColor.a",
++          "keys": [
++            [
++              0.0,
++              0.0,
++              0.0,
++              -0.0
++            ],
++            [
++              0.375,
++              0.0,
++              0.0,
++              3.4285712242126465
++            ],
++            [
++              0.6666666865348816,
++              1.0,
++              3.4285712242126465,
++              3.4285712242126465
++            ]
++          ]
++        },
++        {
++          "path": "Control/Animation/Loot",
++          "property": "mAlpha",
++          "keys": [
++            [
++              0.375,
++              1.0,
++              -3.4285712242126465,
++              -3.4285712242126465
++            ],
++            [
++              0.6666666865348816,
++              0.0,
++              -3.4285712242126465,
++              -3.4285712242126465
++            ]
++          ]
++        }
++      ]
++    },
++    {
++      "phase": "end",
++      "source": "sharedassets10.assets",
++      "path_id": 3,
++      "name": "WheelOfLoot_EndSpinning",
++      "sha256": "a6ffff030ec619676362d3bae6e0a771c05afe06dae8c1c74eeb71403b6d22f4",
++      "animation_component": 635,
++      "owner_id": 84,
++      "owner_name": "2_Wheel",
++      "duration": 0.75,
++      "wrap": 1,
++      "curves": [
++        {
++          "path": "Control/Animation",
++          "property": "rotation.z",
++          "keys": [
++            [
++              0.0,
++              -1.0,
++              5.617981910705566,
++              5.617981910705566
++            ],
++            [
++              0.0416666679084301,
++              -0.7659174203872681,
++              9.753244400024414,
++              9.753244400024414
++            ],
++            [
++              0.0833333358168602,
++              -0.18722960352897644,
++              14.716014862060547,
++              14.716014862060547
++            ],
++            [
++              0.125,
++              0.4604171812534332,
++              13.073112487792969,
++              13.073112487792969
++            ],
++            [
++              0.1666666716337204,
++              0.90219646692276,
++              6.2878098487854,
++              6.2878098487854
++            ],
++            [
++              0.2083333432674408,
++              0.9844014048576355,
++              -2.236581325531006,
++              -2.236581325531006
++            ],
++            [
++              0.25,
++              0.7158147692680359,
++              -9.060431480407715,
++              -9.060431480407715
++            ],
++            [
++              0.2916666567325592,
++              0.22936563193798065,
++              -12.159384727478027,
++              -12.159384727478027
++            ],
++            [
++              0.3333333134651184,
++              -0.29746708273887634,
++              -11.356361389160156,
++              -11.356361389160156
++            ],
++            [
++              0.3749999701976776,
++              -0.7169975638389587,
++              -7.847381591796875,
++              -7.847381591796875
++            ],
++            [
++              0.4166666269302368,
++              -0.9514153599739075,
++              -3.332347869873047,
++              -3.332347869873047
++            ],
++            [
++              0.458333283662796,
++              -0.9946931600570679,
++              0.7387256622314453,
++              0.7387256622314453
++            ],
++            [
++              0.4999999403953552,
++              -0.889854907989502,
++              3.5413684844970703,
++              3.5413684844970703
++            ],
++            [
++              0.5416666269302368,
++              -0.6995790600776672,
++              4.88109827041626,
++              4.88109827041626
++            ],
++            [
++              0.5833333134651184,
++              -0.48309651017189026,
++              4.983304977416992,
++              4.983304977416992
++            ],
++            [
++              0.625,
++              -0.2843034565448761,
++              4.239147186279297,
++              4.239147186279297
++            ],
++            [
++              0.6666666865348816,
++              -0.12983405590057373,
++              3.014873743057251,
++              3.014873743057251
++            ],
++            [
++              0.7083333730697632,
++              -0.0330638624727726,
++              1.5580050945281982,
++              1.5580050945281982
++            ],
++            [
++              0.75,
++              -2.781418402264535e-07,
++              0.7935267686843872,
++              0.7935267686843872
++            ]
++          ]
++        },
++        {
++          "path": "Control/Animation",
++          "property": "rotation.w",
++          "keys": [
++            [
++              0.0,
++              1.3907092011322675e-07,
++              -15.430538177490234,
++              -15.430538177490234
++            ],
++            [
++              0.0416666679084301,
++              -0.6429389715194702,
++              -11.787796020507812,
++              -11.787796020507812
++            ],
++            [
++              0.0833333358168602,
++              -0.9823161959648132,
++              -2.937163829803467,
++              -2.937163829803467
++            ],
++            [
++              0.125,
++              -0.8877026438713074,
++              6.611889362335205,
++              6.611889362335205
++            ],
++            [
++              0.1666666716337204,
++              -0.43132534623146057,
++              12.763675689697266,
++              12.763675689697266
++            ],
++            [
++              0.2083333432674408,
++              0.17593711614608765,
++              13.555387496948242,
++              13.555387496948242
++            ],
++            [
++              0.25,
++              0.698290228843689,
++              9.568840980529785,
++              9.568840980529785
++            ],
++            [
++              0.2916666567325592,
++              0.9733403325080872,
++              3.0773026943206787,
++              3.0773026943206787
++            ],
++            [
++              0.3333333134651184,
++              0.9547320604324341,
++              -3.3151767253875732,
++              -3.3151767253875732
++            ],
++            [
++              0.3749999701976776,
++              0.6970756649971008,
++              -7.761862754821777,
++              -7.761862754821777
++            ],
++            [
++              0.4166666269302368,
++              0.30791032314300537,
++              -9.599542617797852,
++              -9.599542617797852
++            ],
++            [
++              0.458333283662796,
++              -0.10288599878549576,
++              -9.169849395751953,
++              -9.169849395751953
++            ],
++            [
++              0.4999999403953552,
++              -0.4562435746192932,
++              -7.340030193328857,
++              -7.340030193328857
++            ],
++            [
++              0.5416666269302368,
++              -0.7145552039146423,
++              -5.031879425048828,
++              -5.031879425048828
++            ],
++            [
++              0.5833333134651184,
++              -0.8755670785903931,
++              -2.930148124694824,
++              -2.930148124694824
++            ],
++            [
++              0.625,
++              -0.9587343335151672,
++              -1.3916230201721191,
++              -1.3916230201721191
++            ],
++            [
++              0.6666666865348816,
++              -0.9915357232093811,
++              -0.48862671852111816,
++              -0.48862671852111816
++            ],
++            [
++              0.7083333730697632,
++              -0.9994532465934753,
++              -0.10157128423452377,
++              -0.10157128423452377
++            ],
++            [
++              0.75,
++              -1.0,
++              -0.013122093863785267,
++              -0.013122093863785267
++            ]
++          ]
++        },
++        {
++          "path": "Control/Animation/Wheel_Spinning_Right",
++          "property": "mColor.a",
++          "keys": [
++            [
++              0.0,
++              1.0,
++              0.0,
++              -0.0
++            ],
++            [
++              0.0833333358168602,
++              1.0,
++              0.0,
++              -3.4285714626312256
++            ],
++            [
++              0.375,
++              0.0,
++              -3.4285714626312256,
++              -3.4285714626312256
++            ]
++          ]
++        },
++        {
++          "path": "Control/Animation/Wheel_Spinning_Left",
++          "property": "mColor.a",
++          "keys": [
++            [
++              0.0833333358168602,
++              1.0,
++              -3.4285714626312256,
++              -3.4285714626312256
++            ],
++            [
++              0.375,
++              0.0,
++              -3.4285714626312256,
++              -3.4285714626312256
++            ]
++          ]
++        },
++        {
++          "path": "Control/Animation/Loot",
++          "property": "mAlpha",
++          "keys": [
++            [
++              0.0833333358168602,
++              0.0,
++              3.4285714626312256,
++              3.4285714626312256
++            ],
++            [
++              0.375,
++              1.0,
++              3.4285714626312256,
++              3.4285714626312256
++            ]
++          ]
++        }
++      ]
++    },
++    {
++      "phase": "gain",
++      "source": "sharedassets10.assets",
++      "path_id": 4,
++      "name": "WheelOfLoot_RewardGained",
++      "sha256": "a4548a3b11e92b9db0056d01af075a7c416529e0d625700011d3b4f2af246ce0",
++      "animation_component": 642,
++      "owner_id": 139,
++      "owner_name": "Reward_1",
++      "duration": 0.25,
++      "wrap": 1,
++      "curves": [
++        {
++          "path": "Highlight/Left",
++          "property": "mColor.a",
++          "keys": [
++            [
++              0.0,
++              0.003921568859368563,
++              3.984313726425171,
++              3.984313726425171
++            ],
++            [
++              0.25,
++              1.0,
++              3.984313726425171,
++              3.984313726425171
++            ]
++          ]
++        },
++        {
++          "path": "Highlight/Right",
++          "property": "mColor.a",
++          "keys": [
++            [
++              0.0,
++              0.003921568859368563,
++              3.984313726425171,
++              3.984313726425171
++            ],
++            [
++              0.25,
++              1.0,
++              3.984313726425171,
++              3.984313726425171
++            ]
++          ]
++        }
++      ]
++    }
++  ],
++  "controller": {
++    "source": "level10",
++    "path_id": 1019,
++    "sha256": "f44f14920d56ace5d2ffd8e62630008dc13e5748374e368ec6b89396654140e2",
++    "spinning_animation": 635,
++    "reward_animations": [
++      [
++        0,
++        642
++      ],
++      [
++        0,
++        656
++      ],
++      [
++        0,
++        643
++      ]
++    ]
++  },
++  "reward_wait": 0.75,
++  "native_method": 43664,
++  "order": [
++    "start",
++    "end",
++    "half_reward_wait",
++    "prize_sound_and_concurrent_gain",
++    "reward_wait",
++    "ready"
++  ],
++  "limitations": [
++    "Frame-quantized coroutine resumption is represented by continuous presentation time.",
++    "Receipt geometry/camera and full confirmed-crafting sequence remain adapted."
++  ]
++}
+diff --git a/content/reward-sound-cues.json b/content/reward-sound-cues.json
+index 8a26741..cfdd958 100644
+--- a/content/reward-sound-cues.json
++++ b/content/reward-sound-cues.json
+@@ -58,7 +58,7 @@
+   ],
+   "limitations": [
+     "Native UI_Wheel ID is absent from the original catalog; no alias invented.",
+-    "Score-counting loop and exact coroutine/camera/visual sequence remain pending.",
+-    "Current receipt uses provisional spin timing with original tag routing."
++    "Score-counting loop, frame-quantized coroutine resumption and camera/layout remain pending.",
++    "Receipt uses source-derived spin/gain phase waits with an adapted layout."
+   ]
+ }
+diff --git a/content/sfx-runtime.json b/content/sfx-runtime.json
+index 561275c..6ce6185 100644
+--- a/content/sfx-runtime.json
++++ b/content/sfx-runtime.json
+@@ -3901,7 +3901,7 @@
+     }
+   ],
+   "actor_cues_sha256": "e7eb14bfe592ab9b1d9be0559d4c9747f241690abe06f88ebbba18b57df1be14",
+-  "reward_cues_sha256": "fc6240b3ab7bac28b46a5fe1fe02d95bec8b48a8ee0cf47b913ee22b271b0016",
++  "reward_cues_sha256": "1c019b1fbe947e23e584c40ff1990b1fc2870f26d1a78dc34c88afc6a80a6157",
+   "limitations": [
+     "Initial generic button routing; exact authored per-control cues remain pending.",
+     "Native buses, spatialization, pitch/priority, looping ambient cues and full presentation parity remain pending.",
+diff --git a/crates/epic-client/src/main.rs b/crates/epic-client/src/main.rs
+index 87b4c6a..56c0c00 100644
+--- a/crates/epic-client/src/main.rs
++++ b/crates/epic-client/src/main.rs
+@@ -694,13 +694,13 @@ async fn main() {
+                 110 => 30. + 10. / 24.,
+                 111 => 30. + 14. / 24.,
+                 112 => 30. + 14. / 24. + 0.5,
+-                113 => 30. + 14. / 24. + 1.225,
+-                114 => 32.,
+-                115 => 32.1,
+-                116 => 32.1 + 1. / 12.,
+-                117 => 32.25,
+-                118 => 32.35,
+-                119 => 32.5,
++                113 => 30. + 14. / 24. + 0.95,
++                114 => 30. + reward_motion::prize_time() + 0.125,
++                115 => 30. + reward_motion::ready_time() + 0.1,
++                116 => 30. + reward_motion::ready_time() + 0.1 + 1. / 12.,
++                117 => 30. + reward_motion::ready_time() + 0.25,
++                118 => 30. + reward_motion::ready_time() + 0.35,
++                119 => 30. + reward_motion::ready_time() + 0.5,
+                 _ => 0.,
+             }
+         } else {
+@@ -2405,7 +2405,7 @@ async fn main() {
+                     for id in reward_motion.take_sound_cues(reward_elapsed, receipt.start, receipt.stars, receipt.slot_count) {
+                         sound_effects.cue(id);
+                     }
+-                    let can_reroll = reward_elapsed >= 1.9
++                    let can_reroll = reward_motion.pose(reward_elapsed, ui_now).controls_ready
+                         && profile
+                             .resources
+                             .get("friendship_essence")
+@@ -3769,7 +3769,7 @@ async fn main() {
+                     assert!(reward_motion.leaving());
+                 }
+                 if capture_index == 117 {
+-                    let pose = reward_motion.pose(2.2, 32.1 + 1. / 12.);
++                    let pose = reward_motion.pose(reward_motion::ready_time() + 0.2, 30. + reward_motion::ready_time() + 0.1 + 1. / 12.);
+                     assert!((pose.scale.x - 0.5).abs() < 0.0001);
+                     assert!(!pose.controls_ready);
+                 }
+diff --git a/crates/epic-client/src/reward_motion.rs b/crates/epic-client/src/reward_motion.rs
+index da86e0f..3b4bf45 100644
+--- a/crates/epic-client/src/reward_motion.rs
++++ b/crates/epic-client/src/reward_motion.rs
+@@ -1,4 +1,5 @@
+-//! Authored wheel channels with explicit provisional receipt scheduling.
++//! Original wheel spin/gain curves and recovered controller phase order.
++//! Receipt entry/leave geometry and continuous coroutine clock remain adapted.
+ use crate::ui_motion::sample_keys;
+ use macroquad::prelude::*;
+ 
+@@ -9,6 +10,8 @@ struct Curve {
+     keys: &'static [[f32; 4]],
+ }
+ include!("reward_motion_generated.rs");
++include!("reward_sequence_generated.rs");
++include!("pacing_generated.rs");
+ 
+ fn sample(clip: &str, path: &str, property: &str, time: f32) -> f32 {
+     let c = CURVES
+@@ -27,8 +30,17 @@ fn wheel_duration(clip: &str) -> f32 {
+ pub fn entry_duration() -> f32 {
+     wheel_duration("enter")
+ }
+-const SPIN_DURATION: f32 = 1.4;
+-const END_FADE: f32 = 0.375;
++fn original(clip: &str, path: &str, property: &str, time: f32) -> f32 {
++    let c = ORIGINAL_CURVES.iter().find(|c| c.clip == clip && c.path == path && c.property == property)
++        .expect("Original reward sequence channel");
++    sample_keys(c.keys, time)
++}
++pub fn prize_time() -> f32 {
++    entry_duration() + START_DURATION + END_DURATION + original_pacing::TIME_FOR_SHOW_REWARD_WHEEL * 0.5
++}
++pub fn ready_time() -> f32 {
++    prize_time() + GAIN_DURATION + original_pacing::TIME_FOR_SHOW_REWARD_WHEEL
++}
+ 
+ #[derive(Clone, Copy, Debug)]
+ pub struct Pose {
+@@ -36,7 +48,9 @@ pub struct Pose {
+     pub blur_left: f32,
+     pub blur_right: f32,
+     pub loot_alpha: f32,
+-    pub progress: f32,
++    pub rotation: f32,
++    pub index_applied: bool,
++    pub highlight_alpha: f32,
+     pub controls_ready: bool,
+ }
+ 
+@@ -54,14 +68,14 @@ impl RewardMotion {
+         self.exit = None;
+         self.sounded = 0;
+     }
+-    /// Original cue IDs; timings follow the adapted receipt's current phases.
++    /// Original IDs and controller phase waits on the adapted receipt clock.
+     /// No reward/profile state is changed by presentation audio.
+     pub fn take_sound_cues(&mut self, elapsed: f32, start: usize, stars: u8, slots: usize) -> Vec<&'static str> {
+         let mut ready = Vec::new();
+         if !elapsed.is_finite() || self.leaving() { return ready; }
+         for (bit, when) in [(1, crate::reward_sound_cues::ENTRY_TIME),
+                             (2, entry_duration()),
+-                            (4, entry_duration() + SPIN_DURATION - END_FADE)] {
++                            (4, prize_time())] {
+             if elapsed < when || self.sounded & bit != 0 { continue; }
+             self.sounded |= bit;
+             match bit {
+@@ -82,18 +96,17 @@ impl RewardMotion {
+     }
+     pub fn pose(&self, elapsed: f32, now: f32) -> Pose {
+         let spin_age = (elapsed - entry_duration()).max(0.);
+-        let progress = (spin_age / SPIN_DURATION).clamp(0., 1.);
+-        let clip = if spin_age < SPIN_DURATION - END_FADE {
+-            "spin_start"
+-        } else {
+-            "spin_end"
+-        };
+-        let age = if clip == "spin_start" {
+-            spin_age
+-        } else {
+-            spin_age - (SPIN_DURATION - END_FADE)
++        let end_started = entry_duration() + START_DURATION;
++        let index_applied = elapsed >= end_started;
++        let (clip, age) = if index_applied { ("end", elapsed - end_started) } else { ("start", spin_age) };
++        let alpha = |path, property| original(clip, path, property, age).clamp(0., 1.);
++        // Original curves have only z/w rotation. Negate for screen coordinates;
++        // atan2 is unchanged by quaternion normalization, including q/-q wraps.
++        let rotation = -2. * original(clip, "Control/Animation", "rotation.z", age)
++            .atan2(original(clip, "Control/Animation", "rotation.w", age));
++        let highlight_alpha = if elapsed < prize_time() { 0. } else {
++            original("gain", "Highlight/Left", "mColor.a", elapsed - prize_time()).clamp(0., 1.)
+         };
+-        let alpha = |path, property| sample(clip, path, property, age).clamp(0., 1.);
+         let (scale_clip, scale_age) = self.exit.as_ref().map_or(("enter", elapsed), |exit| {
+             ("leave", (now - exit.started).max(0.))
+         });
+@@ -105,8 +118,10 @@ impl RewardMotion {
+             blur_left: alpha("Control/Animation/Wheel_Spinning_Left", "mColor.a"),
+             blur_right: alpha("Control/Animation/Wheel_Spinning_Right", "mColor.a"),
+             loot_alpha: alpha("Control/Animation/Loot", "mAlpha"),
+-            progress,
+-            controls_ready: progress >= 1. && !self.leaving(),
++            rotation,
++            index_applied,
++            highlight_alpha,
++            controls_ready: elapsed >= ready_time() && !self.leaving(),
+         }
+     }
+     pub fn request_leave(&mut self, elapsed: f32, now: f32) -> bool {
+@@ -169,7 +184,7 @@ mod tests {
+     fn reroll_rearms_audio_but_leave_and_unknown_wheel_cannot_guess_prize() {
+         let mut motion = RewardMotion::default();
+         assert_eq!(motion.take_sound_cues(3., 1, 1, 8).len(), 3);
+-        assert!(motion.request_leave(3., 10.));
++        assert!(motion.request_leave(ready_time(), 10.));
+         assert!(motion.take_sound_cues(3., 1, 1, 8).is_empty());
+         motion.reset();
+         assert_eq!(motion.take_sound_cues(3., 1, 1, 8).len(), 3);
+@@ -185,7 +200,7 @@ mod tests {
+         let peak = motion.pose(7. / 24., 0.);
+         near(peak.scale.x, 1.1);
+         near(peak.scale.y, 1.2);
+-        near(peak.progress, 0.);
++        assert!(!peak.index_applied);
+         assert!(!peak.controls_ready);
+         let low = motion.pose(10. / 24., 0.);
+         near(low.scale.x, 0.95);
+@@ -193,7 +208,7 @@ mod tests {
+         let rest = motion.pose(entry_duration(), 0.);
+         near(rest.scale.x, 1.);
+         near(rest.scale.y, 1.);
+-        near(rest.progress, 0.);
++        assert!(!rest.index_applied);
+     }
+     #[test]
+     fn original_spin_channels_fade_blur_and_loot_in_both_directions() {
+@@ -206,22 +221,23 @@ mod tests {
+         assert!(mid.loot_alpha > 0. && mid.loot_alpha < 1.);
+         near(pose(2. / 3.).blur_right, 1.);
+         near(pose(2. / 3.).loot_alpha, 0.);
+-        let end_mid = pose(SPIN_DURATION - END_FADE + 0.2);
++        let end_mid = pose(START_DURATION + 0.2);
+         assert!(end_mid.blur_left > 0. && end_mid.blur_left < 1.);
+         assert!(end_mid.loot_alpha > 0. && end_mid.loot_alpha < 1.);
+-        let end = pose(SPIN_DURATION);
++        let end = pose(START_DURATION + END_DURATION);
+         near(end.blur_left, 0.);
+         near(end.blur_right, 0.);
+         near(end.loot_alpha, 1.);
+-        assert!(end.controls_ready);
++        assert!(!end.controls_ready);
++        near(end.highlight_alpha, 0.);
+     }
+     #[test]
+     fn early_or_repeated_departure_cannot_restart_or_dispatch_twice() {
+         let mut motion = RewardMotion::default();
+         assert!(!motion.request_leave(0., 10.));
+         assert!(!motion.leaving());
+-        assert!(motion.request_leave(2., 20.));
+-        assert!(!motion.request_leave(2., 20.1));
++        assert!(motion.request_leave(ready_time(), 20.));
++        assert!(!motion.request_leave(ready_time(), 20.1));
+         assert!(!motion.advance(20.1));
+         assert!(motion.advance(20.2));
+         assert!(!motion.advance(21.));
+@@ -232,14 +248,40 @@ mod tests {
+         assert!(motion.leaving());
+         motion.reset();
+         assert!(!motion.leaving());
+-        assert!(motion.pose(2., 22.).controls_ready);
++        assert!(motion.pose(ready_time(), 22.).controls_ready);
+     }
+     #[test]
+     fn leave_shrinks_the_complete_wheel_at_its_original_midpoint() {
+         let mut motion = RewardMotion::default();
+-        motion.request_leave(2., 1.);
++        motion.request_leave(ready_time(), 1.);
+         let p = motion.pose(2.1, 1. + 1. / 12.);
+         near(p.scale.x, 0.5);
+         near(p.scale.y, 0.5);
+     }
++    #[test]
++    fn native_sequence_delays_prize_until_after_end_and_controls_until_gain_and_wait() {
++        let mut motion = RewardMotion::default();
++        motion.take_sound_cues(entry_duration(), 0, 3, 8);
++        near(prize_time() - entry_duration(), 1.875);
++        near(ready_time() - entry_duration(), 2.875);
++        let before = prize_time() - 0.001;
++        assert!(motion.take_sound_cues(before, 0, 3, 8).is_empty());
++        near(motion.pose(before, before).highlight_alpha, 0.);
++        assert_eq!(motion.take_sound_cues(prize_time(), 0, 3, 8), vec!["ui_combat_wheeloffortune_mainprize_01"]);
++        near(motion.pose(prize_time() + 0.125, 0.).highlight_alpha, 0.5019608);
++        near(motion.pose(prize_time() + GAIN_DURATION, 0.).highlight_alpha, 1.);
++        assert!(!motion.pose(ready_time() - 0.001, 0.).controls_ready);
++        assert!(motion.pose(ready_time(), 0.).controls_ready);
++    }
++    #[test]
++    fn original_quaternion_spin_and_index_snap_replace_cubic_rotation() {
++        let motion = RewardMotion::default();
++        let quarter = motion.pose(entry_duration() + 0.25, 0.);
++        near(quarter.rotation, -2. * (-0.83370477_f32).atan2(0.5522104));
++        assert!(!quarter.index_applied);
++        assert!(motion.pose(entry_duration() + START_DURATION, 0.).index_applied);
++        let end = motion.pose(entry_duration() + START_DURATION + END_DURATION, 0.);
++        near(end.rotation.sin(), 0.);
++        near(end.rotation.cos(), 1.);
++    }
+ }
+diff --git a/crates/epic-client/src/reward_sequence_generated.rs b/crates/epic-client/src/reward_sequence_generated.rs
+new file mode 100644
+index 0000000..d3465c6
+--- /dev/null
++++ b/crates/epic-client/src/reward_sequence_generated.rs
+@@ -0,0 +1,20 @@
++// Generated by tools/recover_reward_sequence.py from original Unity5.6 assets.
++const START_DURATION: f32 = 0.75_f32;
++const END_DURATION: f32 = 0.75_f32;
++const GAIN_DURATION: f32 = 0.25_f32;
++#[allow(clippy::excessive_precision)]
++#[rustfmt::skip]
++static ORIGINAL_CURVES: &[Curve] = &[
++    Curve { clip: "start", path: "Control/Animation", property: "rotation.z", keys: &[[0_f32, 0_f32, -0.68851608_f32, -0.68851608_f32], [0.0416666679_f32, -0.0286881719_f32, -1.36171293_f32, -1.36171293_f32], [0.0833333358_f32, -0.113476075_f32, -2.66544771_f32, -2.66544771_f32], [0.125_f32, -0.250808805_f32, -3.82007647_f32, -3.82007647_f32], [0.166666672_f32, -0.431815803_f32, -4.639081_f32, -4.639081_f32], [0.208333343_f32, -0.637398958_f32, -4.82266808_f32, -4.82266808_f32], [0.25_f32, -0.83370477_f32, -4.00192404_f32, -4.00192404_f32], [0.291666657_f32, -0.970892549_f32, -1.8640219_f32, -1.8640219_f32], [0.333333313_f32, -0.989039898_f32, 1.63680744_f32, 1.63680744_f32], [0.37499997_f32, -0.834491968_f32, 6.03083038_f32, 6.03083038_f32], [0.416666627_f32, -0.486470819_f32, 10.1736813_f32, 10.1736813_f32], [0.458333284_f32, 0.013314656_f32, 12.3667126_f32, 12.3667126_f32], [0.49999994_f32, 0.544088364_f32, 10.9187107_f32, 10.9187107_f32], [0.541666627_f32, 0.923207283_f32, 5.11527538_f32, 5.11527538_f32], [0.583333313_f32, 0.970361531_f32, -3.79444933_f32, -3.79444933_f32], [0.625_f32, 0.607003033_f32, -12.3219337_f32, -12.3219337_f32], [0.666666687_f32, -0.0564667434_f32, -15.8759632_f32, -15.8759632_f32], [0.708333373_f32, -0.715994537_f32, -11.3223982_f32, -11.3223982_f32], [0.75_f32, -1_f32, -6.81613779_f32, -6.81613779_f32]] },
++    Curve { clip: "start", path: "Control/Animation", property: "rotation.w", keys: &[[0_f32, 1_f32, -0.00987768173_f32, -0.00987768173_f32], [0.0416666679_f32, 0.99958843_f32, -0.077511549_f32, -0.077511549_f32], [0.0833333358_f32, 0.993540704_f32, -0.37862137_f32, -0.37862137_f32], [0.125_f32, 0.968036652_f32, -1.09894669_f32, -1.09894669_f32], [0.166666672_f32, 0.901961803_f32, -2.37003183_f32, -2.37003183_f32], [0.208333343_f32, 0.770533979_f32, -4.19701767_f32, -4.19701767_f32], [0.25_f32, 0.552210391_f32, -6.37222481_f32, -6.37222481_f32], [0.291666657_f32, 0.239515379_f32, -8.39830875_f32, -8.39830875_f32], [0.333333313_f32, -0.147648513_f32, -9.48642731_f32, -9.48642731_f32], [0.37499997_f32, -0.551020086_f32, -8.71258163_f32, -8.71258163_f32], [0.416666627_f32, -0.873696804_f32, -5.38669682_f32, -5.38669682_f32], [0.458333284_f32, -0.999911368_f32, 0.416027188_f32, 0.416027188_f32], [0.49999994_f32, -0.839027882_f32, 7.38730526_f32, 7.38730526_f32], [0.541666627_f32, -0.384302408_f32, 12.9682217_f32, 12.9682217_f32], [0.583333313_f32, 0.241657764_f32, 14.148016_f32, 14.148016_f32], [0.625_f32, 0.79469949_f32, 9.08095551_f32, 9.08095551_f32], [0.666666687_f32, 0.998404503_f32, -1.15912294_f32, -1.15912294_f32], [0.708333373_f32, 0.698105872_f32, -11.9808598_f32, -11.9808598_f32], [0.75_f32, 1.3907092e-07_f32, -16.7545547_f32, -16.7545547_f32]] },
++    Curve { clip: "start", path: "Control/Animation/Wheel_Spinning_Right", property: "mColor.a", keys: &[[0_f32, 0_f32, 0_f32, -0_f32], [0.375_f32, 0_f32, 0_f32, 3.42857122_f32], [0.666666687_f32, 1_f32, 3.42857122_f32, 3.42857122_f32]] },
++    Curve { clip: "start", path: "Control/Animation/Wheel_Spinning_Left", property: "mColor.a", keys: &[[0_f32, 0_f32, 0_f32, -0_f32], [0.375_f32, 0_f32, 0_f32, 3.42857122_f32], [0.666666687_f32, 1_f32, 3.42857122_f32, 3.42857122_f32]] },
++    Curve { clip: "start", path: "Control/Animation/Loot", property: "mAlpha", keys: &[[0.375_f32, 1_f32, -3.42857122_f32, -3.42857122_f32], [0.666666687_f32, 0_f32, -3.42857122_f32, -3.42857122_f32]] },
++    Curve { clip: "end", path: "Control/Animation", property: "rotation.z", keys: &[[0_f32, -1_f32, 5.61798191_f32, 5.61798191_f32], [0.0416666679_f32, -0.76591742_f32, 9.7532444_f32, 9.7532444_f32], [0.0833333358_f32, -0.187229604_f32, 14.7160149_f32, 14.7160149_f32], [0.125_f32, 0.460417181_f32, 13.0731125_f32, 13.0731125_f32], [0.166666672_f32, 0.902196467_f32, 6.28780985_f32, 6.28780985_f32], [0.208333343_f32, 0.984401405_f32, -2.23658133_f32, -2.23658133_f32], [0.25_f32, 0.715814769_f32, -9.06043148_f32, -9.06043148_f32], [0.291666657_f32, 0.229365632_f32, -12.1593847_f32, -12.1593847_f32], [0.333333313_f32, -0.297467083_f32, -11.3563614_f32, -11.3563614_f32], [0.37499997_f32, -0.716997564_f32, -7.84738159_f32, -7.84738159_f32], [0.416666627_f32, -0.95141536_f32, -3.33234787_f32, -3.33234787_f32], [0.458333284_f32, -0.99469316_f32, 0.738725662_f32, 0.738725662_f32], [0.49999994_f32, -0.889854908_f32, 3.54136848_f32, 3.54136848_f32], [0.541666627_f32, -0.69957906_f32, 4.88109827_f32, 4.88109827_f32], [0.583333313_f32, -0.48309651_f32, 4.98330498_f32, 4.98330498_f32], [0.625_f32, -0.284303457_f32, 4.23914719_f32, 4.23914719_f32], [0.666666687_f32, -0.129834056_f32, 3.01487374_f32, 3.01487374_f32], [0.708333373_f32, -0.0330638625_f32, 1.55800509_f32, 1.55800509_f32], [0.75_f32, -2.7814184e-07_f32, 0.793526769_f32, 0.793526769_f32]] },
++    Curve { clip: "end", path: "Control/Animation", property: "rotation.w", keys: &[[0_f32, 1.3907092e-07_f32, -15.4305382_f32, -15.4305382_f32], [0.0416666679_f32, -0.642938972_f32, -11.787796_f32, -11.787796_f32], [0.0833333358_f32, -0.982316196_f32, -2.93716383_f32, -2.93716383_f32], [0.125_f32, -0.887702644_f32, 6.61188936_f32, 6.61188936_f32], [0.166666672_f32, -0.431325346_f32, 12.7636757_f32, 12.7636757_f32], [0.208333343_f32, 0.175937116_f32, 13.5553875_f32, 13.5553875_f32], [0.25_f32, 0.698290229_f32, 9.56884098_f32, 9.56884098_f32], [0.291666657_f32, 0.973340333_f32, 3.07730269_f32, 3.07730269_f32], [0.333333313_f32, 0.95473206_f32, -3.31517673_f32, -3.31517673_f32], [0.37499997_f32, 0.697075665_f32, -7.76186275_f32, -7.76186275_f32], [0.416666627_f32, 0.307910323_f32, -9.59954262_f32, -9.59954262_f32], [0.458333284_f32, -0.102885999_f32, -9.1698494_f32, -9.1698494_f32], [0.49999994_f32, -0.456243575_f32, -7.34003019_f32, -7.34003019_f32], [0.541666627_f32, -0.714555204_f32, -5.03187943_f32, -5.03187943_f32], [0.583333313_f32, -0.875567079_f32, -2.93014812_f32, -2.93014812_f32], [0.625_f32, -0.958734334_f32, -1.39162302_f32, -1.39162302_f32], [0.666666687_f32, -0.991535723_f32, -0.488626719_f32, -0.488626719_f32], [0.708333373_f32, -0.999453247_f32, -0.101571284_f32, -0.101571284_f32], [0.75_f32, -1_f32, -0.0131220939_f32, -0.0131220939_f32]] },
++    Curve { clip: "end", path: "Control/Animation/Wheel_Spinning_Right", property: "mColor.a", keys: &[[0_f32, 1_f32, 0_f32, -0_f32], [0.0833333358_f32, 1_f32, 0_f32, -3.42857146_f32], [0.375_f32, 0_f32, -3.42857146_f32, -3.42857146_f32]] },
++    Curve { clip: "end", path: "Control/Animation/Wheel_Spinning_Left", property: "mColor.a", keys: &[[0.0833333358_f32, 1_f32, -3.42857146_f32, -3.42857146_f32], [0.375_f32, 0_f32, -3.42857146_f32, -3.42857146_f32]] },
++    Curve { clip: "end", path: "Control/Animation/Loot", property: "mAlpha", keys: &[[0.0833333358_f32, 0_f32, 3.42857146_f32, 3.42857146_f32], [0.375_f32, 1_f32, 3.42857146_f32, 3.42857146_f32]] },
++    Curve { clip: "gain", path: "Highlight/Left", property: "mColor.a", keys: &[[0_f32, 0.00392156886_f32, 3.98431373_f32, 3.98431373_f32], [0.25_f32, 1_f32, 3.98431373_f32, 3.98431373_f32]] },
++    Curve { clip: "gain", path: "Highlight/Right", property: "mColor.a", keys: &[[0_f32, 0.00392156886_f32, 3.98431373_f32, 3.98431373_f32], [0.25_f32, 1_f32, 3.98431373_f32, 3.98431373_f32]] },
++];
+diff --git a/crates/epic-client/src/rewards.rs b/crates/epic-client/src/rewards.rs
+index e4ec5dd..92dec31 100644
+--- a/crates/epic-client/src/rewards.rs
++++ b/crates/epic-client/src/rewards.rs
+@@ -68,8 +68,10 @@ fn wheel(rewards: &VictoryRewards, pose: Pose) {
+     let center = vec2(255., 410.);
+     let scale = 340. / 456.;
+     crate::ui_motion::transformed(center, Vec2::ZERO, pose.scale, || {
+-        let progress = pose.progress;
+-        let rotation = 3. * std::f32::consts::TAU * (1. - progress).powi(3);
++        // Native boundary snap is -(thrownIndex+1)*45 degrees on screen.
++        // Rebase the starting pose by one slot to retain the adapted landing
++        // markers while preserving the native delta, including for index zero.
++        let rotation = pose.rotation + if pose.index_applied { 0. } else { (rewards.start + 1) as f32 * STEP };
+         let turn = -(rewards.start as f32) * STEP + rotation;
+         let authored_turn = -std::f32::consts::PI / 8. + turn;
+         // Static halves stay underneath the original alpha-animated blurred art.
+@@ -109,7 +111,7 @@ fn wheel(rewards: &VictoryRewards, pose: Pose) {
+         for i in 0..3 {
+             let angle = marker_angle(i);
+             let active = i < rewards.stars as usize;
+-            if active && progress >= 1. {
++            if active && pose.highlight_alpha > 0. {
+                 // Highlight halves use BottomRight pivots at (0,+6) and mirrored X.
+                 for (x, flip) in [(-82., false), (0., true)] {
+                     sprite(
+@@ -123,7 +125,7 @@ fn wheel(rewards: &VictoryRewards, pose: Pose) {
+                         center,
+                         angle,
+                         flip,
+-                        1.,
++                        pose.highlight_alpha,
+                     );
+                 }
+             }
+diff --git a/handoff.txt b/handoff.txt
+index f82f4a5..378a94c 100644
+--- a/handoff.txt
++++ b/handoff.txt
+@@ -1,3 +1,25 @@
++Original wheel sequence milestone (2026-12-01): replaced the provisional
++1.4-second cubic spin with original Unity5.6 quaternion and alpha curves
++(3 clips,12 scalar channels,95 keys) and the recovered native43664 phase order.
++Start0.75s -> End0.75s -> pacing/2 wait0.375s -> main/basic prize sound and
++concurrent RewardGained highlight0.25s -> pacing wait0.75s -> controls ready.
++Nominal prize at1.875s and controls at2.875s after spin start. Original coroutine
++polling adds frame quantization; the Rust clock uses continuous boundaries.
++The index+1 landing snap is retained with a constant rebase for the adapted
++marker layout. Original absolute scene/camera geometry and confirmed-crafting
++follow-up remain unfinished. The missing UI_Wheel key and score ticker loop
++remain unresolved. Reroll availability now shares receipt readiness/leave state.
++391 Rust tests (310 core/81 client),58 Python recovery tests, Clippy, Windows
++release, seven native audio diagnostic voices and both UI smoke suites pass
++(1292 captures/24 launches). Final captures rerun after the index+1 correction.
++Original source identity, clip ownership, serialized controller bindings, gains,
++native jump-table states, wait calls and constants are checked. No loot, gold,
++simulation RNG or save format change. Active Desktop runtime/saves preserved.
++Evidence: content/reward-sequence.json; analysis/native/reward-sequence-evidence.json;
++helper-work/wheel-sequence-native. Earlier provisional wheel timing notes are
++superseded by this milestone. Full recreation remains unfinished; planning
++estimate stays roughly76% (70-80%, low confidence), not measured code coverage.
++
+ Reward sound and resumed-reaction milestone (2026-12-01): original wheel
+ entrance, spin, main-prize and basic-prize sounds are now routed in the receipt.
+ Original level10 SoundTriggerList1021 and entry clip18 supply exact IDs/timing;
+diff --git a/tools/recover_reward_sequence.py b/tools/recover_reward_sequence.py
+new file mode 100644
+index 0000000..c070186
+--- /dev/null
++++ b/tools/recover_reward_sequence.py
+@@ -0,0 +1,98 @@
++"""Recover original Unity5.6 wheel curves, separate from the visual reference."""
++import hashlib
++import json
++import math
++import struct
++
++from recover_art import ROOT, Extractor
++from recover_characters import Scene, Reader, count
++from recover_projectiles import game_object
++from recover_animations import clip
++from recover_ui_motion import literal
++
++
++def recover():
++    scene = Scene(Extractor())
++    controller_kind, controller = scene.file('level10')[0][1019]
++    if controller_kind != 114 or struct.unpack_from('<iq', controller, 192) != (0, 635):
++        raise ValueError('Result controller must bind the spinning Animation')
++    reward_animations = [struct.unpack_from('<iq', controller, at) for at in (208, 220, 232)]
++    if reward_animations != [(0, 642), (0, 656), (0, 643)]:
++        raise ValueError('Unexpected earned reward Animation bindings')
++    clips = []
++    for phase, identifier, animation_id, owner_id in [
++            ('start', 7, 635, 84), ('end', 3, 635, 84), ('gain', 4, 642, 139)]:
++        source = 'sharedassets10.assets'
++        kind, data = scene.file(source)[0][identifier]
++        if kind != 74:
++            raise ValueError('Expected original AnimationClip')
++        parsed = clip(data)
++        records = scene.file('level10')[0]
++        k, animation = records[animation_id]
++        if k != 111 or struct.unpack_from('<iq', animation) != (0, owner_id) or animation[12:16] != b'\x01\0\0\0':
++            raise ValueError('Unexpected wheel Animation owner')
++        owner = game_object(scene, 'level10', (0, owner_id))
++        if (0, animation_id) not in owner[3]:
++            raise ValueError('Animation absent from owner component list')
++        reader = Reader(animation, 16)
++        refs = [reader.unpack('<iq')]
++        refs += [reader.unpack('<iq') for _ in range(count(reader, 100))]
++        if reader.read(12) != bytes(12) or reader.pos != len(animation):
++            raise ValueError('Unexpected Animation wrap/autoplay/physics/culling flags')
++        if not any(scene.resolve('level10', ref, 74)[:2] == (source, identifier)
++                   for ref in refs if ref[1]):
++            raise ValueError('Original Animation does not reference selected clip')
++        curves = []
++        for category, entries in parsed['curves'].items():
++            if category not in ('rotation', 'float') and entries:
++                raise ValueError('Unimplemented wheel curve type')
++            for entry in entries:
++                axes = [(2, 'rotation.z'), (3, 'rotation.w')] if category == 'rotation' else [(0, entry['attribute'])]
++                if category == 'rotation' and any(any(k[field][i] != 0 for field in ('value', 'in_slope', 'out_slope') for i in (0, 1)) for k in entry['keys']):
++                    raise ValueError('Wheel rotation must stay in its authored plane')
++                for index, prop in axes:
++                    keys = [[k['time'], k['value'][index], k['in_slope'][index], k['out_slope'][index]] for k in entry['keys']]
++                    if not all(all(isinstance(x, (int, float)) and math.isfinite(x) for x in key) for key in keys):
++                        raise ValueError('Nonfinite original wheel curve')
++                    curves.append(dict(path=entry['path'], property=prop, keys=keys))
++        if parsed['events'] or parsed['wrap_mode'] != 1:
++            raise ValueError('Unexpected wheel event/wrap behavior')
++        if phase == 'gain' and curves[0]['keys'] != curves[1]['keys']:
++            raise ValueError('Highlight halves need separate sampling if their curves differ')
++        if phase == 'gain':
++            for ref in reward_animations:
++                _, _, other = scene.resolve('level10', ref, 111)
++                r = Reader(other, 16)
++                refs = [r.unpack('<iq')]
++                refs += [r.unpack('<iq') for _ in range(count(r, 100))]
++                if not any(scene.resolve('level10', p, 74)[:2] == (source, identifier) for p in refs if p[1]):
++                    raise ValueError('All earned reward Animations must share the gained clip')
++        clips.append(dict(phase=phase, source=source, path_id=identifier, name=parsed['name'],
++                          sha256=hashlib.sha256(data).hexdigest(), animation_component=animation_id,
++                          owner_id=owner_id, owner_name=owner[2], duration=parsed['max_key_time'],
++                          wrap=parsed['wrap_mode'], curves=curves))
++    pacing = json.loads((ROOT/'content/pacing.json').read_text(encoding='utf-8'))
++    report = dict(source_build='com.rovio.gold 3.0.27463.4821', clips=clips,
++                  controller=dict(source='level10', path_id=1019, sha256=hashlib.sha256(controller).hexdigest(),
++                                  spinning_animation=635, reward_animations=[list(p) for p in reward_animations]),
++                  reward_wait=pacing['values']['m_TimeForShowRewardWheel'],
++                  native_method=43664,
++                  order=['start', 'end', 'half_reward_wait', 'prize_sound_and_concurrent_gain', 'reward_wait', 'ready'],
++                  limitations=['Frame-quantized coroutine resumption is represented by continuous presentation time.',
++                               'Receipt geometry/camera and full confirmed-crafting sequence remain adapted.'])
++    rust = ['// Generated by tools/recover_reward_sequence.py from original Unity5.6 assets.']
++    for c in clips:
++        rust.append('const '+c['phase'].upper()+'_DURATION: f32 = '+literal(c['duration'])+';')
++    rust += ['#[allow(clippy::excessive_precision)]', '#[rustfmt::skip]', 'static ORIGINAL_CURVES: &[Curve] = &[']
++    for c in clips:
++        for curve in c['curves']:
++            keys = ', '.join('['+', '.join(literal(v) for v in key)+']' for key in curve['keys'])
++            rust.append('    Curve { clip: '+json.dumps(c['phase'])+', path: '+json.dumps(curve['path'])+', property: '+json.dumps(curve['property'])+', keys: &['+keys+'] },')
++    return report, '\n'.join(rust+ ['];', ''])
++
++
++if __name__ == '__main__':
++    report, rust = recover()
++    (ROOT/'content/reward-sequence.json').write_text(json.dumps(report, indent=2)+'\n', encoding='utf-8')
++    (ROOT/'crates/epic-client/src/reward_sequence_generated.rs').write_text(rust, encoding='utf-8')
++    print('Recovered original wheel sequence:', [(c['phase'], c['duration']) for c in report['clips']])
+diff --git a/tools/recover_reward_sound_cues.py b/tools/recover_reward_sound_cues.py
+index ba689e4..04abd8c 100644
+--- a/tools/recover_reward_sound_cues.py
++++ b/tools/recover_reward_sound_cues.py
+@@ -81,8 +81,8 @@ def recover():
+                   runtime_sound_ids=ids,
+                   missing_native_sound_ids=['UI_Wheel'],
+                   limitations=['Native UI_Wheel ID is absent from the original catalog; no alias invented.',
+-                               'Score-counting loop and exact coroutine/camera/visual sequence remain pending.',
+-                               'Current receipt uses provisional spin timing with original tag routing.'])
++                               'Score-counting loop, frame-quantized coroutine resumption and camera/layout remain pending.',
++                               'Receipt uses source-derived spin/gain phase waits with an adapted layout.'])
+     bits = struct.unpack('<I', struct.pack('<f', event['time']))[0]
+     rust = ['// Generated by tools/recover_reward_sound_cues.py from original Unity5.6 assets.',
+             f'pub const ENTRY_TIME: f32 = f32::from_bits(0x{bits:08x});',
+diff --git a/tools/test_recovery.py b/tools/test_recovery.py
+index af49873..2bbd935 100644
+--- a/tools/test_recovery.py
++++ b/tools/test_recovery.py
+@@ -27,6 +27,27 @@ from recover_loot import entry as decode_loot_entry
+ 
+ 
+ class RecoveryTests(unittest.TestCase):
++    def test_original_reward_sequence_curves_owners_and_native_phase_waits(self):
++        from recover_reward_sequence import recover
++        report, rust = recover()
++        self.assertEqual(report, json.loads((ROOT/'content/reward-sequence.json').read_text(encoding='utf-8')))
++        self.assertEqual(rust, (ROOT/'crates/epic-client/src/reward_sequence_generated.rs').read_text(encoding='utf-8'))
++        self.assertEqual([c['duration'] for c in report['clips']], [0.75, 0.75, 0.25])
++        self.assertEqual(report['reward_wait'], 0.75)
++        _, native, _, _, offset = self._native_evidence('reward-sequence-evidence.json')
++        for address, target in [(0xa47faf, 0x14f700f), (0xa47ffc, 0x14f700f),
++                                (0xa48174, 0x14f700f), (0xa48543, 0x78198e),
++                                (0xa481a8, 0x78198e), (0xa48589, 0x177a9d1),
++                                (0xa481d6, 0x177a9d1), (0xa48369, 0x14f72b9)]:
++            at = offset(address)
++            self.assertEqual(native[at], 0xe8)
++            self.assertEqual(address+5+struct.unpack_from('<i',native,at+1)[0], target)
++        self.assertEqual(struct.unpack_from('<f',native,offset(0x1842f60))[0], 0.5)
++        self.assertEqual(struct.unpack_from('<f',native,offset(0x18e93c8))[0], 45.)
++        got = 0x1f11f44
++        jumps = struct.unpack_from('<6i', native, offset(got-0x6283c8))
++        self.assertEqual([got + v for v in jumps], [0xa47e47, 0xa47f8e, 0xa47fdb, 0xa4805d, 0xa48135, 0xa481f9])
++
+     def test_original_ui_audio_components_gate_press_release_and_click(self):
+         _, native, _, _, offset = self._native_evidence('ui-sfx-evidence.json')
+         for address, target in [(0x10551d5, 0x7617e2), (0x105529b, 0x7617e2),

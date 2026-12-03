@@ -1,0 +1,38 @@
+[
+  {
+    "path": "crates/epic-core/src/lib.rs",
+    "base_sha256": "402c6efce250391cf8c30a494ff7f128ed8ef42a8bddb84985c435710b30dacf",
+    "new_sha256": "73dbdf53c26aa07cfca06b7eb1a011c0ca4af81eea23ce11506bbc1194396af2",
+    "normalization": "UTF-8/LF"
+  },
+  {
+    "path": "crates/epic-core/src/chronicle_cave.rs",
+    "base_sha256": "9252a1f886cd703d6fe0a65ded3d5214f356a9d37a8cf9ab750ab5da1b2574e3",
+    "new_sha256": "a2f44c1726264ae8e1fe0b933730b524877c9a056127de3f2e8ef43624c901fe",
+    "normalization": "UTF-8/LF"
+  },
+  {
+    "path": "crates/epic-core/src/campaign_sweep_tests.rs",
+    "base_sha256": "d4624aa6935ac3299b684abcedf50083d51c276e4174ade13447a9a26047078a",
+    "new_sha256": "aceb0894d90a3a063e8ca1f0fd25cd58bbc85dbac19e7d3b200f2dffc404de32",
+    "normalization": "UTF-8/LF"
+  },
+  {
+    "path": "CONTINUING.md",
+    "base_sha256": "198e9db0c12f99b1fb92bc15455d736730331dbb504d861469ea6dcb6004b219",
+    "new_sha256": "eefe26427dc9102add832a148d376f4656af6e44c027986580040b2a379adff1",
+    "normalization": "UTF-8/LF"
+  },
+  {
+    "path": "handoff.txt",
+    "base_sha256": "c185077b97ed1328c9590edac6ebb8ea487f814404676cdbfbf10d3b6da9f9be",
+    "new_sha256": "e8fc2428b37ee5bbe75233abfed8e89fac937cf89da1da2b3be4915cc2eeac48",
+    "normalization": "UTF-8/LF"
+  },
+  {
+    "path": "RECONSTRUCTION.json",
+    "base_sha256": "be487ed74c415fe5cd5f69a62b646695c622591b80779c802a4eca5e55b94fdc",
+    "new_sha256": "4ab6c471d809bb1c23bffe8372a7db28400a42235502f08ad4aac3a10d28e10c",
+    "normalization": "UTF-8/LF"
+  }
+]

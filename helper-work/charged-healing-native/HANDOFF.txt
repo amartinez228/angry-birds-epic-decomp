@@ -1,0 +1,51 @@
+Charged-healing native continuation - 2026-11-29
+
+Worktree: C:\Users\Adria\Downloads\epic-rust-continuation
+Branch: codex/desktop-healing-precision
+Patch base: f774f28 (earlier fractional-healing and heal-cleanse fixes).
+The active Desktop project's runtime and save files are preserved.
+
+HealChargeSkill now has a dedicated enemy-support branch:
+- Use floating-point effective maximum health through percentage calculation.
+- Invoker key presence selects source health; otherwise use recipient health.
+- Queue raw float healing and use the existing normalization/reduction pass.
+- Zero percentage skips queue/resolution, preserving preexisting queued heals.
+- Select all before self by key presence, then use selected target as fallback.
+- Keep existing participation filtering, charge timing and Undead revival model.
+- Avoid inheriting unrelated healing bonus/cleanse rules from other templates.
+
+Native recovery: Init38505, MoveNext38510, all-target predicate38516 and
+field layouts in analysis/native/charged-healing-evidence.json and
+fields-38510-38505.json. Source binary and metadata hashes, exact native
+arithmetic/branch bytes and EvaluateCharge/HealCurrentTurn calls are checked.
+
+Seven new Rust regressions: original Corporal60%/Big Lick55%, Chieftain25%
+across different ally health maxima, curse normalization without cleanse,
+zero-percentage queue/RNG preservation, recipient/integer-override fallback,
+health changed while charging, and all/self selection/zero-valued flags.
+Five focused regressions failed on the old implementation before the fix.
+
+Verified:355 Rust tests (294 core,61 client),50 Python recovery tests, Clippy
+and Windows release. UI results/executable hashes: verification.json when
+present, plus latest CONTINUING.md in this worktree.
+
+charged-healing.patch changes only enemy.rs including its regressions.
+Forward check against f774f28's index and reverse check against current source
+pass. Compare source-bases.json before integrating with another agent's edits.
+Earlier integration patches are in codex-healing-precision and
+heal-cleanse-native. Coordinate edits, run git apply --check, then verify the
+integrated tree. A prior test run does not validate an independently changed
+source tree. Also transfer the native evidence and new recovery test from
+this branch if integrating the code-only patch outside Git.
+
+Remaining: native all selection filters by faction only, while this runtime
+retains its living-target filter. Revive participation reset/initiative/add-
+combatant transitions, full native HealCurrentTurn trigger flags, fractional
+HP/caps/buffs, charge/visual choreography and exact initiative remain open.
+SelfDestructAndHeal needs separate recovery; it is unchanged. Complete scene
+fidelity, original-playthrough comparison and platform packaging remain open.
+English only; sound effects excluded; gold/hat overrides and saves unchanged.
+The full recreation remains unfinished.
+
+Both UI suites pass:1292 captures across24 launches. Evidence directories
+and the release executable SHA256 are recorded in verification.json.

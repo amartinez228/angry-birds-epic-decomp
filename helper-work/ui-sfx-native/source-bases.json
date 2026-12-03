@@ -1,0 +1,60 @@
+{
+  "base_commit": "cb514c051adefdf1b17855e0c54b8ee224488ebf",
+  "files": [
+    {
+      "path": "crates/epic-client/src/main.rs",
+      "normalization": "UTF-8/LF",
+      "base_sha256": "c118b01b451f4aa74f7696727c8f8b155706fa49783865cb2478487c23b79305",
+      "new_sha256": "3bfc6a5245dd240c959d6dcac6a03f29c23190b8a3d5708b2afdffd3d91806f8"
+    },
+    {
+      "path": "crates/epic-client/src/sfx.rs",
+      "normalization": "UTF-8/LF",
+      "base_sha256": null,
+      "new_sha256": "3d32c283ee085ca3edad6d0478590bcc90c4f0e51586aa8a2bf1573857b6b42e"
+    },
+    {
+      "path": "crates/epic-client/src/sfx_windows.rs",
+      "normalization": "UTF-8/LF",
+      "base_sha256": null,
+      "new_sha256": "309e86a8ee6f5e0c857ce57451e3faffca222acbb250899dc95e53a969fc0cc6"
+    },
+    {
+      "path": "crates/epic-client/src/sfx_generated.rs",
+      "normalization": "UTF-8/LF",
+      "base_sha256": null,
+      "new_sha256": "a70f43c4f51733a1e67bff098e213894e8a9b975b5b6504f1cd1d6dd8c338a95"
+    },
+    {
+      "path": "tools/build_sfx_runtime.py",
+      "normalization": "UTF-8/LF",
+      "base_sha256": null,
+      "new_sha256": "64d821d81d3f00036c858b6f7c116b9979fde94b964278e32a2933b71a2d9484"
+    },
+    {
+      "path": "tools/smoke_sfx.py",
+      "normalization": "UTF-8/LF",
+      "base_sha256": null,
+      "new_sha256": "6860b41583be203deef4b452e1f234fed9bb453c9a90e6e842e06ec5d0a0c34d"
+    },
+    {
+      "path": "content/sfx-runtime.json",
+      "normalization": "UTF-8/LF",
+      "base_sha256": null,
+      "new_sha256": "707ae0b03dd9d3c8663053167abace9d211471202b8bd3d9a205bf274f3adf2a"
+    },
+    {
+      "path": "assets/audio/1e8037d7dbdc2399cb6b9621-sfx.wav",
+      "normalization": "raw binary",
+      "base_sha256": null,
+      "new_sha256": "f1ce494a406fd38c238b6c01ad1b46a5601907611c8cb2fa0fd1cf3965e1d0c6"
+    },
+    {
+      "path": "assets/audio/94ab8b19442d1facf5c8e9c8-sfx.wav",
+      "normalization": "raw binary",
+      "base_sha256": null,
+      "new_sha256": "3764e05f679411dfac72261f9d28ef7b161740e878a37c863396d1c669754747"
+    }
+  ],
+  "patch_sha256": "54c04f3229337a03a774d8c3c4d194a458f920ac362a77453bb651d13f8c2549"
+}

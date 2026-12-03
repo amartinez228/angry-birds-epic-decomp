@@ -1,0 +1,131 @@
+{
+  "base_commit": "e3504f43df32fd3ab084c3f42979eefd4dbbdd31",
+  "files": [
+    {
+      "path": "CONTINUING.md",
+      "normalization": "UTF-8/LF",
+      "base_sha256": "5ffc4e2ce5257da23baa5fcf7961f22029bb7f7897606d838ac0ec2ae3b4f259",
+      "new_sha256": "bda6af0e60814d64aba0e5b470b88d42d43ba6b39951a3153192c6a8f8010fc5"
+    },
+    {
+      "path": "README.md",
+      "normalization": "UTF-8/LF",
+      "base_sha256": "16cc23d2cce013f259f274f7d7545243dca9185c93ea737e84e20710585b472a",
+      "new_sha256": "623941a5736a0d06d269e52ccafccafd000f836c44452cbf0af6bb97c3e721c2"
+    },
+    {
+      "path": "RECONSTRUCTION.json",
+      "normalization": "UTF-8/LF",
+      "base_sha256": "5449895be77aba556ae0c5a4f4eee0f07aa77bee90e9398f78f6ba03c5aa40cf",
+      "new_sha256": "f69145d4fc2f811dd9450da7ae8621d0f9cc3c6df9b8df0932b8596a3447bc1f"
+    },
+    {
+      "path": "analysis/native/31837.asm",
+      "normalization": "UTF-8/LF",
+      "base_sha256": null,
+      "new_sha256": "104d016e3d732bb2fdcda82f77cc889d723dc81951494c662cdb7fedc91c4c34"
+    },
+    {
+      "path": "analysis/native/animation-sfx-evidence.json",
+      "normalization": "UTF-8/LF",
+      "base_sha256": null,
+      "new_sha256": "675d3f4de0cf80efbea65c2f5a7f909f96a47c3b8f73e6accd500bbbd1e8daf4"
+    },
+    {
+      "path": "content/character-sound-cues.json",
+      "normalization": "UTF-8/LF",
+      "base_sha256": null,
+      "new_sha256": "e7eb14bfe592ab9b1d9be0559d4c9747f241690abe06f88ebbba18b57df1be14"
+    },
+    {
+      "path": "content/sfx-runtime.json",
+      "normalization": "UTF-8/LF",
+      "base_sha256": "707ae0b03dd9d3c8663053167abace9d211471202b8bd3d9a205bf274f3adf2a",
+      "new_sha256": "0335a368b32436137b9941c965ebedd8f61566bcffc77ddba7fb91f34a3522de"
+    },
+    {
+      "path": "crates/epic-client/Cargo.toml",
+      "normalization": "UTF-8/LF",
+      "base_sha256": "de6147310699ecf47778a913a923d12537c00435ad92341c6e3e2462c8d3a003",
+      "new_sha256": "e55d21807b5a693e5a42de5c974ab867ecd288131cbd9362b3f6bf097703e9cf"
+    },
+    {
+      "path": "crates/epic-client/src/animation.rs",
+      "normalization": "UTF-8/LF",
+      "base_sha256": "e056b99eec85cec9af56f1ad1c2d1d479425966e1a1e5b8274dadf81bb5a92d7",
+      "new_sha256": "d0c8606514384070f2f66abf817d3ae822c7da88ea0cc4ae5700a090d251f557"
+    },
+    {
+      "path": "crates/epic-client/src/audio_timeline.rs",
+      "normalization": "UTF-8/LF",
+      "base_sha256": null,
+      "new_sha256": "5b75b013b8f785688fde9ec56cc9343f1692fb1c7010941a23d252b5a5fb9cc5"
+    },
+    {
+      "path": "crates/epic-client/src/main.rs",
+      "normalization": "UTF-8/LF",
+      "base_sha256": "3bfc6a5245dd240c959d6dcac6a03f29c23190b8a3d5708b2afdffd3d91806f8",
+      "new_sha256": "0352294a4bf0955d6b4ae366c60deab27b971116e9848deb85c1eaa476e65c41"
+    },
+    {
+      "path": "crates/epic-client/src/presentation.rs",
+      "normalization": "UTF-8/LF",
+      "base_sha256": "7f1bdd881a0ef3040904309e682f6b2f13d86e9046f257c3a80b18bd067f0db8",
+      "new_sha256": "786fad3eb89b271e03dc093905ca1103a721b823a8824edc231df2e1361c8e6e"
+    },
+    {
+      "path": "crates/epic-client/src/sfx.rs",
+      "normalization": "UTF-8/LF",
+      "base_sha256": "3d32c283ee085ca3edad6d0478590bcc90c4f0e51586aa8a2bf1573857b6b42e",
+      "new_sha256": "3945ee195fff09cf5c6084f1b834eeae6c03167ad7352f5693143f314624f668"
+    },
+    {
+      "path": "crates/epic-client/src/sfx_apple.rs",
+      "normalization": "UTF-8/LF",
+      "base_sha256": null,
+      "new_sha256": "105a5fae8f6d46ee4bf2122c9a3437c22b153003fef4374800ad81dcadb0c550"
+    },
+    {
+      "path": "crates/epic-client/src/sfx_generated.rs",
+      "normalization": "UTF-8/LF",
+      "base_sha256": "a70f43c4f51733a1e67bff098e213894e8a9b975b5b6504f1cd1d6dd8c338a95",
+      "new_sha256": "c84bb36d2459e6809ba4f370114ce4e05cc92a590a94620902855c5be0182124"
+    },
+    {
+      "path": "crates/epic-client/src/sound_cues.rs",
+      "normalization": "UTF-8/LF",
+      "base_sha256": null,
+      "new_sha256": "477db85e30d1b41f9b6931862ee260bb866fd6ffe0174f72c4ee4ddfc336d5b9"
+    },
+    {
+      "path": "handoff.txt",
+      "normalization": "UTF-8/LF",
+      "base_sha256": "5c25984b58a3f49c4dec953e780394d8b129cc279a891cde34e5b7298a595b3e",
+      "new_sha256": "883ac8eec608fcc8b15d60846ffe6a9b4c79a7c74e1042c041b3ee4f241f5353"
+    },
+    {
+      "path": "tools/build_sfx_runtime.py",
+      "normalization": "UTF-8/LF",
+      "base_sha256": "64d821d81d3f00036c858b6f7c116b9979fde94b964278e32a2933b71a2d9484",
+      "new_sha256": "2c81a3ca6c33b136ab135e48712ef146fbdd2a3729e4a5539e15302c80c4dd1d"
+    },
+    {
+      "path": "tools/recover_sound_cues.py",
+      "normalization": "UTF-8/LF",
+      "base_sha256": null,
+      "new_sha256": "44b4189d626e98136500f253753b06a37b557d50d7e667c9f874fdadb6184b63"
+    },
+    {
+      "path": "tools/smoke_sfx.py",
+      "normalization": "UTF-8/LF",
+      "base_sha256": "6860b41583be203deef4b452e1f234fed9bb453c9a90e6e842e06ec5d0a0c34d",
+      "new_sha256": "2f712511e9504da081f2b5cf195d77704cf2e58ee927ee73adcc358eb17a1135"
+    },
+    {
+      "path": "tools/test_recovery.py",
+      "normalization": "UTF-8/LF",
+      "base_sha256": "92e6e32807d44dc1d0b73ac04dfd2b5ee87ba75f026addf9c514181500c37bc5",
+      "new_sha256": "f5dcdfbe672ba46981b400939aa77efc3579b6044f301b304f9ff0a19260d88e"
+    }
+  ]
+}

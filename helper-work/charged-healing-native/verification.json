@@ -1,0 +1,23 @@
+{
+  "rust_tests": {
+    "core": 294,
+    "client": 61,
+    "total": 355
+  },
+  "python_recovery_tests": 50,
+  "clippy": "pass: workspace/all-targets/offline/locked/-D warnings",
+  "windows_release": "pass",
+  "executable_sha256": "6cc2b585363a2b832e3b3b6c8d1014e8916d2b0791a80713b45222f2c5926b7d",
+  "ui_smoke": {
+    "status": "pass",
+    "captures": 1292,
+    "launches": 24,
+    "evidence": [
+      "analysis/smoke-client-1796006162360250600",
+      "analysis/smoke-hud-1796006162324248700"
+    ]
+  },
+  "patch_validation": "Forward check againstf774f28 index; reverse check against current worktree",
+  "baseline_regression_check": "Five focused charged_heal tests failed before the runtime fix; all seven added tests pass after the fix.",
+  "limitations": "Automated tests do not establish full native parity or full game completion."
+}

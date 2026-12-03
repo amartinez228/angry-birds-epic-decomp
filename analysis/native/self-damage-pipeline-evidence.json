@@ -1,0 +1,123 @@
+{
+ "native_sha256": "d2f3744be679b3cb3cae4095799225dc0d677ab8e8a30e7d67e0079cf179fe19",
+ "metadata_sha256": "a4dcf49bce8425947cc92980cefcd99cb8eb1ebfa2e865957faa7a00866934cf",
+ "disassembly_hash_format": "UTF-8 text with LF line endings",
+ "methods": [
+  {
+   "metadata_index": 34649,
+   "class": "ABH.GameDatas.Battle.BaseCombatant`1<object>",
+   "method": "ReceiveDamage",
+   "address": 23087330,
+   "disassembly": "34649-generic-1488.asm",
+   "sha256": "67c5895d37cf1b4555bf2fb3e8dc38664c2c73a9a77366c4703d39932b67f912",
+   "analysis_id": "34649-generic-1488"
+  },
+  {
+   "metadata_index": 40965,
+   "class": "ABH.Services.Logic.BattleService",
+   "method": "DealDamageFromCurrentTurn",
+   "address": 5279009,
+   "disassembly": "40965.asm",
+   "sha256": "c88e5c9f3ce5b21738dc3a9e3d6c74ce565e050126fb89c04a1652ae8ac8f3df"
+  },
+  {
+   "metadata_index": 38765,
+   "class": "ABH.GameDatas.Battle.Skills.SelfDestructAndHeal+<DoAction>c__Iterator0",
+   "method": "MoveNext",
+   "address": 21085514,
+   "disassembly": "38765.asm",
+   "sha256": "3de804543167d7667234eb8b47a589109c1a89540295bf7de10229935cb77023"
+  }
+ ],
+ "enums": {
+  "BattleEffectType": {
+   "DoNotGetKilledByBird": 77
+  },
+  "EffectTriggerType": {
+   "OnReceiveDamageImmediately": 24,
+   "OnAllHealthLost": 21,
+   "OnAllyDeath": 36
+  }
+ },
+ "findings": [
+  "SelfDestructAndHeal38765 queues caster.CurrentHealth through ReceiveDamage, then calls DealDamageFromCurrentTurn at0x141c452 with ignoreRage=false, ignoreZeroDamage=true, ignoreOnDeathEffect=false, ignorePerks=false, followed by SetActive(false).",
+  "Shared instantiated BaseCombatant<object>.ReceiveDamage34649@0x16048e2 constructs operation77 list at0x1604991 and calls ApplyEffectsOfTypeOnTriggerType at0x16049d4 with trigger24. It adds that returned float to object+0x80 at0x16049e3..0x16049eb. This does not perform HP subtraction directly.",
+  "DealDamageFromCurrentTurn40965 applies perk-on-hit at0x509017 unless ignorePerks, normalizes queued damage at0x509028, and adds receive-damage rage at0x509071 unless ignoreRage.",
+  "Lethal damage invokes OnAllHealthLost21 at0x50918f unless ignoreOnDeathEffect. The returned float is converted to integer at0x5091a3. Later native ally-death dispatch includes trigger36 at0x5094b0. Final CurrentHealth subtraction is at0x50981a, written at0x50987f.",
+  "Therefore replacing caster hp=0 with the general runtime hit helper would require validating different immediate effects, perk/death stages, queue participation and visibility behavior. This recovery preserves the existing self-destruction approximation and supplies concrete follow-up evidence.",
+  "AttackAndSelfDestruct MoveNext0xee2237 calls DealDamageFromCurrentTurn twice: the primary attack target at0xee2832 and the caster at0xee2b41. The self-damage call passes ignoreRage=false, ignoreZeroDamage=true, ignoreOnDeathEffect=false and ignorePerks=false.",
+  "SelfDestructAndApplyDot MoveNext0x141ace7, ApplyEvadeAndSuicideSkill MoveNext0xed0e1a and SuicideSkill MoveNext0x6b6679 each resolve the caster through the same DealDamageFromCurrentTurn entry with identical self-damage flags.",
+  "The five self-destruct skill coroutines therefore share the ReceiveDamage34649/DealDamageFromCurrentTurn40965 self-damage semantics already modelled for SelfDestructAndHeal; RunawaySkill and SacrificeUndeadForHealthSkill are separate non-damage paths."
+ ],
+ "runtime_change": "Implemented the caster self-damage path for all five shipped self-destruct skill templates (SelfDestructAndHeal38765, AttackAndSelfDestruct0xee2237, SelfDestructAndApplyDot0x141ace7, ApplyEvadeAndSuicideSkill0xed0e1a, SuicideSkill0x6b6679). Fighter::self_destruct_self_damage queues CurrentHealth, rounds it with combat_math::normalize and routes it through the shared lethal tail (ReviveOnDeath/OnAllHealthLost, HP subtraction, Undead arming), bypassing attack-pipeline IgnoreDamage/immunity/damage-cap guards because ReceiveDamage34649 only evaluates DoNotGetKilledByBird(77) on trigger24. Native SetActive(false) view hiding, perk-on-hit and receive-damage faction rage remain unimplemented.",
+ "runtime_implementation": {
+  "date": "2026-12-02",
+  "source": "crates/epic-core/src/lib.rs Fighter::apply_lethal_damage / self_destruct_self_damage; crates/epic-core/src/enemy.rs SelfDestructAndHeal branch",
+  "tests": [
+   "enemy::tests::healing_flash_variants_preserve_each_recipients_fractional_health",
+   "enemy::tests::zero_healing_flash_resolves_existing_queues_before_caster_disappears",
+   "enemy::tests::healing_flash_self_damage_arms_undead_revival_like_the_native_service",
+   "enemy::tests::healing_flash_self_damage_bypasses_attack_pipeline_damage_guards",
+   "enemy::tests::healing_flash_self_damage_still_dispatches_heal_on_death",
+   "enemy::tests::attack_and_self_destruct_uses_the_shared_self_damage_pipeline"
+  ],
+  "verified": [
+   "313 epic-core tests",
+   "89 epic-client tests",
+   "clippy -D warnings",
+   "Windows release build"
+  ],
+  "remaining": [
+   "DealDamageFromCurrentTurn40965 perk-on-hit, receive-damage rage and ally-death trigger36 are not modelled for self-damage",
+   "ReceiveDamage34649 DoNotGetKilledByBird(77) has no recovered skill/effect kind in the current model",
+   "Native SetActive(false) hides the caster view even if a lethal-damage handler revived it; Rust visibility follows HP",
+   "SelfDestructOnDamageReceived (DealDamageAndSelfDestruct effect type) and RunawaySkill/SacrificeUndeadForHealthSkill keep their separate semantics"
+  ]
+ },
+ "self_destruct_coroutines": [
+  {
+   "class": "ABH.GameDatas.Battle.Skills.AttackAndSelfDestruct+<DoAction>c__Iterator0",
+   "method": "MoveNext",
+   "address": 15606327,
+   "self_damage_call_site": 15608641,
+   "target": "caster",
+   "ignore_rage": false,
+   "ignore_zero_damage": true,
+   "ignore_on_death_effect": false,
+   "ignore_perks": false
+  },
+  {
+   "class": "ABH.GameDatas.Battle.Skills.SelfDestructAndApplyDot+<DoAction>c__Iterator0",
+   "method": "MoveNext",
+   "address": 21081319,
+   "self_damage_call_site": 21083667,
+   "target": "caster",
+   "ignore_rage": false,
+   "ignore_zero_damage": true,
+   "ignore_on_death_effect": false,
+   "ignore_perks": false
+  },
+  {
+   "class": "ABH.GameDatas.Battle.Skills.ApplyEvadeAndSuicideSkill+<DoAction>c__Iterator0",
+   "method": "MoveNext",
+   "address": 15535642,
+   "self_damage_call_site": 15537295,
+   "target": "caster",
+   "ignore_rage": false,
+   "ignore_zero_damage": true,
+   "ignore_on_death_effect": false,
+   "ignore_perks": false
+  },
+  {
+   "class": "ABH.GameDatas.Battle.Skills.SuicideSkill+<DoAction>c__Iterator0",
+   "method": "MoveNext",
+   "address": 7038585,
+   "self_damage_call_site": 7040251,
+   "target": "caster",
+   "ignore_rage": false,
+   "ignore_zero_damage": true,
+   "ignore_on_death_effect": false,
+   "ignore_perks": false
+  }
+ ]
+}

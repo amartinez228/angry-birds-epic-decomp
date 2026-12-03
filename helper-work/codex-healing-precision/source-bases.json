@@ -1,0 +1,21 @@
+{
+  "base_commit": "9d0eec89bfea598bda8aa71f40fd625431d073b5",
+  "files": [
+    {
+      "path": "crates/epic-core/src/class_actions.rs",
+      "base_sha256_utf8_lf": "ebf81eed5aa8201baea8cb70a9564f7c1610a0143e597d636ca269fdcb6cbf19",
+      "new_sha256_utf8_lf": "bfa52355c334d8c87a2592eea4f5ba90cd46f60221fe56d2d9e2bef4b386948e"
+    },
+    {
+      "path": "crates/epic-core/src/class_attack_tests.rs",
+      "base_sha256_utf8_lf": "5c964127ae23aece9bbd7e080778cd71ab455f30e22b695596d457863e71f089",
+      "new_sha256_utf8_lf": "910cbb54f7f3b5ad18b20e7f2ffbe348f56248a20842054b0d39072eb7be4859"
+    },
+    {
+      "path": "crates/epic-core/src/support_healing.rs",
+      "base_sha256_utf8_lf": "ceae5cdafdcfffa40154d9de5bf93e9a9ab01e256b8823110c3ea5384faaec57",
+      "new_sha256_utf8_lf": "ec58e4a62277f5eb611284ad7335d05599b48a4f8dff60bc37f264d0a2e52f4b"
+    }
+  ],
+  "patch_sha256": "3ddb275cee43a95353272b50dc511516c1a047ec741fa0ece912be1659156dfc"
+}

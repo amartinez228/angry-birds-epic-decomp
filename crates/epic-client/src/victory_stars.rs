@@ -66,6 +66,32 @@ pub fn score_alpha(elapsed: f32) -> f32 {
     sample_keys(SCORE_ALPHA, elapsed).clamp(0., 1.)
 }
 
+include!("pacing_generated.rs");
+
+pub fn score_progress(points: u32, per_star: i32, elapsed: f32) -> f32 {
+    // Native43652 waits for BattleWon_Step1_Enter, then scales pacing by
+    // score / (four star thresholds). The original intro clip lasts1 second.
+    if elapsed <= 1. || points == 0 {
+        return if elapsed > 1. && points == 0 { 1. } else { 0. };
+    }
+    if per_star <= 0 {
+        return 1.;
+    }
+    let duration = original_pacing::SCORING_ANIMATION_MAX_TIME
+        * (points as f32 / (per_star as f32 * 4.));
+    ((elapsed - 1.) / duration).clamp(0., 1.)
+}
+
+#[cfg(test)]
+pub fn score_points(points: u32, per_star: i32, elapsed: f32) -> u32 {
+    if elapsed <= 1. || points == 0 {
+        return 0;
+    }
+    let progress = score_progress(points, per_star, elapsed);
+    // Native cvttss2si truncates the displayed contribution toward zero.
+    (points as f32 * progress) as u32
+}
+
 pub fn draw_header(elapsed: f32) {
     let origin = vec2(550., 180.);
     let pose = header_pose(elapsed);
@@ -89,13 +115,12 @@ struct Pose {
     rect: Rect,
     saturation: f32,
 }
-fn pose(index: usize, stars: u8, elapsed: f32, origin: Vec2, scale: f32) -> Pose {
+fn pose(index: usize, gains: &[Option<f32>; 3], elapsed: f32, origin: Vec2, scale: f32) -> Pose {
     let star = &STARS[index];
     let group = vec2(sample_keys(ENTER_X, elapsed), sample_keys(ENTER_Y, elapsed)) * scale;
-    // Source gain clip is known; native trigger ordering/delay is not. This
-    // renderer policy reveals earned stars left-to-right after group entrance.
-    let gain_time = elapsed - 0.75 - index as f32 * 0.25;
-    let earned = index < stars.min(3) as usize && gain_time >= 0.;
+    let gain_time = gains[index].map(|start| elapsed - start);
+    let earned = gain_time.is_some_and(|age| age >= 0.);
+    let gain_time = gain_time.unwrap_or(0.);
     let (gain, saturation) = if earned {
         (
             vec2(
@@ -123,11 +148,11 @@ fn pose(index: usize, stars: u8, elapsed: f32, origin: Vec2, scale: f32) -> Pose
     }
 }
 
-pub fn draw(stars: u8, elapsed: f32, origin: Vec2, scale: f32) {
+pub fn draw(gains: &[Option<f32>; 3], elapsed: f32, origin: Vec2, scale: f32) {
     TEXTURE.with(|slot| {
         let texture = slot.get().expect("Initialized victory stars");
         for (index, star) in STARS.iter().enumerate() {
-            let p = pose(index, stars, elapsed, origin, scale);
+            let p = pose(index, gains, elapsed, origin, scale);
             // Blend the two original images using the recovered saturation
             // curve. Exact original material shader equivalence is unverified.
             for (rect, alpha) in [(star.desaturated, 1.), (star.colored, p.saturation)] {
@@ -153,13 +178,16 @@ pub fn draw(stars: u8, elapsed: f32, origin: Vec2, scale: f32) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    fn gains(stars: u8) -> [Option<f32>; 3] {
+        [0, 1, 2].map(|index| (index < stars as usize).then_some(1.625 + index as f32 * 0.625))
+    }
     fn near(a: f32, b: f32) {
         assert!((a - b).abs() < 0.0001, "{a} != {b}");
     }
 
     #[test]
     fn gain_preserves_original_overshoot_and_parent_pivot() {
-        let p = pose(0, 3, 0.75 + 1. / 12., Vec2::ZERO, 1.);
+        let p = pose(0, &gains(3), 1.625 + 1. / 12., Vec2::ZERO, 1.);
         near(p.rect.w, 178. * 1.25);
         near(p.rect.center().x, -80. - 87. * 1.25);
         near(p.rect.center().y, -(4. + 86. * 1.25));
@@ -174,13 +202,13 @@ mod tests {
     fn one_two_and_three_star_results_keep_unearned_stars_desaturated() {
         for count in 0..=3 {
             for (index, star) in STARS.iter().enumerate() {
-                let p = pose(index, count, 2., Vec2::ZERO, 1.);
+                let p = pose(index, &gains(count), 5., Vec2::ZERO, 1.);
                 near(p.saturation, if index < count as usize { 1. } else { 0. });
                 near(p.rect.w, star.size[0]);
             }
         }
-        near(pose(1, 3, 0.9, Vec2::ZERO, 1.).saturation, 0.);
-        near(pose(2, 3, 1.1, Vec2::ZERO, 1.).saturation, 0.);
+        near(pose(1, &gains(3), 2.2, Vec2::ZERO, 1.).saturation, 0.);
+        near(pose(2, &gains(3), 2.8, Vec2::ZERO, 1.).saturation, 0.);
     }
 
     #[test]
@@ -223,5 +251,19 @@ mod tests {
         clock.observe(false, 102.);
         near(clock.observe(true, 110.), 0.);
         near(clock.observe(true, 5.), 0.);
+    }
+
+    #[test]
+    fn score_counting_uses_original_intro_and_score_scaled_duration() {
+        assert_eq!(score_points(12_000, 10_000, 0.75), 0);
+        assert_eq!(score_points(12_000, 10_000, 1.0), 0);
+        assert_eq!(score_points(12_000, 10_000, 1.25), 4_000);
+        assert_eq!(score_points(12_000, 10_000, 1.75), 12_000);
+        assert_eq!(score_points(24_000, 10_000, 1.25), 4_000);
+        assert_eq!(score_points(24_000, 10_000, 2.5), 24_000);
+        assert_eq!(score_points(12_000, 20_000, 1.25), 8_000);
+        assert_eq!(score_points(3, 10_000, 1.00004), 0);
+        assert_eq!(score_points(0, 10_000, 2.), 0);
+        assert_eq!(score_points(3, 0, 2.), 3);
     }
 }

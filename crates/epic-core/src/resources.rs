@@ -86,6 +86,36 @@ impl Resources {
         Ok(())
     }
 
+    pub fn set_level(&mut self, id: &str, level: i32) -> Result<(), &'static str> {
+        let item = stored_definition(id)?;
+        if level < 1 {
+            return Err("Invalid resource level");
+        }
+        if let Some(stack) = self.items.get_mut(item.id) {
+            stack.level = level;
+        } else {
+            self.items.insert(item.id, Stack { value: 1, level });
+        }
+        Ok(())
+    }
+
+    pub fn consume(&mut self, id: &str, amount: u32) -> Result<Stack, &'static str> {
+        let item = stored_definition(id)?;
+        let stack = self
+            .items
+            .get_mut(item.id)
+            .ok_or("Consumable is not owned")?;
+        if stack.value < amount {
+            return Err("Insufficient consumable quantity");
+        }
+        let before = *stack;
+        stack.value -= amount;
+        if stack.value == 0 {
+            self.items.remove(item.id);
+        }
+        Ok(before)
+    }
+
     pub(crate) fn encode(&self) -> String {
         if self.items.is_empty() {
             return "-".into();

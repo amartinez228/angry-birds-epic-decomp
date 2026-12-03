@@ -1,0 +1,37 @@
+Original wheel sequence milestone (2026-12-01): replaced the provisional
+1.4-second cubic spin with original Unity5.6 quaternion and alpha curves
+(3 clips,12 scalar channels,95 keys) and the recovered native43664 phase order.
+Start0.75s -> End0.75s -> pacing/2 wait0.375s -> main/basic prize sound and
+concurrent RewardGained highlight0.25s -> pacing wait0.75s -> controls ready.
+Nominal prize at1.875s and controls at2.875s after spin start. Original coroutine
+polling adds frame quantization; the Rust clock uses continuous boundaries.
+The index+1 landing snap is retained with a constant rebase for the adapted
+marker layout. Original absolute scene/camera geometry and confirmed-crafting
+follow-up remain unfinished. The missing UI_Wheel key and score ticker loop
+remain unresolved. Reroll availability now shares receipt readiness/leave state.
+391 Rust tests (310 core/81 client),58 Python recovery tests, Clippy, Windows
+release, seven native audio diagnostic voices and both UI smoke suites pass
+(1292 captures/24 launches). Final captures rerun after the index+1 correction.
+Original source identity, clip ownership, serialized controller bindings, gains,
+native jump-table states, wait calls and constants are checked. No loot, gold,
+simulation RNG or save format change. Active Desktop runtime/saves preserved.
+Evidence: content/reward-sequence.json; analysis/native/reward-sequence-evidence.json;
+helper-work/wheel-sequence-native. Earlier provisional wheel timing notes are
+superseded by this milestone. Full recreation remains unfinished; planning
+estimate stays roughly76% (70-80%, low confidence), not measured code coverage.
+
+Base commit: ea640b497affdfc9f464e64e237df13c839ad7df
+wheel-sequence.patch includes code/data/docs/native evidence against this base.
+There are no new audio binaries: existing159 definitions/253 clips are retained.
+tools/recover_reward_sequence.py regenerates reward-sequence.json and
+reward_sequence_generated.rs from original Unity5.6 assets. Existing Unity6
+entry/leave visual curves remain separate and are not relabeled original data.
+Native43664.asm is unchanged from base; new evidence tests its phase jump table,
+Animation waits, pacing calls and raw0.5/45-degree constants. All three earned
+reward-item Animations reference the same gained clip and start together.
+InitialRotation's original world/local quirk is not claimed as exact scene
+parity; the current renderer rebases its adapted marker frame by one slot so
+the index+1 delta and existing landed slot positions are both retained.
+Text SHA256 uses UTF-8/LF; all manifests preserve their source provenance.
+Review against potentially newer Desktop source before applying. Do not replace
+the active Desktop executable or player save. Only separate Codex Preview updated.

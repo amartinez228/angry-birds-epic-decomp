@@ -8,7 +8,7 @@ epic-core = { path = "../epic-core" }
 macroquad = "=0.4.16"
 quad-storage = "=0.1.3"
 
-[target.'cfg(target_os = "macos")'.dependencies]
+[target.'cfg(any(target_os = "macos", target_os = "ios"))'.dependencies]
 objc-rs = "=0.2.8"
 
 [package.metadata.android]

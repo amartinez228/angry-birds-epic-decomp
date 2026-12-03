@@ -1,0 +1,434 @@
+{
+  "source": "com.rovio.gold 3.0.27463.4821 bundled x86 native and balancing data",
+  "native_sha256": "d2f3744be679b3cb3cae4095799225dc0d677ab8e8a30e7d67e0079cf179fe19",
+  "metadata_sha256": "a4dcf49bce8425947cc92980cefcd99cb8eb1ebfa2e865957faa7a00866934cf",
+  "balancing_sha256": "b98293b8e7d8376a38063e0d64076534e2e24569e40d3150fd4abe3172541c0a",
+  "disassembly_hash_format": "UTF-8 text with LF line endings",
+  "methods": [
+    {
+      "metadata_index": 39971,
+      "class": "ABH.Shared.BalancingData.GameConstantsBalancingDataProvider",
+      "method": "get_RageMeterIncreasePerHitInPercent",
+      "address": 11245353,
+      "disassembly": "39971.asm",
+      "sha256": "c288bd3e38f62ee92c0071325740644c61f534a7ba154ad61153cd9af43e51d8"
+    },
+    {
+      "metadata_index": 39972,
+      "class": "ABH.Shared.BalancingData.GameConstantsBalancingDataProvider",
+      "method": "get_RageMeterIncreasePerHiAfterFirstAOEInPercent",
+      "address": 11245469,
+      "disassembly": "39972.asm",
+      "sha256": "8731b121dc3c4066c8b8a9eea5688a146efc2ff1aaa261c76651cc6e882362a2"
+    },
+    {
+      "metadata_index": 39973,
+      "class": "ABH.Shared.BalancingData.GameConstantsBalancingDataProvider",
+      "method": "get_RageMeterFullOnTotalHealthLostFactor",
+      "address": 11245585,
+      "disassembly": "39973.asm",
+      "sha256": "7736617e19c2ec93b3ef15457be1e0f6378376784d14694537e0c488b3421ab9"
+    },
+    {
+      "metadata_index": 40979,
+      "class": "ABH.Services.Logic.BattleService",
+      "method": "IsRageAvailiable",
+      "address": 5292475,
+      "disassembly": "40979.asm",
+      "sha256": "cc1a39a064f8c622693e6ffe9a3ad3d964f69196a01de0bef51849d05f5a70e0"
+    },
+    {
+      "metadata_index": 40980,
+      "class": "ABH.Services.Logic.BattleService",
+      "method": "AddRageForAttack",
+      "address": 5292546,
+      "disassembly": "40980.asm",
+      "sha256": "61c59823f74c5fb11380adc6853fced52ba4e15efdbc2195965a76671168938a"
+    },
+    {
+      "metadata_index": 40981,
+      "class": "ABH.Services.Logic.BattleService",
+      "method": "AddRageForReceiveDamage",
+      "address": 5283267,
+      "disassembly": "40981.asm",
+      "sha256": "a389e192b279b8fdc691c3c0a81927c0fbb59c14023bbff03ba481e320ca180d"
+    },
+    {
+      "metadata_index": 40965,
+      "class": "ABH.Services.Logic.BattleService",
+      "method": "DealDamageFromCurrentTurn",
+      "address": 5279009,
+      "disassembly": "40965.asm",
+      "sha256": "c88e5c9f3ce5b21738dc3a9e3d6c74ce565e050126fb89c04a1652ae8ac8f3df"
+    },
+    {
+      "metadata_index": 34817,
+      "class": "ABH.GameDatas.Battle.BattleGameData",
+      "method": "SetFactionRage",
+      "address": 15479243,
+      "disassembly": "34817.asm",
+      "sha256": "289f1b61d416603e59adb136a774152aa4cde7a70a58a8782a54b04abcbf5fda"
+    },
+    {
+      "metadata_index": 34818,
+      "class": "ABH.GameDatas.Battle.BattleGameData",
+      "method": "GetFactionRage",
+      "address": 15479187,
+      "disassembly": "34818.asm",
+      "sha256": "2d5f6420fb53f0de28248df5fa48dbd2115c0cb50b8bcdd47d8331a37e83c11f"
+    },
+    {
+      "metadata_index": 36525,
+      "class": "ABH.GameDatas.Battle.AttackSkillTemplate+<DoAction>c__Iterator0",
+      "method": "MoveNext",
+      "address": 15420627,
+      "disassembly": "36525.asm",
+      "sha256": "ae20b899970aaf9107282bd9d863de1c8a1f804047f7f239c620093c102615e0"
+    },
+    {
+      "metadata_index": 40915,
+      "class": "ABH.Services.Logic.BattleService",
+      "method": "GenerateBattle",
+      "address": 5212918,
+      "disassembly": "40915.asm",
+      "sha256": "09e61dc1c3a2be7d8b7f52e9440647f9604ae2ff078d15810166ef48b0bd9bc5"
+    },
+    {
+      "metadata_index": 36138,
+      "class": "ABH.GameDatas.Battle.Skills.AttackAndApplyRageBlockSkill",
+      "method": "ShareableActionPart",
+      "address": 15578747,
+      "disassembly": "36138.asm",
+      "sha256": "0fed0add8dc2ecdd58fae544e18d4bfcb68ae200ea488cd2507730ca34b26892"
+    },
+    {
+      "metadata_index": 36473,
+      "class": "ABH.GameDatas.Battle.Skills.SprayAttackSkill+<DoAction>c__Iterator0",
+      "method": "MoveNext",
+      "address": 7025869,
+      "disassembly": "36473.asm",
+      "sha256": "40ec13e07fe3abc86ac81532da964db98a154167325ce75f0773929c3aa1fc6d"
+    },
+    {
+      "metadata_index": 37304,
+      "class": "ABH.GameDatas.Battle.Skills.IncreaseRageIncome",
+      "method": "DoActionInstant",
+      "address": 21845092,
+      "disassembly": "37304.asm",
+      "sha256": "c5b205cc5a0fed1f4607ae2d43e20c7ca1186b71576d656ac96c851dbccbecde"
+    },
+    {
+      "metadata_index": 37340,
+      "class": "ABH.GameDatas.Battle.Skills.ReduceRageReceivedPermanent",
+      "method": "DoActionInstant",
+      "address": 21047555,
+      "disassembly": "37340.asm",
+      "sha256": "a740844288550ff05b31fbaedea4c9c8d83945e3fd9cff6aca25931cb793d8c4"
+    },
+    {
+      "metadata_index": 38804,
+      "class": "ABH.GameDatas.Battle.Skills.TauntAndDefendSkill+<DoAction>c__Iterator0",
+      "method": "MoveNext",
+      "address": 7066959,
+      "disassembly": "38804.asm",
+      "sha256": "43ddc283df38da940b06ca27ca12ccbc517a054e920aa9ea2e822506279f6d6a"
+    },
+    {
+      "metadata_index": 41076,
+      "class": "ABH.Services.Logic.BattleService",
+      "method": "<InitializeBattleEffects>m__17",
+      "address": 5353159,
+      "disassembly": "41076.asm",
+      "sha256": "482a6d8d1683c99a02a98fe2b783dc248c936827466fa251c9a71a01dbcff7e3"
+    },
+    {
+      "metadata_index": 41077,
+      "class": "ABH.Services.Logic.BattleService",
+      "method": "<InitializeBattleEffects>m__18",
+      "address": 5353383,
+      "disassembly": "41077.asm",
+      "sha256": "aaf29bdc0eb03882ba0334ce7d9026159f5468a6f2bd03a527131ef084e913b2"
+    },
+    {
+      "metadata_index": 41078,
+      "class": "ABH.Services.Logic.BattleService",
+      "method": "<InitializeBattleEffects>m__19",
+      "address": 5353599,
+      "disassembly": "41078.asm",
+      "sha256": "34fb147e3d724f0f86021ac8ac2f90ae77691f8bed8474090fb6d13c49744c17"
+    },
+    {
+      "metadata_index": 34706,
+      "class": "ABH.GameDatas.Battle.BaseCombatant`1<object>",
+      "method": "get_IsRageAvailiable",
+      "address": 23092367,
+      "disassembly": "34706-generic-1443.asm",
+      "sha256": "eabc7e55b880c36ee3a7c96c1bc5f52cfeaf107a808c7d6b579172ce310143a0"
+    },
+    {
+      "metadata_index": 41044,
+      "class": "ABH.Services.Logic.BattleService",
+      "method": "AddFixRage",
+      "address": 5335542,
+      "disassembly": "41044.asm",
+      "sha256": "a0c2eb57ffdbf0148834bad47878a391d500543d056563f4e63266689c723b87"
+    }
+  ],
+  "verified_calls": [
+    {
+      "address": 5279857,
+      "method_index": 40981,
+      "target": 5283267
+    },
+    {
+      "address": 5283455,
+      "method_index": 40979,
+      "target": 5292475
+    },
+    {
+      "address": 5292730,
+      "method_index": 40979,
+      "target": 5292475
+    },
+    {
+      "address": 5292963,
+      "method_index": 39971,
+      "target": 11245353
+    },
+    {
+      "address": 5293038,
+      "method_index": 39972,
+      "target": 11245469
+    },
+    {
+      "address": 5283723,
+      "method_index": 39973,
+      "target": 11245585
+    },
+    {
+      "address": 5283800,
+      "method_index": 40978,
+      "target": 5277763
+    },
+    {
+      "address": 5283832,
+      "method_index": 40978,
+      "target": 5277763
+    },
+    {
+      "address": 5293089,
+      "method_index": 40978,
+      "target": 5277763
+    },
+    {
+      "address": 5293330,
+      "method_index": 34818,
+      "target": 15479187
+    },
+    {
+      "address": 5293451,
+      "method_index": 34817,
+      "target": 15479243
+    },
+    {
+      "address": 5284075,
+      "method_index": 34818,
+      "target": 15479187
+    },
+    {
+      "address": 5284196,
+      "method_index": 34817,
+      "target": 15479243
+    },
+    {
+      "address": 5293423,
+      "method_index": 19584,
+      "target": 20468488
+    },
+    {
+      "address": 5284168,
+      "method_index": 19584,
+      "target": 20468488
+    },
+    {
+      "address": 15438776,
+      "method_index": 40980,
+      "target": 5292546
+    },
+    {
+      "address": 15438914,
+      "method_index": 40965,
+      "target": 5279009
+    },
+    {
+      "address": 7026780,
+      "method_index": 36519,
+      "target": 15418690
+    },
+    {
+      "address": 5218122,
+      "method_index": 34817,
+      "target": 15479243
+    },
+    {
+      "address": 5335714,
+      "method_index": 40979,
+      "target": 5292475
+    },
+    {
+      "address": 5336335,
+      "method_index": 34817,
+      "target": 15479243
+    }
+  ],
+  "verified_instructions": [
+    {
+      "address": 5283743,
+      "bytes": "f30f5ec8"
+    },
+    {
+      "address": 5283747,
+      "bytes": "f30f594c2438"
+    },
+    {
+      "address": 5283753,
+      "bytes": "f30f598bd4039bff"
+    },
+    {
+      "address": 5283788,
+      "bytes": "c74424080d000000"
+    },
+    {
+      "address": 5283824,
+      "bytes": "c744240819000000"
+    },
+    {
+      "address": 5293077,
+      "bytes": "c74424080d000000"
+    },
+    {
+      "address": 5292901,
+      "bytes": "84d2744b"
+    },
+    {
+      "address": 5293408,
+      "bytes": "c74424080000c842"
+    },
+    {
+      "address": 5284153,
+      "bytes": "c74424080000c842"
+    },
+    {
+      "address": 15438742,
+      "bytes": "0fb6b788000000"
+    },
+    {
+      "address": 15424049,
+      "bytes": "c6868800000001"
+    },
+    {
+      "address": 15440484,
+      "bytes": "c6878800000000"
+    },
+    {
+      "address": 5217689,
+      "bytes": "f30f2c44"
+    },
+    {
+      "address": 5217703,
+      "bytes": "894130"
+    },
+    {
+      "address": 23092874,
+      "bytes": "83f81c"
+    },
+    {
+      "address": 5353289,
+      "bytes": "f30f59c8"
+    },
+    {
+      "address": 5353301,
+      "bytes": "f30f58c8"
+    },
+    {
+      "address": 5353556,
+      "bytes": "f30f59c8"
+    },
+    {
+      "address": 5353568,
+      "bytes": "f30f58c8"
+    },
+    {
+      "address": 5353723,
+      "bytes": "f30f584c241c"
+    }
+  ],
+  "constants": {
+    "RageMeterIncreasePerHitInPercent": {
+      "value": 10.0,
+      "float32_hex": "00002041"
+    },
+    "RageMeterIncreasePerHiAfterFirstAOEInPercent": {
+      "value": 1.0,
+      "float32_hex": "0000803f"
+    },
+    "RageMeterIncreasePerPassiveEffectInPercent": {
+      "value": 3.0,
+      "float32_hex": "00004040"
+    },
+    "RageMeterFullOnTotalHealthLostFactor": {
+      "value": 0.6499999761581421,
+      "float32_hex": "6666263f"
+    }
+  },
+  "initial_health_field": {
+    "name": "m_SumOfInitalHealth",
+    "offset": 48,
+    "method_index": 34776
+  },
+  "faction_rage_fields": [
+    {
+      "name": "m_CurrentRage",
+      "offset": 232,
+      "type_kind": 12
+    },
+    {
+      "name": "m_CurrentPvPEnemyRage",
+      "offset": 236,
+      "type_kind": 12
+    }
+  ],
+  "shared_attack_flag": {
+    "name": "<firstTarget>__0",
+    "offset": 136,
+    "type_kind": 2
+  },
+  "percentage_constant": {
+    "address": 25961240,
+    "got_offset": -6618156,
+    "value": 100.0
+  },
+  "findings": [
+    "AddRageForAttack40980 selects RageMeterIncreasePerHitInPercent=10 when its first-AOE boolean is true, otherwise RageMeterIncreasePerHiAfterFirstAOEInPercent=1. The caller determines this boolean; this is not a per-action grant.",
+    "AddRageForReceiveDamage40981 starts at0 for non-positive damage; positive damage is converted to float and divided by BattleGameData.m_SumOfInitalHealth(+0x30), multiplied by RageMeterFullOnTotalHealthLostFactor(float32 0x3f266666), then by100, in that order.",
+    "DealDamageFromCurrentTurn40965 passes its normalized integer damage, converted back to float, to AddRageForReceiveDamage before the lethal health-subtraction stage. It does not pass the later clamped amount of HP removed.",
+    "Attack gain passes through ApplyEffectsOnTriggerType13. Receive-damage gain passes through trigger13, then trigger25, preserving callback order even with a zero base gain.",
+    "Both services require IsRageAvailiable40979/GetRageAvailable for the recipient faction. The faction getter(slot47) and IsPvP test reject non-bird-faction gains outside PvP.",
+    "Both services add the resulting float to current faction rage, take Mathf.Min(value,100), call SetFactionRage and register the increase. They do not round each gain to an integer.",
+    "RageMeterIncreasePerPassiveEffectInPercent=3 is recovered as data only; its call sites were not traced in this checkpoint.",
+    "AttackSkillTemplate36525 initializes firstTarget at0xeb5a31, grants before damage at0xeb93b8/0xeb9442, and clears firstTarget at0xeb9a64. Outer hit loop0xeb9c0d does not reset it. Dead targets skip to0xeb9a9f without consuming it. Zero amounts reach the grant through0xeb8e2f/0xeb91de; aborted execution is separate.",
+    "SprayAttackSkill36473 calls a new AttackSkillTemplate.DoAction36519 for each sampled shot at0x6b385c. Each shot therefore starts with a first-target grant. Ordinary TauntAndDefend support38804 has no generic grant; authored IncreaseRage/HealAndAddRage paths are distinct.",
+    "GenerateBattle40915 sums the initial player combatants BaseHealth(slot21): cvttss2si at0x4f9d99 truncates each value before adding/storing m_SumOfInitalHealth at0x4f9da7. Temporary faction buffs follow this sum. Existing standard next-wave handling retains it.",
+    "Trigger13 operation39 IncreaseRage41076 uses gain + value*gain/100; operation40 ReduceRage41077 uses gain + value*gain/-100. The dispatcher sorts operations, so39 precedes40. Trigger25 operation79 IncreaseRageOnAttacked41078 adds its raw value afterward.",
+    "RageBlocked28 is authored on trigger3 by36138. BaseCombatant.get_IsRageAvailiable34706 tests operation28 at0x1605e8a and disallows pepper use. Rage income services evaluate faction availability and trigger13/25, not this per-combatant use restriction.",
+    "AddFixRage41044 gates faction availability, adds its float amount and caps at100 through SetFactionRage at0x516d0f. It does not dispatch trigger13/25, so authored fixed gains bypass income modifiers/Energize.",
+    "GenerateBattle40915 reads permanent_golden_chili inventory ownership and initializes player rage100 through SetFactionRage at0x4f9f4a. No item is consumed."
+  ],
+  "runtime_status": "Standard player attack target-hit grants, per-shot spray grants, ordinary support no-grant behavior, primary/secondary enemy damage-received rage, ordered modifiers/Energize, fractional rage-based damage and per-bird pepper blocking are integrated. Initial base-health sum is captured once; owned permanent Golden Chili starts rage100. No profile format/economy changes.",
+  "integration_remaining": [
+    "Extend the shared receive path to remaining periodic, retaliation, death/perk and special damage coroutines after validating their ignoreRage flags and effect ordering; restore native hit-major callback ordering where the current engine groups targets first.",
+    "Complete enemy-PvP rage and original player-banner party representation; existing whole-point UI/test overrides remain supported.",
+    "Trace profile-to-BattleStart availability, environmental disabling, reflection/mirror/chain/perk callbacks, and all execution-abort conditions.",
+    "Validate original-game battles and Apple platforms before claiming complete native parity."
+  ]
+}

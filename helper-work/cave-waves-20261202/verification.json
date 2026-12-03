@@ -1,0 +1,15 @@
+{
+  "base_commit": "a99b56f53ef3867ce1d4de65acea56558e6a0f07",
+  "rust_tests": 415,
+  "core_tests": 318,
+  "client_tests": 97,
+  "python_tests": 63,
+  "clippy": "pass",
+  "windows_release": "pass",
+  "ui_captures": 52,
+  "ui_evidence": "analysis/cave-waves-ui-1796233731719828300",
+  "extra_modes": 808,
+  "victories_claimed": 759,
+  "defensive_stalemates": 49,
+  "exe_sha256": "9291dedc51189b530f616485248661b9e6f39c15574b6c885d8ef8c8c6e513ac"
+}

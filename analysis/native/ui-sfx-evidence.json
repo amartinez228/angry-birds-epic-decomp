@@ -1,0 +1,64 @@
+{
+  "native_sha256": "d2f3744be679b3cb3cae4095799225dc0d677ab8e8a30e7d67e0079cf179fe19",
+  "metadata_sha256": "a4dcf49bce8425947cc92980cefcd99cb8eb1ebfa2e865957faa7a00866934cf",
+  "disassembly_hash_format": "UTF-8 text with LF line endings",
+  "methods": [
+    {
+      "metadata_index": 29433,
+      "class": "UIButtonSound",
+      "method": "OnPress",
+      "address": 17125644,
+      "disassembly": "29433.asm",
+      "sha256": "6254d44793fac067fa1eeccd8e56c85aaa3f50d14b61eb61742ce22a686ddd55"
+    },
+    {
+      "metadata_index": 29434,
+      "class": "UIButtonSound",
+      "method": "OnClick",
+      "address": 17125858,
+      "disassembly": "29434.asm",
+      "sha256": "b18d5fe1f24e5a2e61c4a16827efab176abb1fe1ca066b613e7fbcaacbf1f7bc"
+    },
+    {
+      "metadata_index": 29649,
+      "class": "UIPlaySound",
+      "method": "OnPress",
+      "address": 15305525,
+      "disassembly": "29649.asm",
+      "sha256": "6576b712ade901f6fe77ffff0291e9ffd9f197d2a5a1d906def000faa038c2a1"
+    },
+    {
+      "metadata_index": 29650,
+      "class": "UIPlaySound",
+      "method": "OnClick",
+      "address": 15305764,
+      "disassembly": "29650.asm",
+      "sha256": "08040f470c7ac31170903783a22fb36c5a43770e7d285f8398da93a7c3ffb77c"
+    }
+  ],
+  "enums": {},
+  "catalog": "content/audio.json",
+  "runtime_manifest": "content/sfx-runtime.json",
+  "findings": [
+    "Original SoundManager has460 definitions/622 recovered clips. UI_Gen_Button_Pressed uses one ui_gen_button_pressed_01 clip at gain0.6700000166893005; UI_Gen_Button_Released uses one ui_gen_button_released_01 clip at gain0.5. Both are unmuted channel1 one-shots with parameter presence[1,0].",
+    "UIButtonSound.OnPress29433 checks trigger3 for press and4 for release at0x1055166/0x105516d and passes its serialized AudioClip, volume and pitch to NGUITools.PlaySound at0x10551d5. OnClick29434 tests trigger0 and calls the same helper at0x105529b.",
+    "UIPlaySound.OnPress29649 likewise gates press/release on trigger3/4 before NGUITools.PlaySound; OnClick29650 tests trigger0. These components refer to authored clip fields, not a proven per-control mapping to SoundManager IDs.",
+    "Initial Rust routing uses the recovered generic press cue on an accepted Ui.button press, then the release cue on physical release only after an accepted press. Disabled/blocked controls keep existing hit gating. This is an initial semantic mapping; exact authored per-control bindings and component gain/pitch remain pending.",
+    "The SFX builder checks original Ogg and decoded PCM hashes/frame counts, emits only two16-bit PCM WAV clips and preserves the recovered f32 gain bits. Catalog source hashes use canonical UTF-8/LF; binary audio hashes use raw bytes.",
+    "Windows uses independent WinMM waveOut handles/events/buffers, retaining storage until unprepare/close. It does not use the single PlaySound music slot for effects. Samples are scaled per voice, avoiding device-global gain changes. The voice pool is capped at8; oldest effects are stopped when full.",
+    "S toggles an independent epic-rust-sfx-muted preference; M keeps the existing music preference. Capture modes disable effect playback and do not arm release cues. macOS/iOS SFX backends are pending."
+  ],
+  "sources": [
+    "https://learn.microsoft.com/en-us/windows/win32/api/mmeapi/nf-mmeapi-waveoutopen",
+    "https://learn.microsoft.com/en-us/windows/win32/api/mmeapi/nf-mmeapi-waveoutwrite",
+    "https://learn.microsoft.com/en-us/windows/win32/api/mmeapi/nf-mmeapi-waveoutunprepareheader",
+    "https://learn.microsoft.com/en-us/windows/win32/api/mmeapi/nf-mmeapi-waveoutclose",
+    "https://learn.microsoft.com/en-us/windows/win32/api/mmeapi/ns-mmeapi-wavehdr",
+    "https://learn.microsoft.com/en-us/windows/win32/api/mmreg/ns-mmreg-waveformatex"
+  ],
+  "limitations": [
+    "Initial generic button cues only. Original authored per-control audio fields, combat/animation/character/ambient cues, pitch, priorities and native buses/mixer behavior remain unfinished.",
+    "Windows backend is built and checked locally; macOS/iOS effects are not implemented or verified in this milestone. Those are required platforms; Linux/Android/browser releases are out of scope.",
+    "Native API acceptance/completion does not verify physical speaker audibility or exact FMOD mixing. Hardware failures can retain native-visible storage/handles rather than risk freeing in-use memory."
+  ]
+}

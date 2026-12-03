@@ -1,0 +1,39 @@
+Reward sound and resumed-reaction milestone (2026-12-01): original wheel
+entrance, spin, main-prize and basic-prize sounds are now routed in the receipt.
+Original level10 SoundTriggerList1021 and entry clip18 supply exact IDs/timing;
+native43664 supplies the eight-slot/performance-star prize condition. The spin
+and prize phases still follow the adapted receipt's provisional choreography.
+The separate native UI_Wheel key is absent from the source catalog and is not
+aliased. Score ticker looping and full native spin/camera sequence are pending.
+Fixed retained resurrection reactions losing later audio after an overriding
+attack: hidden cues stay suppressed, resumed cues fire once on their original
+clock. The failing-before-fix regression uses real ZombiePig/Mummy assets.
+389 Rust tests (310 core/79 client),57 Python recovery tests, Clippy, Windows
+release, all seven native diagnostic voices and both UI smoke suites pass
+(1292 captures/24 launches). Runtime packs159 definitions/253 original WAVs.
+Evidence: analysis/native/reward-sfx-evidence.json; helper-work/reward-sfx-native.
+Apple SDK builds/device checks and full original mixer/source lifecycle remain
+unverified. No loot/economy/save format change; active Desktop runtime preserved.
+
+Completion projection: approximately76% overall, with a broad70-80% range and
+low confidence. This is a planning estimate for the full recreation on the
+three requested platforms, not measured recovered native code or test coverage.
+Major remaining effort: original combat callback/status/fractional precision;
+world-map/camp/battle layout and camera, blending/effects/scenery; progression,
+auxiliary-mode and reward edge-case fidelity; remaining sound routing/mixing;
+Apple platform builds/signing/device tests; full original-game playthrough
+comparison. Small sound milestones do not justify a large percentage increase.
+
+Base commit: 222b4906591e48081ef19a3a12146c9d518ea331
+reward-sfx.patch contains code, recovered manifests, documentation and native
+evidence. WAV binaries are excluded: obtain the four new assets/audio WAVs from
+this milestone commit, or regenerate using tools/build_sfx_runtime.py with
+the original local audio/decoder caches. All253 clips are hashed by the runtime
+manifest. tools/recover_reward_sound_cues.py regenerates the exact popup mapping
+and original entry event; reward_sound_cues.rs and sfx_generated.rs are generated.
+Native43664 prize branch selects main for index0 or stars>=2/index7 or
+stars>=3/index6 (stars>0); no changes to actual loot or RNG. Missing UI_Wheel
+is a separate unresolved native key, not a reason to alias the mapped spin cue.
+Text hashes use UTF-8/LF; WAV hashes use exact bytes.
+Review against potentially newer active Desktop source before applying. Do not
+replace the active Desktop runtime or player save.

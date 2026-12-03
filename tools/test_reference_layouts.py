@@ -19,6 +19,30 @@ class ReferenceLayoutTests(unittest.TestCase):
         self.assertEqual(nodes['5_RageOMeter']['position'][:2], [0., -294.])
         self.assertEqual(nodes['2_BattleProgress']['position'][:2], [0., 310.])
 
+    def test_world_map_and_camp_menu_anchors_used_by_client(self):
+        world = self.manifest['scenes'][0]['nodes']
+        camp = self.manifest['scenes'][1]['nodes']
+
+        def world_anchor(nodes, name):
+            by_id = {n['transform_id']: n for n in nodes}
+            node = next(n for n in nodes if n['name'] == name)
+            x, y = node['position'][:2]
+            parent = by_id.get(node['parent'])
+            while parent:
+                x += parent['position'][0]
+                y += parent['position'][1]
+                parent = by_id.get(parent['parent'])
+            return [round(x, 3), round(y, 3)]
+
+        # Mirrors the parent-chain anchors in crates/epic-client/src/reference_layout.rs.
+        self.assertEqual(world_anchor(world, '1_CampButton'), [570., -292.])
+        self.assertEqual(world_anchor(world, '2_ChronicleCaveButton'), [450., -304.])
+        self.assertEqual(world_anchor(world, '3_ArenaButton'), [582., -172.])
+        self.assertEqual(world_anchor(world, '12_EventList'), [580., 220.])
+        self.assertEqual(world_anchor(camp, '1_BackButton'), [-570., -290.])
+        self.assertEqual(world_anchor(camp, 'Button_WorldMap'), [-570., -290.])
+        self.assertEqual(world_anchor(camp, 'Button_Arena'), [-445., -302.])
+
     def test_changed_evidence_or_build_is_rejected(self):
         for mutate in [lambda m: m.update(revision='different'),
                        lambda m: m['scenes'][0]['nodes'][0].update(name='altered')]:

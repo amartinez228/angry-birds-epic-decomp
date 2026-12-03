@@ -1,0 +1,50 @@
+Fractional healing continuation - 2026-11-29
+
+Worktree: C:\Users\Adria\Downloads\epic-rust-continuation
+Git branch: codex/desktop-healing-precision
+Baseline Desktop checkpoint:9d0eec8
+Original active workspace: C:\Users\Adria\Desktop\Epic Rust
+
+The other agents' Desktop source/data/assets were copied into this isolated
+Git branch and all copied files were hash-checked against their source.
+The335-test baseline is preserved in9d0eec8. Other agents may still edit the
+Desktop copy; this continuation does not overwrite its runtime files/saves.
+The old Downloads checkout is also preserved with its uncommitted recovery pack.
+
+Changed runtime files:
+- crates/epic-core/src/class_actions.rs
+- crates/epic-core/src/support_healing.rs
+Tests added in support_healing.rs and class_attack_tests.rs.
+
+HealAndHotSkill now uses the existing effective_max_hp float accessor for
+immediate healing and source/target periodic bases. Weakest-ally targeting uses
+the same fractional denominator, retaining original strict comparison/ties.
+Normal integer overrides keep the existing accessor fallback.
+
+Examples:
+- Bard30.4 maximum HP *15%=4.56 ->5 healing, instead of rounding the base to30.
+- HoT50.4 *5%=2.52 ->3 healing; a50% curse then gives1.5 ->2.
+-500/1000.4 is weaker than500/1000, despite identical integer max_hp fields.
+
+Verified:341 Rust tests (280 core,61 client),48 Python recovery tests, Clippy,
+Windows release, both native UI suites (1292 captures across24 launches).
+Native evidence: analysis/native/fractional-healing-evidence.json.
+Evidence directories:
+- analysis/smoke-client-1796005044882701500
+- analysis/smoke-hud-1796005044320602300
+
+healing-precision.patch contains only the three Rust code/test file changes
+against9d0eec8. It excludes the large Desktop-import checkpoint and docs.
+Before applying elsewhere, compare source-bases.json and inspect newer edits.
+Do not overwrite an actively edited Desktop file. Use git apply --check in a
+coordinated Git checkout, then re-run tests after integration. A changed base
+requires manual conflict review; passing an earlier test run does not validate
+an independently modified source tree.
+
+Integer HP storage/caps, other healing templates, full buff/trigger/initiative
+semantics and general native parity remain incomplete. Passing335 or341 tests
+and217 template dispatch coverage do not establish full game completion.
+Preserve English-only/no-sound-effects scope and the gold/hat overrides.
+
+Preview: C:\Users\Adria\Desktop\Epic Rust - Codex Preview
+The preview uses its own working directory/save. No live save was copied.

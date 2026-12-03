@@ -1,0 +1,54 @@
+Self-destruct healing continuation - 2026-11-29
+
+Worktree: C:\Users\Adria\Downloads\epic-rust-continuation
+Branch: codex/desktop-healing-precision
+Patch base: f63281f (includes prior charged-healing, heal-cleanse and
+fractional-healing milestones). Active Desktop runtime/saves are preserved.
+
+SelfDestructAndHeal (Healing Flash/Healing Egg) now has its own support path.
+- Use each recipient's fractional effective maximum health, then percentage.
+- Queue and resolve float healing before the caster disappears.
+- Resolve existing queued contributions even when the percentage is zero.
+- Read only the template's own health/all configuration: do not inherit
+  invoker/first_target/selected-bonus/cleanse options from other templates.
+- Preserve selected-recipient fallback, all-key presence, integer override
+  fallback, living-target filter, charge clock and disappearance approximation.
+
+Native evidence: analysis/native/self-destruct-healing-evidence.json;
+Init38760, MoveNext38765, faction predicate38771 and declared field layouts.
+Original binary/metadata hashes, interface slots, arithmetic bytes, resolver
+back-edge and EvaluateCharge/HealCurrentTurn/self-damage/hide calls are checked.
+
+Seven new Rust regressions: all three original30% variants, curse rounding
+without cleansing, zero-percentage queued contributions, unrelated parameter
+isolation, selected-only targeting, integer health overrides and health changed
+while charging. Six focused cases failed on the old implementation before
+this fix. Verified:362 Rust tests (301 core,61 client),51 Python recovery
+tests, Clippy and Windows release. UI evidence is in verification.json once
+complete and latest CONTINUING.md.
+
+self-destruct-healing.patch changes only enemy.rs including its tests.
+Forward check against f63281f's index and reverse check against current source
+pass. Compare source-bases.json before integrating another agent's edits.
+Earlier patches: codex-healing-precision, heal-cleanse-native,
+charged-healing-native. Coordinate edits; use git apply --check, then run
+checks on the combined source. Also transfer native evidence and the new
+recovery test from this branch when applying the code-only patch outside Git.
+Patches use LF through .gitattributes; raw SHA256 is recorded in source-bases.
+
+Remaining work explicitly confirmed by native source:
+- After healing, native reads caster CurrentHealth(slot31), queues that as
+  self-damage through ReceiveDamage(slot111), calls DealDamageFromCurrentTurn
+  (40965@0x508d21), then hides the caster's GameObject. Runtime hp=0 remains an
+  approximation. Do not claim native modifiers/perks/death/Undead/rage/visibility
+  or self-damage scheduling are complete. Shared BaseCombatant.ReceiveDamage
+  (34649) is at0x16048e2; inspect its instantiated body for follow-up recovery.
+- Native all predicate compares faction only; living-recipient filtering,
+  knockout eligibility, native charge/initiative timing, full healing triggers,
+  fractional HP/caps/buffs and original effects/animation remain unresolved.
+- Full scene fidelity, cross-platform packages and original playthrough
+  comparisons remain unfinished.
+English only; no sound effects; existing gold/hat overrides preserved.
+
+Both UI suites pass:1292 captures across24 launches. See verification.json
+for evidence directories and the release executable SHA256.

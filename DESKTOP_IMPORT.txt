@@ -1,0 +1,16 @@
+Desktop agent checkpoint imported on2026-11-29.
+Source: C:\Users\Adria\Desktop\Epic Rust
+Isolated worktree: C:\Users\Adria\Downloads\epic-rust-continuation
+Branch: codex/desktop-healing-precision
+Parent: 9f84da0
+
+All copied source/data/assets were hashed and rechecked against the Desktop
+source to detect concurrent edits during the copy. The Desktop baseline was
+independently tested:335 Rust tests pass (274 core,61 client). This is a
+checkpoint of other agents' work, not certification of their217/217 native
+semantics or80-85% completion claims. Native evidence and manual parity checks
+remain necessary. Original Desktop runtime files and saves are untouched.
+The older Downloads checkout retains its separate uncommitted recovery pack.
+
+Preserve English-only scope, no sound-effect work, and the gold/hat overrides.
+No changes have been pushed by this continuation.

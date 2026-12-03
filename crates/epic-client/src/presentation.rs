@@ -2,12 +2,13 @@
 //! Melee Impact releases the native attack wait. Projectile travel, support
 //! timing and full native pacing remain unfinished.
 use crate::animation::{AnimationLibrary, ClipTiming};
+use crate::audio_timeline::{AudioTimeline, Layer};
 use crate::projectiles::{self, ProjectileDefinition};
 use epic_core::{
     combat_events::{BattleSnapshot, CombatEvent, SkillKind},
     effects::{Side, Source},
     equipment::{pig_loadout, EquipmentDefinition, EQUIPMENT},
-    Battle, Fighter, PIGS, SKILLS,
+    Battle, Fighter, SKILLS,
 };
 use std::collections::VecDeque;
 include!("pacing_generated.rs");
@@ -55,6 +56,22 @@ pub struct Presentation {
     active: Option<SkillPlayback>,
     reactions: Vec<Motion>,
     flights: Vec<Flight>,
+    audio: AudioTimeline,
+}
+
+fn schedule_audio(audio: &mut AudioTimeline, source: Source, layer: Layer,
+    actor_asset: &str, clip: &str, window: (f32, f32), animations: &AnimationLibrary) {
+    let (start, audible_from) = window;
+    if let Some(actor) = animations.actor(actor_asset) {
+        for (age, tag) in actor.user_cues(clip) {
+            let when = start + age;
+            if when >= audible_from {
+                for &id in crate::sound_cues::resolve(actor_asset, tag) {
+                    audio.schedule(source, layer, when, id);
+                }
+            }
+        }
+    }
 }
 
 fn fighter(snapshot: &BattleSnapshot, source: Source) -> Option<&Fighter> {
@@ -67,7 +84,7 @@ fn asset(snapshot: &BattleSnapshot, source: Source) -> Option<&'static str> {
     let unit = fighter(snapshot, source)?;
     unit.bird
         .map(|bird| BIRDS[bird])
-        .or_else(|| unit.pig.map(|pig| PIGS[pig].asset_id))
+        .or_else(|| unit.pig.map(|pig| epic_core::pig_def(pig).asset_id))
 }
 
 fn action_timing(kind: SkillKind, timing: ClipTiming, melee: bool) -> (f32, f32) {
@@ -109,7 +126,7 @@ fn weapon(
         let gear = gear[usize::from(off_hand)];
         return Some((EQUIPMENT.get(gear.definition)?, gear.state.level));
     }
-    let loadout = pig_loadout(PIGS[unit.pig?].id)?;
+    let loadout = pig_loadout(epic_core::pig_def(unit.pig?).id)?;
     let index = if off_hand {
         loadout.off_hand?
     } else {
@@ -119,6 +136,21 @@ fn weapon(
 }
 
 fn attack_name(snapshot: &BattleSnapshot, source: Source, skill: usize) -> String {
+    if SKILLS[skill].has_parameter("use_support_anim") {
+        return "Action_Support".into();
+    }
+    if SKILLS[skill].id.starts_with("pig_attack_tinkerboss_") {
+        if let Some(unit) = fighter(snapshot, source) {
+            let tier = if unit.hp * 3 < unit.max_hp {
+                3
+            } else if unit.hp * 3 < unit.max_hp * 2 {
+                2
+            } else {
+                1
+            };
+            return format!("Action_Attack_{tier}");
+        }
+    }
     let index = if weapon(snapshot, source, false).is_some() {
         weapon(
             snapshot,
@@ -132,6 +164,63 @@ fn attack_name(snapshot: &BattleSnapshot, source: Source, skill: usize) -> Strin
     format!("Action_Attack_{index}")
 }
 
+fn plan_flights(
+    before: &BattleSnapshot,
+    source: Source,
+    targets: &[Source],
+    skill: usize,
+    clip: &str,
+    timing: ClipTiming,
+    started: f32,
+) -> Vec<Flight> {
+    if targets.is_empty() || is_melee(before, source, targets, timing) {
+        return Vec::new();
+    }
+    let Some(cue_time) = timing.projectile else {
+        return Vec::new();
+    };
+    let off_hand = SKILLS[skill].has_parameter("use_offhandanim");
+    let Some((equipment, level)) = weapon(before, source, off_hand) else {
+        return Vec::new();
+    };
+    if !equipment.is_ranged || (source.side == Side::Pigs && !equipment.direct_projectile) {
+        return Vec::new();
+    }
+    let Some(id) = equipment.projectile_asset(level) else {
+        return Vec::new();
+    };
+    let Some(projectile) = projectiles::definition(&id) else {
+        return Vec::new();
+    };
+    if !projectile.visible() {
+        return Vec::new();
+    }
+    let Some(source_asset) = asset(before, source) else {
+        return Vec::new();
+    };
+    let spray_count = (SKILLS[skill].parameter("spray_count", 1.0).round() as usize).clamp(1, 8);
+    let mut flights = Vec::with_capacity(targets.len() * spray_count);
+    for (shot, target) in (0..spray_count).flat_map(|s| targets.iter().map(move |&t| (s, t))) {
+        let Some(target_asset) = asset(before, target) else {
+            continue;
+        };
+        flights.push(Flight {
+            projectile,
+            source,
+            target,
+            source_asset,
+            target_asset,
+            clip: clip.into(),
+            cue_time,
+            off_hand,
+            started: started + cue_time + shot as f32 * 0.08,
+            enemy_count: before.enemies.len(),
+        });
+    }
+    flights
+}
+
+#[cfg(test)]
 fn plan_flight(
     before: &BattleSnapshot,
     source: Source,
@@ -141,35 +230,12 @@ fn plan_flight(
     timing: ClipTiming,
     started: f32,
 ) -> Option<Flight> {
-    // Weapon IDs and level variants are known. Skill overrides, multiple-target
-    // routing and repeated launches are still pending.
-    if targets.len() != 1 || is_melee(before, source, targets, timing) {
+    if targets.len() != 1 {
         return None;
     }
-    let cue_time = timing.projectile?;
-    let off_hand = SKILLS[skill].has_parameter("use_offhandanim");
-    let (equipment, level) = weapon(before, source, off_hand)?;
-    // Pig level-cycled variants need their native sentinel-level routing traced.
-    if !equipment.is_ranged || (source.side == Side::Pigs && !equipment.direct_projectile) {
-        return None;
-    }
-    let id = equipment.projectile_asset(level)?;
-    let projectile = projectiles::definition(&id)?;
-    if !projectile.visible() {
-        return None;
-    }
-    Some(Flight {
-        projectile,
-        source,
-        target: targets[0],
-        source_asset: asset(before, source)?,
-        target_asset: asset(before, targets[0])?,
-        clip: clip.into(),
-        cue_time,
-        off_hand,
-        started: started + cue_time,
-        enemy_count: before.enemies.len(),
-    })
+    plan_flights(before, source, targets, skill, clip, timing, started)
+        .into_iter()
+        .next()
 }
 
 impl Presentation {
@@ -190,6 +256,8 @@ impl Presentation {
     pub fn enqueue(&mut self, events: Vec<CombatEvent>) {
         self.pending.extend(events);
     }
+    pub fn take_sound_cues(&mut self, now: f32) -> Vec<&'static str> { self.audio.take(now) }
+    pub fn clear_sound_cues(&mut self) { self.audio = AudioTimeline::default(); }
     pub fn busy(&self, now: f32) -> bool {
         self.active.is_some()
             || !self.pending.is_empty()
@@ -230,8 +298,10 @@ impl Presentation {
     }
 
     fn publish(&mut self, snapshot: BattleSnapshot, when: f32, animations: &AnimationLibrary) {
+        self.audio.advance(when);
         if let Some(before) = &self.view {
             if before.wave != snapshot.wave {
+                self.audio.wave_change(when);
                 self.reactions.clear();
                 self.flights.clear();
             } else {
@@ -247,6 +317,7 @@ impl Presentation {
                             continue;
                         };
                         let current = fighter(&snapshot, source).unwrap();
+                        if !current.alive() { self.audio.interrupt(source, Layer::Action, when); }
                         let name = if !previous.alive() && current.alive() {
                             if current.bird.is_some() {
                                 "KnockedOutEnd"
@@ -268,6 +339,14 @@ impl Presentation {
                             .and_then(|asset| animations.actor(asset))
                             .and_then(|actor| actor.timing(name));
                         if let Some(timing) = timing {
+                            self.audio.interrupt(source, Layer::Reaction, when);
+                            let audible_from = self.active.as_ref()
+                                .filter(|a| a.motion.source == source && current.alive())
+                                .map_or(when, |a| a.motion.started + a.motion.duration);
+                            if let Some(actor_asset) = asset(&snapshot, source) {
+                                schedule_audio(&mut self.audio, source, Layer::Reaction,
+                                    actor_asset, name, (when, audible_from), animations);
+                            }
                             self.reactions.retain(|motion| motion.source != source);
                             self.reactions.push(Motion {
                                 source,
@@ -303,6 +382,7 @@ impl Presentation {
                     return;
                 }
                 cursor = active.motion.started + active.motion.duration;
+                self.audio.advance(cursor);
                 self.active = None;
             }
             // Finish a defeated actor's original clip before replacing a wave.
@@ -358,10 +438,10 @@ impl Presentation {
                         });
                     let (impact, duration) =
                         action_timing(kind, timing, is_melee(&before, source, &targets, timing));
-                    let flight = if kind == SkillKind::Attack {
-                        plan_flight(&before, source, &targets, skill, clip, timing, cursor)
+                    let flights = if kind == SkillKind::Attack {
+                        plan_flights(&before, source, &targets, skill, clip, timing, cursor)
                     } else {
-                        None
+                        Vec::new()
                     };
                     let mut states = Vec::new();
                     while matches!(self.pending.front(),Some(CombatEvent::StateChanged(snapshot)) if snapshot.wave==before.wave)
@@ -372,9 +452,20 @@ impl Presentation {
                         }
                     }
                     self.publish(before, cursor, animations);
-                    if let Some(flight) = flight {
-                        self.flights.push(flight);
+                    self.audio.interrupt(source, Layer::Reaction, cursor);
+                    if let Some(actor_asset) = self.view.as_ref().and_then(|view| asset(view, source)) {
+                        // clip_for resumes a retained reaction after this action.
+                        // Keep its original clock, but omit cues hidden by the
+                        // action and the boundary already advanced by interrupt.
+                        if let Some(reaction) = self.reactions.iter().find(|motion| motion.source == source) {
+                            schedule_audio(&mut self.audio, source, Layer::Reaction,
+                                actor_asset, &reaction.clip,
+                                (reaction.started, (cursor + duration).max(cursor.next_up())), animations);
+                        }
+                        schedule_audio(&mut self.audio, source, Layer::Action,
+                            actor_asset, clip, (cursor, cursor), animations);
                     }
+                    self.flights.extend(flights);
                     self.active = Some(SkillPlayback {
                         motion: Motion {
                             source,
@@ -398,6 +489,75 @@ impl Presentation {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn resumed_zombie_resurrection_keeps_only_visible_future_sound_cues() {
+        let library = AnimationLibrary::embedded();
+        let battle = Battle::new(&epic_core::Profile::default(), 0).unwrap();
+        let zombie = epic_core::PIGS.iter().position(|pig| pig.id == "pig_zombie_mummy").unwrap();
+        let mut alive = battle.snapshot();
+        alive.enemies[0].pig = Some(zombie);
+        alive.enemies[0].hp = 1;
+        alive.enemies[0].knocked_out = false;
+        let mut dead = alive.clone();
+        dead.enemies[0].hp = 0;
+        let mut p = Presentation::default();
+        p.reset(dead);
+        p.publish(alive.clone(), 0., &library);
+        assert_eq!(p.clip_for(Source::pig(0), 0.).unwrap().0, "Resurrection");
+        p.enqueue(vec![CombatEvent::SkillStarted {
+            source: Source::pig(0),
+            skill: epic_core::pig_def(zombie).skills[0],
+            kind: SkillKind::Attack,
+            targets: vec![Source::bird(0)],
+            before: alive,
+        }]);
+        p.tick(0.1, &library);
+        assert_eq!(p.clip_for(Source::pig(0), 0.1).unwrap().0, "Action_Attack_2");
+        p.tick(1.3, &library);
+        assert_eq!(p.clip_for(Source::pig(0), 1.3).unwrap().0, "Resurrection");
+        // The resurrection voice at0.5 and its bounce at1.0 were hidden by
+        // the action. Only that action's voice and bounce have sounded so far.
+        assert_eq!(p.take_sound_cues(1.3), vec![
+            "Character_Zombie_Attack_2", "Character_Gen_Bounce_Medium"]);
+        assert!(p.take_sound_cues(1.7).is_empty());
+        p.tick(2.0, &library); // Cross all three resumed bounce cues in one frame.
+        assert_eq!(p.take_sound_cues(2.0), vec!["Character_Gen_Bounce_Small"; 3]);
+        assert!(p.take_sound_cues(3.0).is_empty());
+    }
+    #[test]
+    fn red_authored_sounds_cross_exact_clip_times_once_even_after_motion_finishes() {
+        let library = AnimationLibrary::embedded();
+        let battle = Battle::new(&epic_core::Profile::default(), 0).unwrap();
+        let mut p = Presentation::default();
+        p.reset(battle.snapshot());
+        p.enqueue(vec![CombatEvent::SkillStarted {
+            source: Source::bird(0),
+            skill: epic_core::HATS[battle.heroes[0].hat].attack,
+            kind: SkillKind::Attack,
+            targets: vec![Source::pig(0)],
+            before: battle.snapshot(),
+        }]);
+        p.tick(0., &library);
+        assert!(p.take_sound_cues(0.16).is_empty());
+        p.tick(0.17, &library);
+        assert_eq!(p.take_sound_cues(0.17), vec!["Character_Red_Attack_1"]);
+        p.tick(1., &library); // Entire action has now been removed.
+        assert_eq!(p.take_sound_cues(1.), vec!["Character_Gen_Bounce_Medium"]);
+        assert!(p.take_sound_cues(1.).is_empty());
+    }
+    #[test]
+    fn resetting_presentation_discards_previous_battle_sound_queue() {
+        let library = AnimationLibrary::embedded();
+        let battle = Battle::new(&epic_core::Profile::default(), 0).unwrap();
+        let mut p = Presentation::default();
+        p.reset(battle.snapshot());
+        schedule_audio(&mut p.audio, Source::bird(0), Layer::Action,
+            "RedBird", "Action_Attack_1", (0.,0.), &library);
+        p.reset(battle.snapshot());
+        assert!(p.take_sound_cues(2.).is_empty());
+        assert!(crate::sound_cues::resolve("RedBird", "PlaySoung_Attack_1").is_empty());
+        assert!(crate::sound_cues::resolve("PigBomb", "PlaySound_Attack_1").is_empty());
+    }
     #[test]
     fn owned_bomb_selects_original_attack_three_and_level_cycled_projectile() {
         let library = AnimationLibrary::embedded();
@@ -526,7 +686,7 @@ mod tests {
         )
         .is_none());
     }
-    use epic_core::{Action, Profile};
+    use epic_core::{Action, Profile, PIGS};
     #[test]
     fn ranged_weapon_without_projectile_cue_waits_for_clip_completion() {
         let mut fight = Battle::new(
@@ -592,7 +752,7 @@ mod tests {
             .position(|pig| pig.id == "pig_ninja_bowman")
             .unwrap();
         fight.enemies[0].pig = Some(pig);
-        let skill = PIGS[pig].skills[0];
+        let skill = epic_core::pig_def(pig).skills[0];
         let before = fight.snapshot();
         assert_eq!(
             attack_name(&before, Source::pig(0), skill),

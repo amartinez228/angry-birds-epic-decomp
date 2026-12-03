@@ -1,0 +1,29 @@
+{
+  "base_commit": "ea640b497affdfc9f464e64e237df13c839ad7df",
+  "rust_tests": 391,
+  "core_tests": 310,
+  "client_tests": 81,
+  "python_tests": 58,
+  "clippy": "pass",
+  "windows_release": "pass",
+  "smoke_checks": {
+    "smoke_sfx": 0,
+    "smoke_client": 0,
+    "smoke_hud": 0
+  },
+  "smoke_evidence": {
+    "smoke_sfx": "C:\\Users\\Adria\\Downloads\\epic-rust-continuation\\analysis\\smoke-sfx-1796182690569203000",
+    "smoke_client": "C:\\Users\\Adria\\Downloads\\epic-rust-continuation\\analysis\\smoke-client-1796182690628202300",
+    "smoke_hud": "C:\\Users\\Adria\\Downloads\\epic-rust-continuation\\analysis\\smoke-hud-1796182690680202200"
+  },
+  "ui_captures": 1292,
+  "ui_launches": 24,
+  "native_diagnostic_voices": 7,
+  "exe_sha256": "0db010a826d90de2584fc6c1667f35cd348cf5c2103b9613111cc240400ec6d1",
+  "original_curves": 12,
+  "original_scalar_keys": 95,
+  "generators": "Original wheel extraction, reward cue extraction and runtime packing reproduce outputs byte for byte.",
+  "apple_validation": "Not built or device-tested on Apple; Windows verification only.",
+  "native_sfx_limit": "API acceptance/completion/cleanup verified, physical audibility not certified.",
+  "patch": "Forward base-index and reverse current-tree checks passed."
+}

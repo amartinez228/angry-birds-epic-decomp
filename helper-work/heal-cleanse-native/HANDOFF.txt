@@ -1,0 +1,43 @@
+HealAndCleanse native continuation - 2026-11-29
+
+Worktree: C:\Users\Adria\Downloads\epic-rust-continuation
+Branch: codex/desktop-healing-precision
+Patch base: 313ca79 (requires earlier codex-healing-precision integration).
+The active Desktop project/runtime/save files have not been edited.
+
+Runtime changes:
+- Bird and pig HealAndCleanseSkill support use the same native-backed helper.
+- Preserve fractional ModifiedHealth for invoker, first_target and recipient
+  bases; invoker takes precedence and parameter presence selects the base.
+- Skip percentage healing and selected-target bonus when base percent is zero.
+- Queue raw healing, roll/cleanse, then resolve healing. Successful cleansing
+  now removes healing curses before they can reduce this skill's healing.
+- Eligible targets consume one inclusive RNG roll even at 0/100 chance;
+  cleanse_target skips both cleanse and RNG for unselected recipients.
+- Preserve existing bird heal-link forwarding and unrelated healing templates.
+
+Evidence: analysis/native/heal-cleanse-evidence.json and fields-38480.json.
+Original HealAndCleanseSkill.Init/Heal: 38478/38480; HealCurrentTurn: 40966.
+Native shared HealDamage at 0x1604a05 accumulates raw float healing.
+
+Seven regressions cover all health bases/precedence, curse/cleanse order for
+both factions, zero-base bonus guard, selected-only cleanse/RNG, live Druid
+support dispatch, pig support dispatch and endpoint RNG consumption.
+Verified: 348 Rust tests (287 core,61 client),49 Python recovery tests,
+Clippy and Windows release. UI results are recorded in CONTINUING.md.
+
+heal-cleanse.patch contains only the three Rust files; source-bases.json
+records canonical UTF-8/LF file hashes. Forward check against the base index
+and reverse check against this working tree pass. Compare the current source
+before integration: other agents may have made newer edits. Use git apply
+--check in a coordinated Git checkout and re-run checks after integration.
+The native evidence and new test_recovery.py test should also be transferred
+when integrating the patch (available in this branch's commit).
+
+Remaining: integer HP/caps; complete buffs/trigger/initiative order; banner
+percentage; original charge/presentation and heal-link parity; Unity RNG
+sequence; scene/layout/shader fidelity; platform packaging and comparison.
+The full recreation is unfinished. English only; no sound effects.
+
+Both UI suites pass:1292 captures/24 launches. See verification.json for
+evidence directories and executable SHA256.

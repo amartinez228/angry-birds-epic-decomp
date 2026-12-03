@@ -1,0 +1,103 @@
+{
+  "metadata_sha256": "a4dcf49bce8425947cc92980cefcd99cb8eb1ebfa2e865957faa7a00866934cf",
+  "native_sha256": "d2f3744be679b3cb3cae4095799225dc0d677ab8e8a30e7d67e0079cf179fe19",
+  "layouts": [
+    {
+      "method_index": 38760,
+      "declaring_type_index": 5034,
+      "declaring_type": "ABH.GameDatas.Battle.Skills.SelfDestructAndHeal",
+      "fields": [
+        {
+          "metadata_index": 22722,
+          "name": "m_HealthInPercent",
+          "offset": 60,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 12
+        },
+        {
+          "metadata_index": 22723,
+          "name": "m_ChargeTurns",
+          "offset": 64,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 12
+        },
+        {
+          "metadata_index": 22724,
+          "name": "m_All",
+          "offset": 68,
+          "attributes": 1,
+          "static": false,
+          "type_kind": 2
+        }
+      ]
+    },
+    {
+      "method_index": 38765,
+      "declaring_type_index": 5035,
+      "declaring_type": "ABH.GameDatas.Battle.Skills.SelfDestructAndHeal+<DoAction>c__Iterator0",
+      "fields": [
+        {
+          "metadata_index": 22725,
+          "name": "target",
+          "offset": 8,
+          "attributes": 3,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 22726,
+          "name": "source",
+          "offset": 12,
+          "attributes": 3,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 22727,
+          "name": "battle",
+          "offset": 16,
+          "attributes": 3,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 22728,
+          "name": "$this",
+          "offset": 20,
+          "attributes": 3,
+          "static": false,
+          "type_kind": 18
+        },
+        {
+          "metadata_index": 22729,
+          "name": "$current",
+          "offset": 24,
+          "attributes": 3,
+          "static": false,
+          "type_kind": 28
+        },
+        {
+          "metadata_index": 22730,
+          "name": "$disposing",
+          "offset": 28,
+          "attributes": 3,
+          "static": false,
+          "type_kind": 2
+        },
+        {
+          "metadata_index": 22731,
+          "name": "$PC",
+          "offset": 32,
+          "attributes": 3,
+          "static": false,
+          "type_kind": 8
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Declared fields only; inherited fields remain in base layouts. Static offsets refer to static storage, not the object instance."
+  ]
+}

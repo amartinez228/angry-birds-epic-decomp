@@ -61,6 +61,17 @@ impl Progress {
     }
 }
 
+pub fn is_npc_guest_class(class_id: &str) -> bool {
+    matches!(
+        class_id,
+        "headgear_bird_adventurer"
+            | "headgear_bird_merchant"
+            | "headgear_bird_prince_porky"
+            | "headgear_valkyrie"
+            | "class_mighty_eagle"
+    )
+}
+
 impl Profile {
     pub fn mastery_for_hat(&self, hat: usize) -> Option<Progress> {
         let id = HATS.get(hat)?.class_id;
@@ -70,10 +81,92 @@ impl Profile {
     pub fn mastery_for_bird(&self, bird: usize) -> Option<Progress> {
         self.mastery_for_hat(*self.equipped.get(bird)?)
     }
-    fn owns_class(&self, id: &str) -> bool {
+    pub(crate) fn owns_class(&self, id: &str) -> bool {
         HATS.iter()
             .zip(self.owned)
             .any(|(hat, owned)| owned && hat.class_id == id)
+    }
+
+    /// Applies `amount` mastery points from a recovered `MasteryItem` (`ALL`, `bird_*`,
+    /// or `class_*`) across owned classes when mastery is unlocked (`>= 100` stars or badge).
+    /// Returns the total rank-ups gained.
+    pub fn apply_mastery_item(&mut self, item_id: &str, amount: i32) -> Result<u32, &'static str> {
+        let item = ITEMS
+            .iter()
+            .find(|row| row.id == item_id)
+            .ok_or("Unknown mastery item")?;
+        if item.scope == "current" {
+            return Err("Use Battle::settle_mastery for current scope");
+        }
+        if !self.mastery_badge_available()
+            && self.resources.get("unlock_mastery_badge").is_none()
+        {
+            return Ok(0);
+        }
+        if amount <= 0 {
+            return Ok(0);
+        }
+        let mut gained = 0u32;
+        for (index, class) in CLASSES.iter().enumerate() {
+            let matches_scope = match item.scope {
+                "ALL" => true,
+                scope if scope.starts_with("bird_") => class.restricted_bird == scope,
+                scope => class.id == scope,
+            };
+            if matches_scope && !is_npc_guest_class(class.id) && self.owns_class(class.id) {
+                gained += self.mastery[index].add(amount, true)?;
+            }
+        }
+        Ok(gained)
+    }
+
+    /// Purchases a Mighty Eagle Dojo mastery offer (`shop_dojo_mastery` in
+    /// `BuyableShopOfferBalancingData`):
+    /// - `mastery_all`: `75` Lucky Coins -> `+1000` points to all owned classes
+    /// - `mastery_bird_*`: `15` Lucky Coins -> `+500` points to that bird's owned classes
+    /// - `mastery_<class>`: `100` Gold -> `+500` points to that specific owned class
+    pub fn buy_dojo_mastery(&mut self, item_id: &str) -> Result<u32, &'static str> {
+        if !self.mastery_badge_available()
+            && self.resources.get("unlock_mastery_badge").is_none()
+        {
+            return Err("Mastery is locked until 100 stars");
+        }
+        let item = ITEMS
+            .iter()
+            .find(|row| row.id == item_id)
+            .ok_or("Unknown mastery item")?;
+        let mut updated = self.clone();
+        let points = match item.scope {
+            "ALL" => {
+                updated.resources.consume("lucky_coin", 75)?;
+                1000
+            }
+            scope if scope.starts_with("bird_") => {
+                updated.resources.consume("lucky_coin", 15)?;
+                500
+            }
+            scope if scope != "current" => {
+                let class_idx = CLASSES
+                    .iter()
+                    .position(|c| c.id == scope)
+                    .ok_or("Unknown mastery class")?;
+                if !updated.owns_class(scope) {
+                    return Err("Class is not owned");
+                }
+                if updated.mastery[class_idx].rank >= COSTS.len() as u32 {
+                    return Err("Class mastery already at max rank");
+                }
+                if updated.gold < 100 {
+                    return Err("Not enough gold");
+                }
+                updated.gold -= 100;
+                500
+            }
+            _ => return Err("Mastery item is not sold in the Dojo"),
+        };
+        let gained = updated.apply_mastery_item(item_id, points)?;
+        *self = updated;
+        Ok(gained)
     }
     pub(crate) fn encode_mastery(&self) -> String {
         let entries: Vec<_> = CLASSES
@@ -431,5 +524,71 @@ mod tests {
         assert!((stats.attack - 23.46).abs() < 0.0001);
         assert!(red.starter_stats_with_mastery(1, 0, skin).is_none());
         assert!(red.starter_stats_with_mastery(1, 101, skin).is_none());
+    }
+
+    #[test]
+    fn mastery_item_scopes_all_bird_and_class_apply_only_to_owned_classes() {
+        let mut profile = Profile::default();
+        unlock(&mut profile);
+        // `mastery_all` boosts every owned starter class.
+        profile.apply_mastery_item("mastery_all", 14).unwrap();
+        assert_eq!(profile.mastery_for_bird(0).unwrap().rank, 2);
+        assert_eq!(profile.mastery_for_bird(1).unwrap().rank, 2);
+
+        // `mastery_bird_red` boosts Red's owned Knight class without boosting Yellow's Mage.
+        let red_before = profile.mastery_for_bird(0).unwrap().points;
+        let yellow_before = profile.mastery_for_bird(1).unwrap().points;
+        profile.apply_mastery_item("mastery_bird_red", 5).unwrap();
+        assert_eq!(profile.mastery_for_bird(0).unwrap().points, red_before + 5);
+        assert_eq!(profile.mastery_for_bird(1).unwrap().points, yellow_before);
+
+        // Unowned `class_avenger` receives nothing until unlocked.
+        let avenger_idx = CLASSES.iter().position(|c| c.id == "class_avenger").unwrap();
+        profile
+            .apply_mastery_item("mastery_avenger", 100)
+            .unwrap();
+        assert_eq!(profile.mastery[avenger_idx], Progress::default());
+    }
+
+    #[test]
+    fn dojo_mastery_purchases_require_unlock_and_upgrade_owned_classes() {
+        let mut profile = Profile::default();
+        assert_eq!(
+            profile.buy_dojo_mastery("mastery_knight"),
+            Err("Mastery is locked until 100 stars")
+        );
+
+        unlock(&mut profile);
+        let start_gold = profile.gold;
+        let rank_ups = profile.buy_dojo_mastery("mastery_knight").unwrap();
+        assert!(rank_ups >= 1);
+        assert_eq!(profile.gold, start_gold - 100);
+        assert!(profile.mastery_for_bird(0).unwrap().rank > 1);
+        assert_eq!(
+            profile.buy_dojo_mastery("mastery_avenger"),
+            Err("Class is not owned")
+        );
+    }
+
+    #[test]
+    fn npc_guest_classes_are_unowned_and_excluded_from_mastery() {
+        let mut profile = Profile::default();
+        unlock(&mut profile);
+        for guest in [
+            "headgear_bird_adventurer",
+            "headgear_bird_merchant",
+            "headgear_bird_prince_porky",
+            "headgear_valkyrie",
+            "class_mighty_eagle",
+        ] {
+            assert!(is_npc_guest_class(guest));
+            assert!(!profile.owns_class(guest));
+        }
+        profile.apply_mastery_item("mastery_all", 1000).unwrap();
+        for (idx, class) in CLASSES.iter().enumerate() {
+            if is_npc_guest_class(class.id) {
+                assert_eq!(profile.mastery[idx], Progress::default());
+            }
+        }
     }
 }

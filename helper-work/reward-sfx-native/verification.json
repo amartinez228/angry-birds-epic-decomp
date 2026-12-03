@@ -1,0 +1,29 @@
+{
+  "base_commit": "222b4906591e48081ef19a3a12146c9d518ea331",
+  "rust_tests": 389,
+  "core_tests": 310,
+  "client_tests": 79,
+  "python_tests": 57,
+  "clippy": "pass",
+  "windows_release": "pass",
+  "smoke_checks": {
+    "smoke_sfx": 0,
+    "smoke_client": 0,
+    "smoke_hud": 0
+  },
+  "smoke_evidence": {
+    "smoke_sfx": "C:\\Users\\Adria\\Downloads\\epic-rust-continuation\\analysis\\smoke-sfx-1796181976945233900",
+    "smoke_client": "C:\\Users\\Adria\\Downloads\\epic-rust-continuation\\analysis\\smoke-client-1796181977002232800",
+    "smoke_hud": "C:\\Users\\Adria\\Downloads\\epic-rust-continuation\\analysis\\smoke-hud-1796181977055232200"
+  },
+  "ui_captures": 1292,
+  "ui_launches": 24,
+  "native_diagnostic_voices": 7,
+  "exe_sha256": "ad70f84e7fdc7723c93d0ec4b93e7d780ca903e4297f930c6c144d3108ab479d",
+  "sound_definitions": 159,
+  "unique_wav_clips": 253,
+  "generators": "Reward cue extraction and runtime packing reproduce outputs byte for byte.",
+  "apple_validation": "Source only; Apple SDK build/link/device playback unverified.",
+  "native_sfx_limit": "API acceptance/completion/cleanup verified, physical audibility not certified.",
+  "patch": "Forward base-index and reverse current-tree checks passed; WAVs excluded."
+}

@@ -1,0 +1,66 @@
+Revive-on-death native correction - 2026-11-29
+
+Worktree: C:\Users\Adria\Downloads\epic-rust-continuation
+Branch: codex/desktop-healing-precision
+Patch base: 8a1cbec, including previous healing milestones.
+Active Desktop runtime and saves remain preserved.
+
+Finding while investigating Healing Flash self-damage:
+HealOnDeath registers ReviveOnDeath(57) on OnAllHealthLost(21). The bundled
+Reborn (bird_yellow_set_bonus_03) and Save Me! (bird_blue_set_bonus_03) set
+bonuses each have a single50% health value. The previous runtime incorrectly
+healed living allies in the post-death scan instead of reviving the wearer.
+
+Correction:
+- Consume one available HealOnDeath effect on a lethal hit in the existing
+  Fighter damage path, before knockout/Undead/death-scan transitions.
+- Native sets wearer HP1, queues ModifiedHealth*percentage/100 -1, resolves
+  the combined raw heal queue ignoring standard/consumable healing effects,
+  then returns residual damage1 (or0 for a negative normalized heal result).
+- Keep native float basis, ties-to-even rounding, queue/cap behavior and the
+  residual subtraction. Example1000 maxHP/50% leaves499 HP; preexisting1.5
+  pending healing yields500 HP. This unusual boundary is bound to source.
+- One-value effects consume no RNG; the effect is removed after use. Existing
+  damage guard/cap behavior stays in front of the lethal trigger.
+- Remove the incorrect ally-healing death-scan branch. Correct the old compound
+  death test's unsupported HealOnDeath fixture/ally-heal assertion.
+- New file: crates/epic-core/src/revive_on_death.rs. It must be included with
+  the lib.rs/effects.rs/class_actions.rs changes in the code-only patch.
+
+Nine regressions cover both original set bonuses; wearer/ally/RNG behavior;
+nonlethal retention and once-only consumption; float/integer override bases;
+healing curse bypass and existing raw queue; guards/caps; manual death scan;
+lethal poison; nonpositive-heal branches; real enemy attack/last-bird outcome.
+Seven of the first eight focused tests failed before the fix. All nine pass.
+Verified:371 Rust tests (310 core,61 client),53 recovery tests, Clippy and
+Windows release. UI evidence/executable hash: verification.json once complete.
+
+Evidence: analysis/native/revive-on-death-evidence.json and
+self-damage-pipeline-evidence.json. Handler41090@0x51df28 is bound through
+InitializeBattleEffects GOT+0x4b07c and original metadata usage; constants,
+field layouts, enums, arithmetic and call/queue instructions are verified.
+
+Integration: revive-on-death.patch includes all four Rust files, including
+new module and tests, against8a1cbec. Forward check against the base index and
+reverse check against this source pass. Compare source-bases.json with any
+newer agent edits, coordinate changes and use git apply --check, then re-run
+checks on the combined source. Transfer the native evidence/recovery tests
+from this branch as well when applying the code-only patch outside Git.
+
+Still unfinished:
+- Native0.05s curse/blessing cleanup, ReviveTriggeredDoNotExplode flag,
+  summed-damage state and complete OnAllHealthLost/OnAllyDeath/death-perk order.
+  Runtime currently retains other statuses. Do not clear all passives with
+  generic purge() to imitate delayed cleanup.
+- Optional two-value chance-based resurrection templates, stacked revive
+  effects, full hit/callback amounts and pre-hit modifier parity.
+- Healing Flash caster self-damage remains hp=0. Its native ReceiveDamage
+  first applies DoNotGetKilledByBird(77) at OnReceiveDamageImmediately(24),
+  accumulates raw damage, then DealDamageFromCurrentTurn applies perks/rage/
+  lethal triggers before HP subtraction and final caster hiding. Evidence is
+  recorded; generic hit-helper replacement is not established.
+- Integer HP/caps, initiative, animations, full scene/platform/playthrough parity.
+English only; no sound effects; no save/economy or gold/hat override change.
+
+Both UI suites pass:1292 captures across24 launches. See verification.json
+for evidence directories and the release executable SHA256.
