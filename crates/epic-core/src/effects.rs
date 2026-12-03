@@ -123,7 +123,7 @@ pub enum EffectKind {
     /// gives the buffed attacker `chance`% probability to deal `extra_damage`% bonus damage.
     CritChance { chance: f32, extra_damage: f32 },
     /// Curse from AttackAndApplyRageBlockSkill (Burp / Freezing Cold / Numbing Poison):
-    /// prevents the cursed unit from generating rage.
+    /// prevents the cursed unit from using the rage pepper; income still accrues.
     RageBlock,
     /// Blessing from ImmuneAndHealSkill (So shiny):
     /// makes the buffed unit immune to incoming hit damage and heals `f32`% of that damage.
@@ -199,6 +199,8 @@ pub enum EffectKind {
     /// Passive/environmental effect from IncreaseRageIncome / ReduceRageReceivedPermanent:
     /// modifies hero rage gained by `f32`% (positive increases, negative reduces).
     RageIncomeModifier(f32),
+    /// Native operation40, applied after all operation39 income modifiers.
+    RageIncomeReduction(f32),
     /// Passive from PassiveResilienceAura (Leviathan / Inner Rage / Resilience):
     /// reduces incoming damage by `reduction_per_ally`% for each other living ally.
     ResilienceAura { reduction_per_ally: f32 },
@@ -864,7 +866,9 @@ impl Effects {
             .sum()
     }
     pub fn damage_by_rage_bonus(&self, rage: u32) -> f32 {
-        let rage = rage as f32;
+        self.damage_by_rage_bonus_float(rage as f32)
+    }
+    pub(crate) fn damage_by_rage_bonus_float(&self, rage: f32) -> f32 {
         self.entries
             .iter()
             .filter_map(|e| match e.kind {
@@ -1687,11 +1691,33 @@ impl Effects {
         }
         mult
     }
+    pub(crate) fn add_attacked_rage(&self, amount: f32) -> f32 {
+        self.entries.iter().fold(amount, |amount, entry| match entry.kind {
+            EffectKind::RageOnHit(value) => amount + value,
+            _ => amount,
+        })
+    }
+    pub(crate) fn modify_rage_income(&self, mut amount: f32) -> f32 {
+        // Native trigger13 sorts operation39 before40 and evaluates every
+        // operation separately. Preserve mul/div/add rather than sum percentages.
+        for entry in &self.entries {
+            if let EffectKind::RageIncomeModifier(percent) = entry.kind {
+                amount += (percent * amount) / 100.;
+            }
+        }
+        for entry in &self.entries {
+            if let EffectKind::RageIncomeReduction(percent) = entry.kind {
+                amount += (percent * amount) / -100.;
+            }
+        }
+        amount
+    }
     pub fn rage_income_modifier_percent(&self) -> f32 {
         self.entries
             .iter()
             .filter_map(|e| match e.kind {
                 EffectKind::RageIncomeModifier(pct) => Some(pct),
+                EffectKind::RageIncomeReduction(pct) => Some(-pct),
                 _ => None,
             })
             .sum()

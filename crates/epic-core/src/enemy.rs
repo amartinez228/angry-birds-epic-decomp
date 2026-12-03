@@ -1012,7 +1012,7 @@ impl Battle {
             let defeated = self.enemies.iter().filter(|e| !e.alive()).count() as f32;
             primary_power *= (1. + defeated * per_defeated / 100.).max(0.);
         }
-        let rage_bonus = self.enemies[enemy].effects.damage_by_rage_bonus(self.rage);
+        let rage_bonus = self.enemies[enemy].effects.damage_by_rage_bonus_float(self.current_rage());
         if rage_bonus != 0. {
             primary_power *= (1. + rage_bonus / 100.).max(0.);
         }
@@ -1035,7 +1035,6 @@ impl Battle {
         }
         if skill.template == "SprayAttackSkill" {
             let total = self.execute_spray_attack(source, skill, primary_power);
-            self.gain_rage(8.);
             self.say(format!(
                 "{} uses {} for {total} damage.",
                 self.enemies[enemy].name, skill.name
@@ -1114,7 +1113,7 @@ impl Battle {
                         self.heroes[target_idx].purge_effects();
                     }
                     normalized_damage += normalized_hit;
-                    let damage = self.heroes[target_idx].receive_normalized_damage(normalized_hit);
+                    let damage = self.receive_hero_hit(target_idx, normalized_hit);
                     primary_damage += damage;
                     total += damage;
                     total += self.trigger_volley(actual_defender, damage);
@@ -1328,7 +1327,6 @@ impl Battle {
             &collateral_targets,
             primary_damage,
         );
-        self.gain_rage(8.);
         if skill.template == "ReduceRageAttackSkill" {
             self.reduce_rage((skill.parameter("ragereduce", 0.) as u32) as f32);
         }

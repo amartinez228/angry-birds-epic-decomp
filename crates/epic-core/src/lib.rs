@@ -521,22 +521,27 @@ impl Fighter {
         self.receive_normalized_damage(amount)
     }
     fn receive_normalized_damage(&mut self, amount: i32) -> i32 {
+        match self.prepare_normalized_damage(amount) {
+            Some(amount) => self.apply_lethal_damage(amount),
+            None => 0,
+        }
+    }
+    fn prepare_normalized_damage(&mut self, amount: i32) -> Option<i32> {
         if self.effects.ignores_damage(amount) {
-            return 0;
+            return None;
         }
         if let Some(heal_pct) = self.effects.immune_and_heal_percent() {
             if amount > 0 {
                 self.heal_percent(amount, heal_pct);
             }
-            return 0;
+            return None;
         }
-        let amount = if let Some(cap_pct) = self.effects.max_hp_damage_cap_percent() {
+        Some(if let Some(cap_pct) = self.effects.max_hp_damage_cap_percent() {
             let cap = percent(self.max_hp, cap_pct).max(1);
             amount.min(cap)
         } else {
             amount
-        };
-        self.apply_lethal_damage(amount)
+        })
     }
     /// Shared tail of the native damage services: the lethal `OnAllHealthLost`(21)
     /// handler (ReviveOnDeath), CurrentHealth subtraction and post-death Undead
@@ -682,6 +687,7 @@ pub struct Battle {
     pub waves: u32,
     pub rage: u32,
     rage_exact: f32,
+    rage_initial_health: i32,
     pub stolen_gold: u32,
     pub consumables_blocked: bool,
     pub xp_multiplier: f32,
@@ -767,7 +773,7 @@ impl Battle {
         if stage >= STAGE_NAMES.len() || stage > profile.unlocked {
             return Err("Stage is locked");
         }
-        let heroes = profile
+        let heroes: Vec<Fighter> = profile
             .party
             .iter()
             .take(max_birds)
@@ -810,6 +816,7 @@ impl Battle {
                 }
             })
             .collect();
+        let rage_initial_health = heroes.iter().map(|hero| hero.base_hp_f32 as i32).sum();
         let mut battle = Self {
             heroes,
             enemies: vec![],
@@ -824,6 +831,7 @@ impl Battle {
             waves: ENCOUNTERS[stage].waves.len() as u32,
             rage: 0,
             rage_exact: 0.,
+            rage_initial_health,
             stolen_gold: 0,
             consumables_blocked: false,
             xp_multiplier: 1.0,
@@ -841,6 +849,9 @@ impl Battle {
                 STAGE_NAMES[stage]
             )],
         };
+        if profile.resources.get("permanent_golden_chili").is_some_and(|item| item.value > 0) {
+            battle.set_rage(100.);
+        }
         battle.apply_hero_passives();
         battle.spawn_wave();
         Ok(battle)
@@ -1241,13 +1252,13 @@ impl Battle {
                     }
                 }
                 "ReduceRageReceivedPermanent" => {
-                    let pct = -skill.parameter("reduction_in_percent", 0.);
+                    let pct = skill.parameter("reduction_in_percent", 0.);
                     for hero in match side {
                         Side::Birds => allies.iter_mut(),
                         Side::Pigs => foes.iter_mut(),
                     } {
                         hero.effects
-                            .apply(skill.id, source, -1, EffectKind::RageIncomeModifier(pct));
+                            .apply(skill.id, source, -1, EffectKind::RageIncomeReduction(pct));
                     }
                 }
                 "PassiveResilienceAura" => {
@@ -2465,6 +2476,7 @@ impl Battle {
         let mut primary_damage = 0;
         let all = attack.parameter("all", 0.) > 0.;
         let mut total = 0;
+        let mut first_rage_target = true;
         for i in 0..self.enemies.len() {
             if (i != target && !all) || !self.enemies[i].alive() {
                 continue;
@@ -2488,9 +2500,9 @@ impl Battle {
                 if attack.template == "SimpleAttackWithDamageBonusFromRage" {
                     let bonus = attack.parameter("bonus_damage", 0.);
                     let rage = if attack.has_parameter("rage_missing") {
-                        100. - self.rage as f32
+                        100. - self.current_rage()
                     } else {
-                        self.rage as f32
+                        self.current_rage()
                     };
                     damage_per_hit += primary_power * (bonus / 100.) * (rage / 100.);
                 }
@@ -2566,6 +2578,9 @@ impl Battle {
                     self.enemies[target_idx].damage_amount(eff_hit)
                 };
                 normalized_damage += normalized_hit;
+                // Shared native attack coroutine grants before damage resolution,
+                // including zero/missed hits; firstTarget is shared by all hits.
+                self.attack_rage(hero, &mut first_rage_target);
                 let damage = self.enemies[target_idx].receive_normalized_damage(normalized_hit);
                 if purge_after_hit && !missed {
                     self.enemies[target_idx].purge_effects();
@@ -3153,14 +3168,14 @@ impl Battle {
             }
             "HealAndAddRage" => {
                 let hp_pct = rage_skill.parameter("health_in_percent", 0.);
-                let inc_rage = rage_skill.parameter("increase_rage", 0.).round().max(0.) as u32;
+                let inc_rage = rage_skill.parameter("increase_rage", 0.).max(0.);
                 let all = rage_skill.has_parameter("all");
                 for (i, ally) in self.heroes.iter_mut().enumerate() {
                     if ally.alive() && (all || i == hero) {
                         ally.heal_percent(ally.max_hp, hp_pct);
                     }
                 }
-                self.add_hero_rage(hero, inc_rage);
+                self.gain_rage(inc_rage);
             }
             _ => {
                 let _ = hero;
@@ -3246,7 +3261,7 @@ impl Battle {
                 self.heroes[hero].heal(amount.round() as i32);
             }
             "IncreaseRageSkill" => {
-                self.add_hero_rage(hero, amount.round().max(0.) as u32);
+                self.gain_rage(amount.max(0.));
             }
             "XPMultiplierSkill" => {
                 self.xp_multiplier = self.xp_multiplier.max(amount);
@@ -4220,11 +4235,8 @@ impl Battle {
     }
 
     fn add_hero_rage(&mut self, hero: usize, amount: u32) {
-        if !self.heroes[hero].effects.has_rage_block() {
-            let mult =
-                (1. + self.heroes[hero].effects.rage_income_modifier_percent() / 100.).max(0.);
-            self.gain_rage((amount as f32) * mult);
-        }
+        let gain = self.heroes[hero].effects.modify_rage_income(amount as f32);
+        self.gain_rage(gain);
     }
     pub fn act(&mut self, hero: usize, action: Action) -> Result<(), &'static str> {
         if self.outcome != Outcome::Active {
@@ -4240,7 +4252,6 @@ impl Battle {
         match action {
             Action::Attack(target) => {
                 self.strike(hero, target)?;
-                self.add_hero_rage(hero, 12);
             }
             Action::Support(target) => {
                 if !self.heroes.get(target).is_some_and(Fighter::alive) {
@@ -4591,9 +4602,11 @@ impl Battle {
                     }
                 }
                 self.say(format!("{name} uses {}.", support.name));
-                self.add_hero_rage(hero, 8);
             }
             Action::Pepper => {
+                if self.heroes[hero].effects.has_rage_block() {
+                    return Err("This bird cannot use the rage pepper");
+                }
                 if self.rage < 100 {
                     return Err("Rage pepper needs 100 rage");
                 }

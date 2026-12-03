@@ -1,3 +1,38 @@
+Standard combat rage and completion checkpoint (2026-12-03)
+Restored source-derived rage behavior across the ordinary player attack and
+primary/shared-secondary enemy hit paths. Standard attacks grant10 for the
+first processed target-hit, then1 for subsequent resolutions in that action;
+dead targets skip, zero/ordinary evaded hits still resolve a grant. Each spray
+shot invokes a fresh shared attack and grants10. Ordinary support has no flat8.
+Incoming rage uses queued normalized damage before overkill clamping divided
+by the immutable initial player BaseHealth sum, then float32(0.65)*100. Each
+fighter BaseHealth is truncated individually before summing, before battle buffs.
+Operation39 income modifiers precede operation40 reductions; Energize79 is
+added afterward, preserving float arithmetic and each effect operation. Fixed
+rage consumables/HealAndAddRage bypass income modifiers and retain fractions.
+Rage Block restricts the affected bird's pepper use and UI readiness, allowing
+income to continue. Rage-scaled damage keeps fractions until normalization.
+Owned permanent Golden Chili now starts fresh battles/retries at100 rage without
+consuming the item. The pre-damage guard short-circuit is retained so blocked
+hits cannot enter the lethal/revival tail. No profile format/economy changes.
+Twelve new Rust regressions plus corrected legacy assertions cover these rules,
+including multi-hit/AOE, spray, zero/evaded hits, modifiers, Energize, overkill,
+blocked-hit revival, caps, fixed grants, initial-health lifetime and Golden Chili.
+The source report now pins21 native method bodies,21 direct calls and20 byte
+checks; tools/recover_rage.py --check verifies it against supplied source files.
+441 Rust tests (339 core/102 client),68 Python checks, Clippy and Windows release
+pass. The final executable passes1144 client/save captures across22 launches and
+148 pause/HUD captures across2 launches. Final evidence:
+analysis/smoke-client-1796300193751407600;
+analysis/smoke-hud-1796300304076121100.
+Completion planning estimate is now about77%, low confidence, range70-80%.
+This reflects completed standard-combat work; it is not measured game parity.
+Remaining rage work: periodic/retaliation/death/perk ignoreRage flags, full native
+hit-major callback order, chain/mirror/abort handling, profile/environment
+availability and enemy-PvP/banner state. Branching progression, scene/camera/
+animation/mixer fidelity, Apple packaging/device checks and original-game
+playthrough comparison still require substantial work. No full-completion claim.
+
 Fractional rage storage checkpoint (2026-12-02)
 Battle now retains a transient float32 rage value alongside the existing whole-
 point UI/trace field. Income-modifier gains no longer round on every grant:

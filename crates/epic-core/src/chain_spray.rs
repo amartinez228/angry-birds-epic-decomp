@@ -51,9 +51,11 @@ impl Battle {
         label: &str,
     ) -> i32 {
         let normalized = self.secondary_unit(target).damage_amount(raw_amount);
-        let damage = self
-            .secondary_unit_mut(target)
-            .receive_normalized_damage(normalized);
+        let damage = if target.side == Side::Birds {
+            self.receive_hero_hit(target.index, normalized)
+        } else {
+            self.secondary_unit_mut(target).receive_normalized_damage(normalized)
+        };
         let reaction = self
             .secondary_unit(target)
             .effects
@@ -134,6 +136,10 @@ impl Battle {
             }
             let pick = self.random_index(candidates.len());
             let target = candidates[pick];
+            if source.side == Side::Birds {
+                // Each native spray shot starts its own shared attack coroutine.
+                self.add_hero_rage(source.index, 10);
+            }
             total += self.deal_secondary_hit(source, target, raw, skill.name);
         }
         total

@@ -1,7 +1,7 @@
 """Recover native rage constants and service ordering without changing combat.
 
-The remaining action-based grant policy cannot directly substitute the full
-native float/hit-based model. Preserve the evidence and explicit integration boundaries.
+Pin service ordering, shared attack flow and model boundaries. The runtime
+implements ordinary attack/receive paths; special callbacks remain incomplete.
 """
 import argparse
 import hashlib
@@ -39,9 +39,14 @@ def recover():
 
     methods = []
     by_index = {row["metadata_index"]: row for row in linked["methods"] if not row.get("analysis_id")}
-    for index in [39971, 39972, 39973, 40979, 40980, 40981, 40965, 34817, 34818, 36525]:
-        row = by_index[index]
-        filename = f"{index}.asm"
+    for index in [39971, 39972, 39973, 40979, 40980, 40981, 40965, 34817, 34818, 36525,
+                  40915, 36138, 36473, 37304, 37340, 38804, 41076, 41077, 41078, 34706, 41044]:
+        if index == 34706:
+            row = next(m for m in linked["methods"] if m.get("analysis_id") == "34706-generic-1443")
+            filename = "34706-generic-1443.asm"
+        else:
+            row = by_index[index]
+            filename = f"{index}.asm"
         text = (ROOT / "analysis/native" / filename).read_text(encoding="utf-8")
         methods.append(dict(metadata_index=index, **{k: row[k] for k in ["class", "method", "address"]},
                             disassembly=filename, sha256=hashlib.sha256(text.encode()).hexdigest()))
@@ -57,6 +62,8 @@ def recover():
         (0x50A0EB, 34818), (0x50A164, 34817),
         (0x50C56F, 19584), (0x50A148, 19584),
         (0xEB93B8, 40980), (0xEB9442, 40965),
+        (0x6B385C, 36519), (0x4F9F4A, 34817),
+        (0x516AA2, 40979), (0x516D0F, 34817),
     ]:
         at = offset(address, 5)
         target = address + 5 + struct.unpack_from("<i", native, at + 1)[0]
@@ -76,6 +83,14 @@ def recover():
         (0x50C560, "c74424080000c842"),  # attack: float upper cap100
         (0x50A139, "c74424080000c842"),  # receive: float upper cap100
         (0xEB9396, "0fb6b788000000"),  # shared attack reads firstTarget
+        (0xEB5A31, "c6868800000001"),  # firstTarget true before shared loops
+        (0xEB9A64, "c6878800000000"),  # false after a processed target
+        (0x4F9D99, "f30f2c44"),       # truncate each BaseHealth to integer
+        (0x4F9DA7, "894130"),         # retain initial-health integer sum
+        (0x1605E8A, "83f81c"),        # pepper getter tests RageBlocked28
+        (0x51AF49, "f30f59c8"), (0x51AF55, "f30f58c8"),
+        (0x51B054, "f30f59c8"), (0x51B060, "f30f58c8"),
+        (0x51B0FB, "f30f584c241c"),    # Energize adds after income modifiers
     ]:
         expected = bytes.fromhex(encoded)
         at = offset(address, len(expected))
@@ -98,6 +113,11 @@ def recover():
     storage = [f for f in declared if f["name"] in ["m_CurrentRage", "m_CurrentPvPEnemyRage"]]
     if [(f["offset"], f["type_kind"]) for f in storage] != [(0xE8, 12), (0xEC, 12)]:
         raise ValueError("Native faction rage must have two float32 storage fields")
+    methods_at = struct.unpack_from("<I", metadata, 48)[0]
+    base_health_getter = by_index[35292]
+    if base_health_getter["method"] != "get_BaseHealth" or struct.unpack_from(
+            "<H", metadata, methods_at + 35292 * 56 + 52)[0] != 21:
+        raise ValueError("Initial-health interface slot must be BaseHealth21")
     first_target = next(f for f in layouts([36525])["layouts"][0]["fields"] if f["offset"] == 0x88)
     if first_target["name"] != "<firstTarget>__0" or first_target["type_kind"] != 2:
         raise ValueError("Shared attack rage flag does not match native bool layout")
@@ -123,14 +143,20 @@ def recover():
             "Both services require IsRageAvailiable40979/GetRageAvailable for the recipient faction. The faction getter(slot47) and IsPvP test reject non-bird-faction gains outside PvP.",
             "Both services add the resulting float to current faction rage, take Mathf.Min(value,100), call SetFactionRage and register the increase. They do not round each gain to an integer.",
             "RageMeterIncreasePerPassiveEffectInPercent=3 is recovered as data only; its call sites were not traced in this checkpoint.",
-            "AttackSkillTemplate.MoveNext36525 reads firstTarget(+0x88) for AddRageForAttack at0xeb93b8, followed by DealDamageFromCurrentTurn at0xeb9442. Full loop/miss/multi-hit paths remain to be traced.",
+            "AttackSkillTemplate36525 initializes firstTarget at0xeb5a31, grants before damage at0xeb93b8/0xeb9442, and clears firstTarget at0xeb9a64. Outer hit loop0xeb9c0d does not reset it. Dead targets skip to0xeb9a9f without consuming it. Zero amounts reach the grant through0xeb8e2f/0xeb91de; aborted execution is separate.",
+            "SprayAttackSkill36473 calls a new AttackSkillTemplate.DoAction36519 for each sampled shot at0x6b385c. Each shot therefore starts with a first-target grant. Ordinary TauntAndDefend support38804 has no generic grant; authored IncreaseRage/HealAndAddRage paths are distinct.",
+            "GenerateBattle40915 sums the initial player combatants BaseHealth(slot21): cvttss2si at0x4f9d99 truncates each value before adding/storing m_SumOfInitalHealth at0x4f9da7. Temporary faction buffs follow this sum. Existing standard next-wave handling retains it.",
+            "Trigger13 operation39 IncreaseRage41076 uses gain + value*gain/100; operation40 ReduceRage41077 uses gain + value*gain/-100. The dispatcher sorts operations, so39 precedes40. Trigger25 operation79 IncreaseRageOnAttacked41078 adds its raw value afterward.",
+            "RageBlocked28 is authored on trigger3 by36138. BaseCombatant.get_IsRageAvailiable34706 tests operation28 at0x1605e8a and disallows pepper use. Rage income services evaluate faction availability and trigger13/25, not this per-combatant use restriction.",
+            "AddFixRage41044 gates faction availability, adds its float amount and caps at100 through SetFactionRage at0x516d0f. It does not dispatch trigger13/25, so authored fixed gains bypass income modifiers/Energize.",
+            "GenerateBattle40915 reads permanent_golden_chili inventory ownership and initializes player rage100 through SetFactionRage at0x4f9f4a. No item is consumed.",
         ],
-        runtime_status="Rust now preserves fractional income-modifier gains in transient player rage storage; integer presentation, existing base grants, amount conversions, callback timing and enemy-PvP rage remain provisional. No save/economy changes.",
+        runtime_status="Standard player attack target-hit grants, per-shot spray grants, ordinary support no-grant behavior, primary/secondary enemy damage-received rage, ordered modifiers/Energize, fractional rage-based damage and per-bird pepper blocking are integrated. Initial base-health sum is captured once; owned permanent Golden Chili starts rage100. No profile format/economy changes.",
         integration_remaining=[
-            "Replace fixed action-level attack/support/receive grants only after tracing all relevant skill and passive call sites, first-AOE flags, zero/miss and multi-hit rules.",
-            "Extend fractional storage to enemy-PvP rage and rage-based damage formulas; capture initial-health denominator at the native setup boundary rather than recomputing living health. Existing whole-point UI/test overrides remain supported.",
-            "Recover trigger13/25 effect ordering, blocking, modifiers and energized bonuses; preserve damage queue, perk and revival ordering.",
-            "Recover faction availability initialization and enemy-PvP rage; validate original-game battles and presentation before claiming runtime parity.",
+            "Extend the shared receive path to remaining periodic, retaliation, death/perk and special damage coroutines after validating their ignoreRage flags and effect ordering; restore native hit-major callback ordering where the current engine groups targets first.",
+            "Complete enemy-PvP rage and original player-banner party representation; existing whole-point UI/test overrides remain supported.",
+            "Trace profile-to-BattleStart availability, environmental disabling, reflection/mirror/chain/perk callbacks, and all execution-abort conditions.",
+            "Validate original-game battles and Apple platforms before claiming complete native parity.",
         ],
     )
 

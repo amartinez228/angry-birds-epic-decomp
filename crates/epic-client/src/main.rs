@@ -3168,7 +3168,7 @@ async fn main() {
                     let pepper = battle_hud::rage_hitbox(vec2(W, H), hud_pose);
                     if ui.hit(
                         pepper,
-                        active && fight.rage >= 100 && hud_pose.buttons_ready,
+                        active && fight.can_use_rage(selected) && hud_pose.buttons_ready,
                     ) {
                         pending = Some(Action::Pepper);
                     }
@@ -3251,7 +3251,7 @@ async fn main() {
                     battle_hud::rage(
                         vec2(W, H),
                         view.rage as u16,
-                        active && fight.rage >= 100 && hud_pose.buttons_ready,
+                        active && fight.can_use_rage(selected) && hud_pose.buttons_ready,
                         pepper.contains(ui.pointer),
                         hud_pose,
                     );

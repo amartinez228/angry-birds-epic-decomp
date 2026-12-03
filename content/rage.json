@@ -84,6 +84,94 @@
       "address": 15420627,
       "disassembly": "36525.asm",
       "sha256": "ae20b899970aaf9107282bd9d863de1c8a1f804047f7f239c620093c102615e0"
+    },
+    {
+      "metadata_index": 40915,
+      "class": "ABH.Services.Logic.BattleService",
+      "method": "GenerateBattle",
+      "address": 5212918,
+      "disassembly": "40915.asm",
+      "sha256": "09e61dc1c3a2be7d8b7f52e9440647f9604ae2ff078d15810166ef48b0bd9bc5"
+    },
+    {
+      "metadata_index": 36138,
+      "class": "ABH.GameDatas.Battle.Skills.AttackAndApplyRageBlockSkill",
+      "method": "ShareableActionPart",
+      "address": 15578747,
+      "disassembly": "36138.asm",
+      "sha256": "0fed0add8dc2ecdd58fae544e18d4bfcb68ae200ea488cd2507730ca34b26892"
+    },
+    {
+      "metadata_index": 36473,
+      "class": "ABH.GameDatas.Battle.Skills.SprayAttackSkill+<DoAction>c__Iterator0",
+      "method": "MoveNext",
+      "address": 7025869,
+      "disassembly": "36473.asm",
+      "sha256": "40ec13e07fe3abc86ac81532da964db98a154167325ce75f0773929c3aa1fc6d"
+    },
+    {
+      "metadata_index": 37304,
+      "class": "ABH.GameDatas.Battle.Skills.IncreaseRageIncome",
+      "method": "DoActionInstant",
+      "address": 21845092,
+      "disassembly": "37304.asm",
+      "sha256": "c5b205cc5a0fed1f4607ae2d43e20c7ca1186b71576d656ac96c851dbccbecde"
+    },
+    {
+      "metadata_index": 37340,
+      "class": "ABH.GameDatas.Battle.Skills.ReduceRageReceivedPermanent",
+      "method": "DoActionInstant",
+      "address": 21047555,
+      "disassembly": "37340.asm",
+      "sha256": "a740844288550ff05b31fbaedea4c9c8d83945e3fd9cff6aca25931cb793d8c4"
+    },
+    {
+      "metadata_index": 38804,
+      "class": "ABH.GameDatas.Battle.Skills.TauntAndDefendSkill+<DoAction>c__Iterator0",
+      "method": "MoveNext",
+      "address": 7066959,
+      "disassembly": "38804.asm",
+      "sha256": "43ddc283df38da940b06ca27ca12ccbc517a054e920aa9ea2e822506279f6d6a"
+    },
+    {
+      "metadata_index": 41076,
+      "class": "ABH.Services.Logic.BattleService",
+      "method": "<InitializeBattleEffects>m__17",
+      "address": 5353159,
+      "disassembly": "41076.asm",
+      "sha256": "482a6d8d1683c99a02a98fe2b783dc248c936827466fa251c9a71a01dbcff7e3"
+    },
+    {
+      "metadata_index": 41077,
+      "class": "ABH.Services.Logic.BattleService",
+      "method": "<InitializeBattleEffects>m__18",
+      "address": 5353383,
+      "disassembly": "41077.asm",
+      "sha256": "aaf29bdc0eb03882ba0334ce7d9026159f5468a6f2bd03a527131ef084e913b2"
+    },
+    {
+      "metadata_index": 41078,
+      "class": "ABH.Services.Logic.BattleService",
+      "method": "<InitializeBattleEffects>m__19",
+      "address": 5353599,
+      "disassembly": "41078.asm",
+      "sha256": "34fb147e3d724f0f86021ac8ac2f90ae77691f8bed8474090fb6d13c49744c17"
+    },
+    {
+      "metadata_index": 34706,
+      "class": "ABH.GameDatas.Battle.BaseCombatant`1<object>",
+      "method": "get_IsRageAvailiable",
+      "address": 23092367,
+      "disassembly": "34706-generic-1443.asm",
+      "sha256": "eabc7e55b880c36ee3a7c96c1bc5f52cfeaf107a808c7d6b579172ce310143a0"
+    },
+    {
+      "metadata_index": 41044,
+      "class": "ABH.Services.Logic.BattleService",
+      "method": "AddFixRage",
+      "address": 5335542,
+      "disassembly": "41044.asm",
+      "sha256": "a0c2eb57ffdbf0148834bad47878a391d500543d056563f4e63266689c723b87"
     }
   ],
   "verified_calls": [
@@ -171,6 +259,26 @@
       "address": 15438914,
       "method_index": 40965,
       "target": 5279009
+    },
+    {
+      "address": 7026780,
+      "method_index": 36519,
+      "target": 15418690
+    },
+    {
+      "address": 5218122,
+      "method_index": 34817,
+      "target": 15479243
+    },
+    {
+      "address": 5335714,
+      "method_index": 40979,
+      "target": 5292475
+    },
+    {
+      "address": 5336335,
+      "method_index": 34817,
+      "target": 15479243
     }
   ],
   "verified_instructions": [
@@ -213,6 +321,46 @@
     {
       "address": 15438742,
       "bytes": "0fb6b788000000"
+    },
+    {
+      "address": 15424049,
+      "bytes": "c6868800000001"
+    },
+    {
+      "address": 15440484,
+      "bytes": "c6878800000000"
+    },
+    {
+      "address": 5217689,
+      "bytes": "f30f2c44"
+    },
+    {
+      "address": 5217703,
+      "bytes": "894130"
+    },
+    {
+      "address": 23092874,
+      "bytes": "83f81c"
+    },
+    {
+      "address": 5353289,
+      "bytes": "f30f59c8"
+    },
+    {
+      "address": 5353301,
+      "bytes": "f30f58c8"
+    },
+    {
+      "address": 5353556,
+      "bytes": "f30f59c8"
+    },
+    {
+      "address": 5353568,
+      "bytes": "f30f58c8"
+    },
+    {
+      "address": 5353723,
+      "bytes": "f30f584c241c"
     }
   ],
   "constants": {
@@ -268,13 +416,19 @@
     "Both services require IsRageAvailiable40979/GetRageAvailable for the recipient faction. The faction getter(slot47) and IsPvP test reject non-bird-faction gains outside PvP.",
     "Both services add the resulting float to current faction rage, take Mathf.Min(value,100), call SetFactionRage and register the increase. They do not round each gain to an integer.",
     "RageMeterIncreasePerPassiveEffectInPercent=3 is recovered as data only; its call sites were not traced in this checkpoint.",
-    "AttackSkillTemplate.MoveNext36525 reads firstTarget(+0x88) for AddRageForAttack at0xeb93b8, followed by DealDamageFromCurrentTurn at0xeb9442. Full loop/miss/multi-hit paths remain to be traced."
+    "AttackSkillTemplate36525 initializes firstTarget at0xeb5a31, grants before damage at0xeb93b8/0xeb9442, and clears firstTarget at0xeb9a64. Outer hit loop0xeb9c0d does not reset it. Dead targets skip to0xeb9a9f without consuming it. Zero amounts reach the grant through0xeb8e2f/0xeb91de; aborted execution is separate.",
+    "SprayAttackSkill36473 calls a new AttackSkillTemplate.DoAction36519 for each sampled shot at0x6b385c. Each shot therefore starts with a first-target grant. Ordinary TauntAndDefend support38804 has no generic grant; authored IncreaseRage/HealAndAddRage paths are distinct.",
+    "GenerateBattle40915 sums the initial player combatants BaseHealth(slot21): cvttss2si at0x4f9d99 truncates each value before adding/storing m_SumOfInitalHealth at0x4f9da7. Temporary faction buffs follow this sum. Existing standard next-wave handling retains it.",
+    "Trigger13 operation39 IncreaseRage41076 uses gain + value*gain/100; operation40 ReduceRage41077 uses gain + value*gain/-100. The dispatcher sorts operations, so39 precedes40. Trigger25 operation79 IncreaseRageOnAttacked41078 adds its raw value afterward.",
+    "RageBlocked28 is authored on trigger3 by36138. BaseCombatant.get_IsRageAvailiable34706 tests operation28 at0x1605e8a and disallows pepper use. Rage income services evaluate faction availability and trigger13/25, not this per-combatant use restriction.",
+    "AddFixRage41044 gates faction availability, adds its float amount and caps at100 through SetFactionRage at0x516d0f. It does not dispatch trigger13/25, so authored fixed gains bypass income modifiers/Energize.",
+    "GenerateBattle40915 reads permanent_golden_chili inventory ownership and initializes player rage100 through SetFactionRage at0x4f9f4a. No item is consumed."
   ],
-  "runtime_status": "Rust now preserves fractional income-modifier gains in transient player rage storage; integer presentation, existing base grants, amount conversions, callback timing and enemy-PvP rage remain provisional. No save/economy changes.",
+  "runtime_status": "Standard player attack target-hit grants, per-shot spray grants, ordinary support no-grant behavior, primary/secondary enemy damage-received rage, ordered modifiers/Energize, fractional rage-based damage and per-bird pepper blocking are integrated. Initial base-health sum is captured once; owned permanent Golden Chili starts rage100. No profile format/economy changes.",
   "integration_remaining": [
-    "Replace fixed action-level attack/support/receive grants only after tracing all relevant skill and passive call sites, first-AOE flags, zero/miss and multi-hit rules.",
-    "Extend fractional storage to enemy-PvP rage and rage-based damage formulas; capture initial-health denominator at the native setup boundary rather than recomputing living health. Existing whole-point UI/test overrides remain supported.",
-    "Recover trigger13/25 effect ordering, blocking, modifiers and energized bonuses; preserve damage queue, perk and revival ordering.",
-    "Recover faction availability initialization and enemy-PvP rage; validate original-game battles and presentation before claiming runtime parity."
+    "Extend the shared receive path to remaining periodic, retaliation, death/perk and special damage coroutines after validating their ignoreRage flags and effect ordering; restore native hit-major callback ordering where the current engine groups targets first.",
+    "Complete enemy-PvP rage and original player-banner party representation; existing whole-point UI/test overrides remain supported.",
+    "Trace profile-to-BattleStart availability, environmental disabling, reflection/mirror/chain/perk callbacks, and all execution-abort conditions.",
+    "Validate original-game battles and Apple platforms before claiming complete native parity."
   ]
 }

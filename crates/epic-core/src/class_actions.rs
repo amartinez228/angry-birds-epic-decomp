@@ -176,12 +176,6 @@ impl Battle {
     }
 
     pub(crate) fn trigger_on_hit_blessings(&mut self, attacker: Source, defender: Source) {
-        if defender.side == Side::Birds {
-            let rage_gain = self.heroes[defender.index].effects.rage_on_hit();
-            if rage_gain > 0. {
-                self.gain_rage((rage_gain as u32) as f32);
-            }
-        }
         let stun_blessings = match defender.side {
             Side::Birds => self.heroes[defender.index].effects.stun_attackers(),
             Side::Pigs => self.enemies[defender.index].effects.stun_attackers(),
@@ -688,9 +682,9 @@ mod tests {
             .position(|h| h.id == "skin_wizard")
             .unwrap();
         battle.heroes[1].hat = wizard_hat;
-        // Cast Energize on heroes[0] -> adds 8 rage from support, applies RageOnHit(5) and StunAttacker(20%, 2).
+        // Energize applies RageOnHit(5) and StunAttacker without a generic support grant.
         battle.act(1, crate::Action::Support(0)).unwrap();
-        assert_eq!(battle.rage, 8);
+        assert_eq!(battle.rage, 0);
         assert_eq!(battle.heroes[0].effects.rage_on_hit(), 5.);
         assert!(!battle.heroes[0].effects.stun_attackers().is_empty());
 
@@ -708,9 +702,12 @@ mod tests {
             .iter()
             .find(|s| s.id == "pig_attack_minion_rogue_bird1_1hit")
             .unwrap_or(&SKILLS[0]);
+        let before_hp = battle.heroes[0].hp;
         battle.execute_enemy_skill(0, 0, attack);
-        // Rage: 8 (support) + 5 (RageOnHit) + 8 (enemy attack) = 21.
-        assert_eq!(battle.rage, 21);
+        let normalized = before_hp - battle.heroes[0].hp;
+        let expected = ((normalized as f32 / battle.rage_initial_health as f32)
+            * f32::from_bits(0x3f266666)) * 100. + 5.;
+        assert_eq!(battle.current_rage(), expected);
         assert!(battle.enemies[0].effects.is_stunned());
     }
 
@@ -1321,7 +1318,7 @@ mod tests {
     }
 
     #[test]
-    fn rage_block_prevents_hero_rage_generation() {
+    fn rage_block_allows_income_but_prevents_the_cursed_birds_pepper() {
         let profile = Profile {
             unlocked: 3,
             party: [0, 1, 2],
@@ -1343,10 +1340,10 @@ mod tests {
         assert!(battle.heroes[0].effects.has_rage_block());
         battle.rage = 0;
         battle.act(0, crate::Action::Attack(0)).unwrap();
-        assert_eq!(battle.rage, 0);
+        assert_eq!(battle.rage, 10);
         // Unblocked hero[1] still generates rage normally.
         battle.act(1, crate::Action::Attack(0)).unwrap();
-        assert_eq!(battle.rage, 12);
+        assert_eq!(battle.rage, 20);
     }
 
     #[test]
@@ -1948,8 +1945,8 @@ mod tests {
             -1,
             EffectKind::RageIncomeModifier(-50.),
         );
-        battle.add_hero_rage(0, 12); // 12 * (1 + 1.0 - 0.5) = 18
-        assert_eq!(battle.rage, 18);
+        battle.add_hero_rage(0, 12); // Sequential +100%, then -50% returns12.
+        assert_eq!(battle.rage, 12);
     }
 
     #[test]
